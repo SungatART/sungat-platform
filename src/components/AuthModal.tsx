@@ -50,7 +50,8 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: window.location.origin
+          // Ensure we redirect back to the correct path, especially for GitHub Pages subdirectories
+          redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}`
         }
       });
       console.log('Provider:', provider, 'Error:', error);
