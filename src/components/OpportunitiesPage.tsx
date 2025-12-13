@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { 
-  Briefcase, MapPin, DollarSign, Calendar, Clock, Filter, 
-  Search, Star, TrendingUp, Users, Building2, Film, X, Check, Send
+import {
+  Briefcase, MapPin, DollarSign, Calendar, Filter,
+  Search, Star, TrendingUp, Users, Film, X, Send
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -31,9 +31,7 @@ const CATEGORIES = [
   { id: 'production', label: 'Production Services', icon: Film },
 ];
 
-const TALENT_TYPES = ['Actor', 'Model', 'Musician', 'Dancer', 'Voice Artist', 'Cinematographer', 'Director', 'Editor'];
-const LOCATION_TYPES = ['Studio', 'Outdoor', 'Historical Building', 'Modern Office', 'Residential', 'Beach', 'Mountain'];
-const PRODUCTION_TYPES = ['Film Production', 'TV Production', 'Commercial', 'Documentary', 'Music Video', 'Corporate Video'];
+
 
 export function OpportunitiesPage() {
   const { user } = useAuth();
@@ -179,11 +177,10 @@ export function OpportunitiesPage() {
                 <button
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`p-3 sm:p-4 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${
-                    selectedCategory === category.id
+                  className={`p-3 sm:p-4 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${selectedCategory === category.id
                       ? 'bg-black text-white border-black shadow-brutal'
                       : 'bg-white text-black border-gray-200 hover:border-black'
-                  }`}
+                    }`}
                 >
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5 mx-auto mb-1 sm:mb-2" />
                   <span className="block">{category.label}</span>

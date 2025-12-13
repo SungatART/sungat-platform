@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings } from 'lucide-react';
 import { Calendar, EventDetail, CalendarEvent } from './Calendar';
 import { ApplicationTracker, Application, ApplicationDetail } from './ApplicationTracker';
-import { MessagingSystem, Conversation, Message } from './MessagingSystem';
+import { MessagingSystem, Conversation } from './MessagingSystem';
 import { CastingCallBoard, CastingCall, CastingCallDetail } from './CastingCallBoard';
 import { AgencyRoster } from './AgencyRoster';
 
@@ -165,7 +165,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id as any)}
+                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster')}
                                 className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all whitespace-nowrap ${activeTab === tab.id
                                     ? 'bg-black text-white shadow-lg'
                                     : 'bg-white text-gray-700 hover:bg-gray-100'
@@ -327,7 +327,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         <MessagingSystem
                             conversations={mockConversations}
                             currentUserId="current-user"
-                            onLoadMessages={(convId) => [
+                            onLoadMessages={() => [
                                 {
                                     id: '1',
                                     senderId: '101',

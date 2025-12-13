@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Star, Send } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send } from 'lucide-react';
 
 export interface CastingCall {
     id: string;
@@ -33,7 +33,7 @@ interface CastingCallBoardProps {
     onViewDetails?: (castingCall: CastingCall) => void;
 }
 
-export function CastingCallBoard({ castingCalls, onApply, onViewDetails }: CastingCallBoardProps) {
+export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoardProps) {
     const [selectedType, setSelectedType] = useState<string>('all');
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -272,8 +272,8 @@ export function CastingCallDetail({ castingCall, onClose, onApply }: CastingCall
                                 <div
                                     key={idx}
                                     className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${selectedRole === idx
-                                            ? 'border-black bg-gray-50'
-                                            : 'border-gray-200 hover:border-gray-400'
+                                        ? 'border-black bg-gray-50'
+                                        : 'border-gray-200 hover:border-gray-400'
                                         }`}
                                     onClick={() => setSelectedRole(idx)}
                                 >

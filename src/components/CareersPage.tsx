@@ -1,4 +1,4 @@
-import { Briefcase, ArrowRight, Zap, Heart, Shield } from 'lucide-react';
+import { ArrowRight, Zap, Heart, Shield } from 'lucide-react';
 
 export function CareersPage() {
     return (

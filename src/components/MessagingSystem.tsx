@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, Image as ImageIcon, Smile, MoreVertical, Search, X } from 'lucide-react';
+import { Send, Paperclip, Image as ImageIcon, Smile, MoreVertical, Search } from 'lucide-react';
 
 export interface Message {
     id: string;
@@ -221,8 +221,8 @@ export function MessagingSystem({
                                             )}
                                             <div
                                                 className={`px-4 py-3 rounded-2xl ${isOwnMessage
-                                                        ? 'bg-black text-white rounded-br-none'
-                                                        : 'bg-white text-gray-900 border-2 border-gray-200 rounded-bl-none'
+                                                    ? 'bg-black text-white rounded-br-none'
+                                                    : 'bg-white text-gray-900 border-2 border-gray-200 rounded-bl-none'
                                                     }`}
                                             >
                                                 <p className="text-sm leading-relaxed">{message.content}</p>

@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // Register GSAP plugins
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
@@ -17,7 +17,7 @@ export function useScrollReveal() {
 
     return () => {
       // Cleanup all ScrollTriggers on unmount
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     };
   }, []);
 }
@@ -30,7 +30,7 @@ export function animateOnScroll(selector: string, options = {}) {
     opacity: 0,
     y: 50,
     duration: 0.8,
-    ease: 'power3.out',
+    ease: "power3.out",
     stagger: 0.1,
   };
 
@@ -50,9 +50,9 @@ export function animateOnScroll(selector: string, options = {}) {
       stagger: settings.stagger,
       scrollTrigger: {
         trigger: selector,
-        start: 'top 80%',
-        end: 'bottom 20%',
-        toggleActions: 'play none none reverse',
+        start: "top 80%",
+        end: "bottom 20%",
+        toggleActions: "play none none reverse",
       },
     }
   );
@@ -69,17 +69,17 @@ export function useParallax(ref: React.RefObject<HTMLElement>, speed = 0.5) {
 
     gsap.to(element, {
       yPercent: -50 * speed,
-      ease: 'none',
+      ease: "none",
       scrollTrigger: {
         trigger: element,
-        start: 'top bottom',
-        end: 'bottom top',
+        start: "top bottom",
+        end: "bottom top",
         scrub: true,
       },
     });
 
     return () => {
-      ScrollTrigger.getAll().forEach(trigger => {
+      ScrollTrigger.getAll().forEach((trigger) => {
         if (trigger.vars.trigger === element) {
           trigger.kill();
         }
@@ -95,7 +95,7 @@ export function useStaggerCards(containerRef: React.RefObject<HTMLElement>) {
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const cards = containerRef.current.querySelectorAll('.card-animate');
+    const cards = containerRef.current.querySelectorAll(".card-animate");
 
     gsap.fromTo(
       cards,
@@ -109,15 +109,15 @@ export function useStaggerCards(containerRef: React.RefObject<HTMLElement>) {
         y: 0,
         scale: 1,
         duration: 0.6,
-        ease: 'back.out(1.2)',
+        ease: "back.out(1.2)",
         stagger: {
           amount: 0.4,
-          from: 'start',
+          from: "start",
         },
         scrollTrigger: {
           trigger: containerRef.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
+          start: "top 75%",
+          toggleActions: "play none none reverse",
         },
       }
     );
@@ -141,14 +141,14 @@ export function useCountUp(
     gsap.to(obj, {
       value: endValue,
       duration,
-      ease: 'power2.out',
+      ease: "power2.out",
       onUpdate: () => {
-        element.textContent = Math.round(obj.value).toString() + '+';
+        element.textContent = Math.round(obj.value).toString() + "+";
       },
       scrollTrigger: {
         trigger: element,
-        start: 'top 80%',
-        toggleActions: 'play none none none',
+        start: "top 80%",
+        toggleActions: "play none none none",
       },
     });
   }, [ref, endValue, duration]);
@@ -164,7 +164,7 @@ export function smoothScrollTo(target: string | HTMLElement, offset = 0) {
       y: target,
       offsetY: offset,
     },
-    ease: 'power3.inOut',
+    ease: "power3.inOut",
   });
 }
 
@@ -189,7 +189,7 @@ export function useMagneticButton(ref: React.RefObject<HTMLElement>) {
         x: deltaX * strength,
         y: deltaY * strength,
         duration: 0.3,
-        ease: 'power2.out',
+        ease: "power2.out",
       });
     };
 
@@ -198,16 +198,16 @@ export function useMagneticButton(ref: React.RefObject<HTMLElement>) {
         x: 0,
         y: 0,
         duration: 0.5,
-        ease: 'elastic.out(1, 0.3)',
+        ease: "elastic.out(1, 0.3)",
       });
     };
 
-    button.addEventListener('mousemove', handleMouseMove);
-    button.addEventListener('mouseleave', handleMouseLeave);
+    button.addEventListener("mousemove", handleMouseMove);
+    button.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
-      button.removeEventListener('mousemove', handleMouseMove);
-      button.removeEventListener('mouseleave', handleMouseLeave);
+      button.removeEventListener("mousemove", handleMouseMove);
+      button.removeEventListener("mouseleave", handleMouseLeave);
     };
   }, [ref]);
 }
@@ -220,15 +220,17 @@ export function useTextReveal(ref: React.RefObject<HTMLElement>) {
     if (!ref.current) return;
 
     const element = ref.current;
-    const text = element.textContent || '';
-    const chars = text.split('');
+    const text = element.textContent || "";
+    const chars = text.split("");
 
     element.innerHTML = chars
-      .map(char => `<span class="char">${char === ' ' ? '&nbsp;' : char}</span>`)
-      .join('');
+      .map(
+        (char) => `<span class="char">${char === " " ? "&nbsp;" : char}</span>`
+      )
+      .join("");
 
     gsap.fromTo(
-      element.querySelectorAll('.char'),
+      element.querySelectorAll(".char"),
       {
         opacity: 0,
         y: 20,
@@ -237,12 +239,12 @@ export function useTextReveal(ref: React.RefObject<HTMLElement>) {
         opacity: 1,
         y: 0,
         duration: 0.5,
-        ease: 'power2.out',
+        ease: "power2.out",
         stagger: 0.03,
         scrollTrigger: {
           trigger: element,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
+          start: "top 80%",
+          toggleActions: "play none none reverse",
         },
       }
     );
@@ -266,11 +268,11 @@ export function useScaleOnScroll(ref: React.RefObject<HTMLElement>) {
         scale: 1,
         opacity: 1,
         duration: 1,
-        ease: 'power3.out',
+        ease: "power3.out",
         scrollTrigger: {
           trigger: ref.current,
-          start: 'top 75%',
-          toggleActions: 'play none none reverse',
+          start: "top 75%",
+          toggleActions: "play none none reverse",
         },
       }
     );
@@ -294,10 +296,10 @@ export function useHorizontalScroll(
 
     gsap.to(items, {
       x: -scrollWidth,
-      ease: 'none',
+      ease: "none",
       scrollTrigger: {
         trigger: container,
-        start: 'top top',
+        start: "top top",
         end: () => `+=${scrollWidth}`,
         scrub: 1,
         pin: true,

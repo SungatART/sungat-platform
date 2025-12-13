@@ -1,4 +1,4 @@
-import { ArrowRight, Star, Users, Globe } from 'lucide-react';
+import { Star, Users, Globe } from 'lucide-react';
 
 export function AboutPage() {
     return (
