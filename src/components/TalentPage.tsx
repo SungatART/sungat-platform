@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Filter, Star, MapPin, User, Calendar } from 'lucide-react';
+import { Filter, Star, MapPin, User, Calendar, TrendingUp } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { mockTalents } from '../data/mockData';
@@ -222,6 +222,12 @@ export function TalentPage() {
                     <div className="flex items-center space-x-2 text-sm text-gray-600 mb-4">
                       <MapPin className="w-4 h-4" />
                       <span>{talent.profiles.city}</span>
+                      {talent.featured && (
+                        <span className="flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-full border border-green-200 uppercase tracking-wide">
+                          <TrendingUp className="w-3 h-3" />
+                          Rising Star
+                        </span>
+                      )}
                     </div>
                   )}
 
@@ -277,8 +283,8 @@ export function TalentPage() {
               </div>
             </div>
 
-            <div className="p-8">
-              <div className="flex items-start justify-between mb-8">
+            <div className="p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
                 <div>
                   <h3 className="text-3xl font-black text-black mb-2">
                     {selectedTalent.profiles.full_name}
@@ -288,7 +294,7 @@ export function TalentPage() {
                   </div>
                 </div>
                 {selectedTalent.daily_rate && (
-                  <div className="text-right">
+                  <div className="text-left sm:text-right">
                     <p className="text-3xl font-black text-black">
                       PKR {selectedTalent.daily_rate.toLocaleString()}
                     </p>

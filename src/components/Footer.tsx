@@ -11,9 +11,12 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12 text-center">
           {/* Brand Column */}
           <div className="space-y-6 flex flex-col items-center">
-            <div className="flex flex-col items-end leading-none">
-              <span className="text-3xl font-montserrat font-black tracking-tighter text-white">SUNGAT</span>
-              <span className="text-[10px] font-light tracking-[0.6em] text-gray-500 mr-0.5">ART</span>
+            <div className="flex justify-center mb-4">
+              <img
+                src="/sungat-platform/sungat-logo.png"
+                alt="SUNGAT"
+                className="h-16 w-auto object-contain hover:opacity-90 transition-opacity"
+              />
             </div>
             <p className="text-gray-400 leading-relaxed text-sm">
               Discover and connect with Pakistan's finest talent, locations, and production houses. Your vision, produced.
@@ -72,7 +75,7 @@ export function Footer() {
             <ul className="space-y-4 text-sm text-gray-400">
               <li className="flex flex-col items-center space-y-2">
                 <Phone className="w-5 h-5 text-white" />
-                <span>+92 300 1234567</span>
+                <span>+92 (21) 3555-0123</span>
               </li>
               <li className="flex flex-col items-center space-y-2">
                 <Mail className="w-5 h-5 text-white" />
@@ -87,7 +90,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-8 flex flex-col items-center text-sm text-gray-500 gap-4">
-          <p>&copy; 2024 Sungat Platform. All rights reserved.</p>
+          <p>&copy; 2025 Sungat Platform. All rights reserved.</p>
           <div className="flex space-x-6">
             <a href="#" className="hover:text-white transition-colors">Privacy</a>
             <a href="#" className="hover:text-white transition-colors">Terms</a>

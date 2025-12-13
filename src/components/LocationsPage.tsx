@@ -300,7 +300,7 @@ export function LocationsPage() {
               </div>
             </div>
 
-            <div className="p-8">
+            <div className="p-6 sm:p-8">
               <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-4">
                 <div>
                   <h3 className="text-3xl font-black text-black mb-2">

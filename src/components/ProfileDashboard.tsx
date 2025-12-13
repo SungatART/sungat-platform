@@ -56,8 +56,8 @@ export function ProfileDashboard() {
     );
   }
 
-  const visibleProfileTypes = profile?.role === 'admin' 
-    ? profileTypes 
+  const visibleProfileTypes = profile?.role === 'admin'
+    ? profileTypes
     : profileTypes.filter(p => p.role === profile?.role);
 
   return (
@@ -72,7 +72,7 @@ export function ProfileDashboard() {
             {profile?.role === 'client' ? 'Client Dashboard' : 'Manage Your Profile'}
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            {profile?.role === 'client' 
+            {profile?.role === 'client'
               ? 'Browse talent, locations, and production houses for your projects'
               : 'Keep your profile updated to attract the best opportunities'}
           </p>
@@ -99,7 +99,7 @@ export function ProfileDashboard() {
                       <Edit className="w-5 h-5 text-gray-700" />
                     </button>
                   </div>
-                  
+
                   <h3 className="text-2xl font-black text-black mb-3">
                     {profileType.title}
                   </h3>
@@ -129,10 +129,89 @@ export function ProfileDashboard() {
             })}
           </div>
         ) : (
-          <div className="text-center py-12 bg-gray-50 rounded-3xl mb-16">
-            <p className="text-xl text-gray-600">
-              Welcome! As a client, you can browse and connect with professionals using the navigation menu.
-            </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+            {/* Consistency Tracker */}
+            <div className="card p-6 border-l-4 border-black animate-slide-up bg-white">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-black uppercase tracking-wide">Consistency Score</h3>
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <User className="w-5 h-5 text-black" />
+                </div>
+              </div>
+              <div className="flex items-end gap-2 mb-2">
+                <span className="text-4xl font-black text-black">94</span>
+                <span className="text-sm font-bold text-gray-500 mb-1.5">/ 100</span>
+              </div>
+              <p className="text-sm text-gray-600 mb-4">You're in the top 5% of active users in Pakistan!</p>
+              <div className="w-full bg-gray-100 rounded-full h-2 mb-4">
+                <div className="bg-black h-2 rounded-full" style={{ width: '94%' }}></div>
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-green-600 bg-green-50 px-3 py-1.5 rounded-lg w-fit">
+                <ArrowRight className="w-3 h-3" />
+                <span>Great streak! Keep it up.</span>
+              </div>
+            </div>
+
+            {/* Trust Score */}
+            <div className="card p-6 animate-slide-up bg-white" style={{ animationDelay: '0.1s' }}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-black uppercase tracking-wide">Bureau of Trust</h3>
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <Building2 className="w-5 h-5 text-black" />
+                </div>
+              </div>
+              <div className="flex items-center gap-2 mb-6">
+                <div className="px-3 py-1 bg-black text-white text-xs font-bold rounded uppercase tracking-wider">Verified</div>
+                <div className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded uppercase tracking-wider">Level 2</div>
+              </div>
+              <ul className="space-y-2 mb-4">
+                <li className="flex items-center text-sm text-gray-700">
+                  <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center mr-2 text-green-600">✓</div>
+                  Phone Verified
+                </li>
+                <li className="flex items-center text-sm text-gray-700">
+                  <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center mr-2 text-green-600">✓</div>
+                  CNIC Verified
+                </li>
+                <li className="flex items-center text-sm text-gray-700">
+                  <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center mr-2 text-green-600">✓</div>
+                  Portfolio Approved
+                </li>
+              </ul>
+            </div>
+
+            {/* Opportunities */}
+            <div className="card p-6 animate-slide-up bg-white border border-gray-200" style={{ animationDelay: '0.2s' }}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-black uppercase tracking-wide">Your Reach</h3>
+                <div className="p-2 bg-gray-100 rounded-lg">
+                  <MapPin className="w-5 h-5 text-black" />
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold text-gray-700">Profile Views</span>
+                    <span className="font-bold text-black">1.2k</span>
+                  </div>
+                  <div className="w-full bg-gray-100 rounded-full h-1.5">
+                    <div className="bg-gray-400 h-1.5 rounded-full" style={{ width: '75%' }}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold text-gray-700">Search Appearances</span>
+                    <span className="font-bold text-black">843</span>
+                  </div>
+                  <div className="w-full bg-gray-100 rounded-full h-1.5">
+                    <div className="bg-gray-400 h-1.5 rounded-full" style={{ width: '60%' }}></div>
+                  </div>
+                </div>
+                <button className="w-full py-2 mt-2 text-xs font-bold uppercase tracking-widest border border-black rounded hover:bg-black hover:text-white transition-colors">
+                  View Analytics
+                </button>
+              </div>
+            </div>
           </div>
         )}
 

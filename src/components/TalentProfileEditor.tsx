@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   User, Camera, Plus, X, Save, Image as ImageIcon,
-  Award, Briefcase, Languages, Globe, Sparkles
+  Award, Briefcase, Languages, Globe, Sparkles, Shield
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -288,6 +288,35 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                       min="0"
                       placeholder="Optional"
                     />
+                  </div>
+                </div>
+              </section>
+
+              {/* Verification & Trust */}
+              <section>
+                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
+                  <Shield className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
+                  <span>Identity Verification (Private)</span>
+                </h3>
+                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 sm:p-5">
+                  <p className="text-sm text-blue-800 mb-4">
+                    Verified profiles get <strong>3x more bookings</strong>. Your CNIC and phone are never shared publicly.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">CNIC Number</label>
+                      <input type="text" placeholder="42201-xxxxxxx-x" className="input-modern bg-white text-sm" />
+                    </div>
+                    <div>
+                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">Mobile Number</label>
+                      <input type="tel" placeholder="03xx-xxxxxxx" className="input-modern bg-white text-sm" />
+                    </div>
+                  </div>
+                  <div className="mt-4 flex items-center gap-2">
+                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status:</span>
+                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-yellow-100 text-yellow-800 text-xs font-bold">
+                      Pending Verification
+                    </span>
                   </div>
                 </div>
               </section>

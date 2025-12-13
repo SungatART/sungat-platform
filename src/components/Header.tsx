@@ -26,26 +26,36 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
     { id: 'talent', label: 'Talent' },
     { id: 'locations', label: 'Locations' },
     { id: 'productions', label: 'Production Houses' },
+    { id: 'dashboard', label: 'Dashboard' },
     { id: 'profiles', label: 'Profile' },
     { id: 'contact', label: 'Contact' },
-  ].filter(item => item.id !== 'profiles' || user);
+  ].filter(item => {
+    if (item.id === 'profiles' || item.id === 'dashboard') {
+      return !!user;
+    }
+    return true;
+  });
 
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-500 font-montserrat ${isScrolled
-          ? 'glass-dark shadow-2xl border-b border-white/10'
-          : 'bg-black/95 backdrop-blur-sm border-b border-white/5'
+        ? 'glass-dark shadow-2xl border-b border-white/10'
+        : 'bg-black/95 backdrop-blur-sm border-b border-white/5'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
+          {/* Logo - Minimalist Text */}
           {/* Logo */}
           <div
-            className="flex flex-col cursor-pointer group leading-none"
+            className="cursor-pointer group select-none"
             onClick={() => onViewChange('home')}
           >
-            <span className="text-3xl font-montserrat font-black tracking-tighter text-white group-hover:text-gray-200 transition-colors">SUNGAT</span>
-            <span className="text-[10px] font-light tracking-[0.6em] text-gray-500 text-right mr-0.5 group-hover:text-white transition-colors duration-300">ART</span>
+            <img
+              src="/sungat-platform/sungat-logo.png"
+              alt="SUNGAT"
+              className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            />
           </div>
 
           {/* Desktop Navigation */}
@@ -55,8 +65,8 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
                 className={`relative px-4 py-2 text-sm font-semibold transition-all duration-300 rounded-lg group ${currentView === item.id
-                    ? 'text-white bg-white/10'
-                    : 'text-gray-300 hover:text-white hover:bg-white/5'
+                  ? 'text-white bg-white/10'
+                  : 'text-gray-300 hover:text-white hover:bg-white/5'
                   }`}
               >
                 {item.label}
@@ -116,8 +126,8 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                     setIsMobileMenuOpen(false);
                   }}
                   className={`text-left px-4 py-3 rounded-lg font-medium transition-all duration-300 ${currentView === item.id
-                      ? 'bg-white text-black'
-                      : 'text-gray-300 hover:bg-white/10 hover:text-white'
+                    ? 'bg-white text-black'
+                    : 'text-gray-300 hover:bg-white/10 hover:text-white'
                     }`}
                 >
                   {item.label}

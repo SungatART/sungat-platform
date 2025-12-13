@@ -1,5 +1,6 @@
-import { Search, Users, MapPin, Building2, Sparkles, ArrowRight, Star } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Search, Users, MapPin, Building2, Sparkles, ArrowRight, Star, Loader2, Sparkles as AISparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { smartSearch } from '../lib/ai';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useScrollReveal, useStaggerCards, useCountUp } from '../hooks/useGSAP';
@@ -16,6 +17,36 @@ export function HomePage({ onViewChange }: HomePageProps) {
   const stat1Ref = useRef<HTMLDivElement>(null);
   const stat2Ref = useRef<HTMLDivElement>(null);
   const stat3Ref = useRef<HTMLDivElement>(null);
+
+  const [query, setQuery] = useState('');
+  const [isScouting, setIsScouting] = useState(false);
+  const [aiResult, setAiResult] = useState<{ category: string, snippet: string } | null>(null);
+
+  const handleScout = async () => {
+    if (!query.trim()) return;
+
+    setIsScouting(true);
+    setAiResult(null);
+
+    // Simulate AI thinking time for effect + API call
+    const result = await smartSearch(query);
+
+    setIsScouting(false);
+    setAiResult(result);
+
+    // Auto-redirect after a delay if it's a specific category
+    if (result.category !== 'general') {
+      setTimeout(() => {
+        onViewChange(result.category);
+      }, 2500);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleScout();
+    }
+  };
 
   // Initialize scroll animations
   useScrollReveal();
@@ -89,21 +120,21 @@ export function HomePage({ onViewChange }: HomePageProps) {
 
   const testimonials = [
     {
-      name: 'Ahmed Khan',
-      role: 'Film Director',
-      content: 'Sungat made finding the perfect cast incredibly easy. The platform is intuitive and professional.',
+      name: 'Zain Ahmed',
+      role: 'Casting Director',
+      content: 'Sungat has revolutionized how we cast for TV serials. The talent pool is diverse, professional, and easily accessible.',
       rating: 5,
     },
     {
-      name: 'Sara Ali',
-      role: 'Production Manager',
-      content: 'Best location scouting platform in Pakistan. Saved us weeks of work on our last project.',
+      name: 'Zara Sheikh',
+      role: 'Line Producer',
+      content: 'Finding verified locations used to take weeks. With Sungat, we secured our entire shoot schedule in just two days.',
       rating: 5,
     },
     {
-      name: 'Bilal Sheikh',
-      role: 'Commercial Producer',
-      content: 'The production house network here is unmatched. Found amazing partners for our campaigns.',
+      name: 'Rafay Mahmood',
+      role: 'Music Video Director',
+      content: 'The most comprehensive database for art directors and crew in Pakistan. Essential for any serious production.',
       rating: 5,
     },
   ];
@@ -131,51 +162,184 @@ export function HomePage({ onViewChange }: HomePageProps) {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 py-20 text-center">
           <div className="space-y-10">
-            {/* Main Content - Quote Only */}
+            {/* Main Content - Mission-Driven */}
             <div className="flex flex-col items-center justify-center min-h-[30vh]">
-              <h1 className="hero-subtitle text-3xl sm:text-4xl md:text-6xl text-white max-w-6xl mx-auto font-light leading-snug tracking-wider">
-                The stories we tell define us.<br />
-                <span className="block mt-2">The lessons we learn inspire us.</span>
-                <span className="block mt-2">The ideas that we share ignite us.</span>
+              <h1 className="hero-subtitle text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white max-w-6xl mx-auto font-black leading-tight tracking-tight mb-8">
+                Your Voice.<br />
+                <span className="text-gray-300">Your Stage.</span><br />
+                <span className="text-gray-400">Your Story.</span>
               </h1>
-              <p className="hero-subtitle mt-12 text-sm sm:text-base md:text-lg text-gray-400 max-w-2xl mx-auto font-normal tracking-[0.2em] uppercase">
-                For us helping you achieve your goal is our goal.
+              <p className="hero-subtitle mt-8 text-lg sm:text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto font-normal leading-relaxed">
+                Sungat rewards consistency. Connect with opportunities, build your streak, and let your work speak for itself.
+              </p>
+              <p className="mt-4 text-sm sm:text-base text-gray-500 max-w-2xl mx-auto font-light tracking-wide">
+                No connections needed. Just talent and effort.
               </p>
             </div>
 
-            {/* Search Bar */}
-            <div className="hero-search max-w-3xl mx-auto px-4 w-full pt-8">
-              <div className="glass-dark rounded-full p-2 flex flex-col sm:flex-row gap-2 shadow-2xl border border-white/20 hover:border-white/40 transition-colors duration-300">
-                <div className="flex-1 flex items-center px-6 bg-white/5 rounded-full backdrop-blur-md border border-white/5 h-16 group focus-within:bg-white/10 transition-all">
-                  <Search className="w-6 h-6 text-gray-400 mr-4 flex-shrink-0 group-focus-within:text-white transition-colors" />
-                  <input
-                    type="text"
-                    placeholder="Scout talent, locations, studios..."
-                    className="flex-1 bg-transparent text-white placeholder-gray-400 focus:outline-none font-medium text-lg min-w-0"
-                  />
-                </div>
-                <button className="h-16 px-10 flex items-center justify-center space-x-2 whitespace-nowrap bg-white text-black hover:bg-gray-200 rounded-full transition-all duration-300 transform hover:scale-105">
-                  <span className="font-bold text-lg">SCOUT</span>
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
+            {/* Search Bar - ChatGPT-Inspired Clean Design */}
+            <div className="hero-search max-w-3xl mx-auto px-4 sm:px-6 w-full pt-12 sm:pt-16 z-20 relative">
+              {/* Main Search Container */}
+              <div className="relative">
+                <div className="bg-white/10 backdrop-blur-xl rounded-full border-2 border-white/20 hover:border-white/30 focus-within:border-white/40 transition-all duration-300 shadow-2xl hover:shadow-[0_20px_60px_rgba(255,255,255,0.15)]">
+                  <div className="flex items-center px-5 sm:px-6 py-3 sm:py-4">
+                    {/* Search Icon */}
+                    <Search className={`w-5 h-5 sm:w-6 sm:h-6 text-gray-400 mr-3 sm:mr-4 flex-shrink-0 transition-colors ${isScouting ? 'animate-pulse text-blue-400' : 'group-focus-within:text-white'}`} />
 
-            <div className="flex justify-center items-center gap-8 pt-4 opacity-70">
-              <span className="text-xs font-bold tracking-[0.2em] text-white/60">ACTORS</span>
-              <div className="w-1 h-1 bg-white/40 rounded-full"></div>
-              <span className="text-xs font-bold tracking-[0.2em] text-white/60">LOCATIONS</span>
-              <div className="w-1 h-1 bg-white/40 rounded-full"></div>
-              <span className="text-xs font-bold tracking-[0.2em] text-white/60">CREW</span>
+                    {/* Input */}
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Ask Sungat anything..."
+                      className="flex-1 bg-transparent text-white placeholder-gray-400 focus:outline-none font-normal text-base sm:text-lg min-w-0"
+                      disabled={isScouting}
+                    />
+
+                    {/* Scout Button - Integrated */}
+                    <button
+                      onClick={handleScout}
+                      disabled={isScouting || !query.trim()}
+                      className="ml-2 sm:ml-3 p-2.5 sm:p-3 bg-white/90 hover:bg-white text-black rounded-full transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-110 active:scale-95 flex-shrink-0"
+                      title="Scout with AI"
+                    >
+                      {isScouting ? (
+                        <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 animate-spin" />
+                      ) : (
+                        <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* AI Result Popover - Clean Design */}
+                {aiResult && (
+                  <div className="absolute top-full left-0 right-0 mt-4 animate-slide-up">
+                    <div className="bg-white/95 backdrop-blur-xl border border-gray-200 p-4 sm:p-5 rounded-2xl shadow-2xl mx-4">
+                      <div className="flex items-start space-x-3 sm:space-x-4">
+                        <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-xl flex-shrink-0">
+                          <AISparkles className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1 text-left min-w-0">
+                          <p className="text-gray-900 text-sm sm:text-base font-medium leading-relaxed">
+                            {aiResult.snippet}
+                          </p>
+                          {aiResult.category !== 'general' && (
+                            <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
+                              <span className="inline-block w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                              Redirecting to {aiResult.category}...
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => setAiResult(null)}
+                          className="text-gray-400 hover:text-gray-600 flex-shrink-0 p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                        >
+                          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Subtle Helper Text */}
+              <p className="text-center text-gray-500 text-xs sm:text-sm mt-4 font-light">
+                Search for talent, locations, or production opportunities
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 animate-bounce cursor-pointer group" onClick={() => featuresRef.current?.scrollIntoView({ behavior: 'smooth' })}>
-          <div className="flex flex-col items-center gap-3">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-white/50 group-hover:text-white transition-colors">Scroll to Discover</span>
-            <div className="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
+        {/* Scroll Indicator - Centered */}
+        <div className="absolute bottom-8 md:bottom-12 left-0 right-0 flex justify-center z-30">
+          <div
+            className="animate-bounce cursor-pointer group flex flex-col items-center gap-3"
+            onClick={() => featuresRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            <span className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-white/70 group-hover:text-white transition-colors font-semibold">
+              Scroll to Discover
+            </span>
+            <div className="w-[2px] h-12 md:h-16 bg-gradient-to-b from-white via-white/50 to-transparent rounded-full"></div>
+          </div>
+        </div>
+      </section>
+
+      {/* User Type Selection - Quick Start */}
+      <section className="py-20 px-4 bg-gradient-to-b from-black to-gray-900 relative overflow-hidden border-t border-white/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              Choose Your Path
+            </h2>
+            <p className="text-gray-400 text-lg">
+              Whether you're looking to be discovered or discover talent, we've got you covered.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* For Talent */}
+            <div className="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/30 transition-all duration-500 cursor-pointer">
+              <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all duration-300">
+                <Users className="w-6 h-6" />
+              </div>
+              <h3 className="text-2xl font-black text-white mb-4 mt-8">For Talent</h3>
+              <p className="text-gray-300 mb-6 leading-relaxed">
+                Actors, models, voice artists, and crew members looking to showcase their skills and get discovered.
+              </p>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>Create your portfolio</span>
+                </li>
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>Get matched with opportunities</span>
+                </li>
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>Manage your schedule</span>
+                </li>
+              </ul>
+              <button
+                onClick={() => onViewChange('talent')}
+                className="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-all duration-300 group-hover:shadow-xl"
+              >
+                Browse Opportunities
+              </button>
+            </div>
+
+            {/* For Producers */}
+            <div className="group relative bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-8 hover:bg-white/10 hover:border-white/30 transition-all duration-500 cursor-pointer">
+              <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white group-hover:text-black transition-all duration-300">
+                <Building2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-2xl font-black text-white mb-4 mt-8">For Producers</h3>
+              <p className="text-gray-300 mb-6 leading-relaxed">
+                Production houses, casting directors, and clients looking to find the perfect team for their projects.
+              </p>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>Post casting calls</span>
+                </li>
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>AI-powered talent matching</span>
+                </li>
+                <li className="flex items-start gap-3 text-gray-400">
+                  <div className="w-1.5 h-1.5 bg-white rounded-full mt-2 flex-shrink-0"></div>
+                  <span>Organize production schedules</span>
+                </li>
+              </ul>
+              <button
+                onClick={() => onViewChange('productions')}
+                className="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition-all duration-300 group-hover:shadow-xl"
+              >
+                Find Your Team
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -185,16 +349,16 @@ export function HomePage({ onViewChange }: HomePageProps) {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col items-center text-center mb-16 px-4 gap-6">
             <div className="inline-block px-4 py-2 bg-black text-white rounded-full mb-2">
-              <span className="text-sm font-bold tracking-widest uppercase">Production Essentials</span>
+              <span className="text-sm font-bold tracking-widest uppercase">How Sungat Works</span>
             </div>
             <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-black leading-tight tracking-tight max-w-4xl">
-              EVERYTHING YOU NEED
+              THREE PILLARS
               <span className="block text-transparent bg-clip-text bg-gradient-to-r from-gray-500 via-black to-gray-500">
-                IN ONE TAKE
+                ONE PLATFORM
               </span>
             </h2>
             <p className="text-lg md:text-xl text-gray-600 max-w-2xl leading-relaxed font-medium">
-              From pre-production to post, find the right people and places to bring your script to life.
+              Everything you need to be discovered, stay organized, and collaborate seamlessly.
             </p>
           </div>
 
@@ -205,7 +369,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
                 <div
                   key={index}
                   onClick={feature.action}
-                  className="card-animate group relative h-[450px] rounded-[2rem] overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-700 ease-out"
+                  className="card-animate group relative h-[380px] sm:h-[450px] rounded-[2rem] overflow-hidden cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-700 ease-out"
                 >
                   {/* Background Image - Full Color */}
                   <div className="absolute inset-0">
