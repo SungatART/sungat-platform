@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { Facebook, Instagram, Linkedin, Mail, Phone, MapPin, Grid } from 'lucide-react';
 import { SocialHubModal } from './SocialHubModal';
 
-export function Footer() {
+interface FooterProps {
+  onViewChange?: (view: string) => void;
+}
+
+export function Footer({ onViewChange }: FooterProps) {
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false);
 
   return (
@@ -51,10 +55,10 @@ export function Footer() {
           <div className="flex flex-col items-center">
             <h3 className="text-lg font-bold mb-6 tracking-wide">PLATFORM</h3>
             <ul className="space-y-4">
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Browse Talent</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Scout Locations</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Production Houses</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Casting Calls</a></li>
+              <li><button onClick={() => onViewChange?.('talent')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Browse Talent</button></li>
+              <li><button onClick={() => onViewChange?.('locations')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Scout Locations</button></li>
+              <li><button onClick={() => onViewChange?.('productions')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Production Houses</button></li>
+              <li><button onClick={() => onViewChange?.('opportunities')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Casting Calls</button></li>
             </ul>
           </div>
 
@@ -62,10 +66,10 @@ export function Footer() {
           <div className="flex flex-col items-center">
             <h3 className="text-lg font-bold mb-6 tracking-wide">COMPANY</h3>
             <ul className="space-y-4">
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">About Us</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Careers</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Privacy Policy</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Terms of Service</a></li>
+              <li><button onClick={() => onViewChange?.('about')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">About Us</button></li>
+              <li><button onClick={() => onViewChange?.('careers')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Careers</button></li>
+              <li><button onClick={() => onViewChange?.('privacy')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Privacy Policy</button></li>
+              <li><button onClick={() => onViewChange?.('terms')} className="text-gray-400 hover:text-white hover:scale-105 transition-all duration-300 inline-block">Terms of Service</button></li>
             </ul>
           </div>
 
@@ -92,9 +96,9 @@ export function Footer() {
         <div className="border-t border-white/10 pt-8 flex flex-col items-center text-sm text-gray-500 gap-4">
           <p>&copy; 2025 Sungat Platform. All rights reserved.</p>
           <div className="flex space-x-6">
-            <a href="#" className="hover:text-white transition-colors">Privacy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms</a>
-            <a href="#" className="hover:text-white transition-colors">Cookies</a>
+            <button onClick={() => onViewChange?.('privacy')} className="hover:text-white transition-colors">Privacy</button>
+            <button onClick={() => onViewChange?.('terms')} className="hover:text-white transition-colors">Terms</button>
+            <button onClick={() => onViewChange?.('privacy')} className="hover:text-white transition-colors">Cookies</button>
           </div>
         </div>
       </div>

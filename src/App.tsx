@@ -11,6 +11,12 @@ import { ProfileDashboard } from './components/ProfileDashboard';
 import { Dashboard } from './components/Dashboard';
 import { OpportunitiesPage } from './components/OpportunitiesPage';
 import { Footer } from './components/Footer';
+import { AboutPage } from './components/AboutPage';
+import { CareersPage } from './components/CareersPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { TermsPage } from './components/TermsPage';
+
+// ... (existing imports)
 
 function AppContent() {
   const [currentView, setCurrentView] = useState('home');
@@ -39,6 +45,14 @@ function AppContent() {
         return <OpportunitiesPage />;
       case 'contact':
         return <ContactPage />;
+      case 'about':
+        return <AboutPage />;
+      case 'careers':
+        return <CareersPage />;
+      case 'privacy':
+        return <PrivacyPage />;
+      case 'terms':
+        return <TermsPage />;
       case 'profiles':
         return <ProfileDashboard />;
       case 'dashboard': {
@@ -72,7 +86,7 @@ function AppContent() {
           // Don't auto-redirect, let user choose
         }}
       />
-      <Footer />
+      <Footer onViewChange={setCurrentView} />
     </div>
   );
 }
