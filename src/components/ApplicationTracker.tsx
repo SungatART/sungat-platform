@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CheckCircle, Clock, XCircle, Eye, MessageCircle, Calendar } from 'lucide-react';
 
 export interface Application {
@@ -17,9 +18,14 @@ interface ApplicationTrackerProps {
     applications: Application[];
     onViewDetails?: (application: Application) => void;
     onWithdraw?: (applicationId: string) => void;
+    isProducer?: boolean;
+    onUpdateStatus?: (applicationId: string, status: Application['status']) => void;
+    onMessage?: (recipientId: string, context?: string) => void;
 }
 
-export function ApplicationTracker({ applications, onViewDetails }: ApplicationTrackerProps) {
+export function ApplicationTracker({ applications, onViewDetails, isProducer, onMessage }: ApplicationTrackerProps) {
+    const [selectedStatus, setSelectedStatus] = useState<Application['status'] | null>(null);
+
     const getStatusColor = (status: Application['status']) => {
         switch (status) {
             case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
@@ -46,6 +52,10 @@ export function ApplicationTracker({ applications, onViewDetails }: ApplicationT
         active: applications.filter(app => ['pending', 'reviewing', 'shortlisted'].includes(app.status)),
         completed: applications.filter(app => ['accepted', 'rejected'].includes(app.status)),
     };
+
+    const filteredApplications = selectedStatus
+        ? applications.filter(app => app.status === selectedStatus)
+        : null;
 
     const renderApplicationCard = (application: Application) => (
         <div
@@ -97,11 +107,14 @@ export function ApplicationTracker({ applications, onViewDetails }: ApplicationT
                     className="flex-1 px-4 py-2 bg-black text-white font-semibold rounded-lg hover:bg-gray-900 transition-colors flex items-center justify-center gap-2"
                 >
                     <Eye className="w-4 h-4" />
-                    View Details
+                    {isProducer ? 'Review Application' : 'View Details'}
                 </button>
                 {application.contactPerson && (
                     <button
-                        onClick={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onMessage?.(application.company, application.projectTitle);
+                        }}
                         className="px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
                     >
                         <MessageCircle className="w-4 h-4" />
@@ -119,7 +132,7 @@ export function ApplicationTracker({ applications, onViewDetails }: ApplicationT
                 <div>
                     <h2 className="text-3xl font-black text-gray-900 mb-2">Application Tracker</h2>
                     <p className="text-gray-600">
-                        Track your applications and stay updated on your opportunities
+                        {isProducer ? 'Track and manage received applications' : 'Track your applications and stay updated on your opportunities'}
                     </p>
                 </div>
                 <div className="flex gap-4">
@@ -139,43 +152,71 @@ export function ApplicationTracker({ applications, onViewDetails }: ApplicationT
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 {[
-                    { label: 'Pending', count: applications.filter(a => a.status === 'pending').length, color: 'yellow' },
-                    { label: 'Reviewing', count: applications.filter(a => a.status === 'reviewing').length, color: 'blue' },
-                    { label: 'Shortlisted', count: applications.filter(a => a.status === 'shortlisted').length, color: 'purple' },
-                    { label: 'Accepted', count: applications.filter(a => a.status === 'accepted').length, color: 'green' },
-                    { label: 'Rejected', count: applications.filter(a => a.status === 'rejected').length, color: 'red' },
+                    { label: 'Pending', count: applications.filter(a => a.status === 'pending').length, color: 'yellow', status: 'pending' },
+                    { label: 'Reviewing', count: applications.filter(a => a.status === 'reviewing').length, color: 'blue', status: 'reviewing' },
+                    { label: 'Shortlisted', count: applications.filter(a => a.status === 'shortlisted').length, color: 'purple', status: 'shortlisted' },
+                    { label: 'Accepted', count: applications.filter(a => a.status === 'accepted').length, color: 'green', status: 'accepted' },
+                    { label: 'Rejected', count: applications.filter(a => a.status === 'rejected').length, color: 'red', status: 'rejected' },
                 ].map(stat => (
-                    <div key={stat.label} className={`bg-${stat.color}-50 border-2 border-${stat.color}-200 rounded-xl p-4 text-center`}>
+                    <div
+                        key={stat.label}
+                        onClick={() => setSelectedStatus(selectedStatus === stat.status ? null : stat.status as Application['status'])}
+                        className={`bg-${stat.color}-50 border-2 ${selectedStatus === stat.status ? 'border-black scale-105 shadow-md' : `border-${stat.color}-200`} rounded-xl p-4 text-center cursor-pointer transition-all hover:scale-105`}
+                    >
                         <p className={`text-2xl font-black text-${stat.color}-600`}>{stat.count}</p>
                         <p className={`text-sm font-semibold text-${stat.color}-800`}>{stat.label}</p>
                     </div>
                 ))}
             </div>
 
-            {/* Active Applications */}
-            {groupedApplications.active.length > 0 && (
-                <div>
+            {/* Filtered View */}
+            {selectedStatus && filteredApplications ? (
+                <div className="animate-fade-in-up">
                     <h3 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
                         <div className="w-1 h-6 bg-black rounded"></div>
-                        Active Applications
+                        Filtered Applications: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
+                        <button
+                            onClick={() => setSelectedStatus(null)}
+                            className="ml-auto text-sm font-normal text-gray-500 hover:text-black underline"
+                        >
+                            Clear Filter
+                        </button>
                     </h3>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {groupedApplications.active.map(renderApplicationCard)}
+                        {filteredApplications.map(renderApplicationCard)}
+                        {filteredApplications.length === 0 && (
+                            <p className="text-gray-500 col-span-2 text-center py-8">No applications found with this status.</p>
+                        )}
                     </div>
                 </div>
-            )}
+            ) : (
+                <>
+                    {/* Active Applications */}
+                    {groupedApplications.active.length > 0 && (
+                        <div>
+                            <h3 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                                <div className="w-1 h-6 bg-black rounded"></div>
+                                Active Applications
+                            </h3>
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {groupedApplications.active.map(renderApplicationCard)}
+                            </div>
+                        </div>
+                    )}
 
-            {/* Completed Applications */}
-            {groupedApplications.completed.length > 0 && (
-                <div>
-                    <h3 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
-                        <div className="w-1 h-6 bg-gray-400 rounded"></div>
-                        Completed Applications
-                    </h3>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {groupedApplications.completed.map(renderApplicationCard)}
-                    </div>
-                </div>
+                    {/* Completed Applications */}
+                    {groupedApplications.completed.length > 0 && (
+                        <div>
+                            <h3 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
+                                <div className="w-1 h-6 bg-gray-400 rounded"></div>
+                                Completed Applications
+                            </h3>
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {groupedApplications.completed.map(renderApplicationCard)}
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
 
             {applications.length === 0 && (
@@ -199,9 +240,12 @@ interface ApplicationDetailProps {
     application: Application;
     onClose: () => void;
     onWithdraw?: () => void;
+    isProducer?: boolean;
+    onUpdateStatus?: (status: Application['status']) => void;
+    onMessage?: (recipientId: string, context?: string) => void;
 }
 
-export function ApplicationDetail({ application, onClose, onWithdraw }: ApplicationDetailProps) {
+export function ApplicationDetail({ application, onClose, onWithdraw, isProducer, onUpdateStatus, onMessage }: ApplicationDetailProps) {
     const getStatusColor = (status: Application['status']) => {
         switch (status) {
             case 'accepted': return 'bg-green-500';
@@ -278,11 +322,11 @@ export function ApplicationDetail({ application, onClose, onWithdraw }: Applicat
                 <div className="p-6 bg-gray-50 rounded-b-2xl flex gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
+                        className="px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
                     >
                         Close
                     </button>
-                    {['pending', 'reviewing'].includes(application.status) && (
+                    {!isProducer && ['pending', 'reviewing'].includes(application.status) && (
                         <button
                             onClick={onWithdraw}
                             className="px-4 py-3 bg-red-500 text-white font-semibold rounded-xl hover:bg-red-600 transition-colors"
@@ -290,8 +334,33 @@ export function ApplicationDetail({ application, onClose, onWithdraw }: Applicat
                             Withdraw
                         </button>
                     )}
+                    {isProducer && onUpdateStatus && (
+                        <>
+                            <button
+                                onClick={() => onUpdateStatus('rejected')}
+                                className="px-4 py-3 bg-red-100 text-red-700 font-semibold rounded-xl hover:bg-red-200 transition-colors"
+                            >
+                                Reject
+                            </button>
+                            <button
+                                onClick={() => onUpdateStatus('shortlisted')}
+                                className="px-4 py-3 bg-purple-100 text-purple-700 font-semibold rounded-xl hover:bg-purple-200 transition-colors"
+                            >
+                                Shortlist
+                            </button>
+                            <button
+                                onClick={() => onUpdateStatus('accepted')}
+                                className="px-4 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
+                            >
+                                Accept
+                            </button>
+                        </>
+                    )}
                     {application.contactPerson && (
-                        <button className="flex-1 px-4 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors">
+                        <button
+                            onClick={() => onMessage?.(application.company, application.projectTitle)}
+                            className="flex-1 px-4 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors"
+                        >
                             Send Message
                         </button>
                     )}

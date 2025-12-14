@@ -23,9 +23,11 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
 
   const navItems = [
     { id: 'home', label: 'Home' },
+    { id: 'how-it-works', label: 'How it Works' },
+    { id: 'success-stories', label: 'Success Stories' },
+    { id: 'opportunities', label: 'Casting Calls' },
     { id: 'talent', label: 'Talent' },
     { id: 'locations', label: 'Locations' },
-    { id: 'productions', label: 'Production Houses' },
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'profiles', label: 'Profile' },
     { id: 'contact', label: 'Contact' },

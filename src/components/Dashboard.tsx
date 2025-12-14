@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings } from 'lucide-react';
-import { Calendar, EventDetail, CalendarEvent } from './Calendar';
+import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings, Globe, Search } from 'lucide-react';
+import { Calendar, EventDetail, CalendarEvent, EventEditorModal } from './Calendar';
 import { ApplicationTracker, Application, ApplicationDetail } from './ApplicationTracker';
 import { MessagingSystem, Conversation } from './MessagingSystem';
 import { CastingCallBoard, CastingCall, CastingCallDetail } from './CastingCallBoard';
 import { AgencyRoster } from './AgencyRoster';
+import { SungatCircle } from './SungatCircle';
 
 interface DashboardProps {
     userType: 'talent' | 'producer';
@@ -13,13 +14,14 @@ interface DashboardProps {
 }
 
 export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
-    const [activeTab, setActiveTab] = useState<'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster'>('overview');
+    const [activeTab, setActiveTab] = useState<'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community'>('overview');
     const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
     const [selectedCastingCall, setSelectedCastingCall] = useState<CastingCall | null>(null);
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+    const [isEditingEvent, setIsEditingEvent] = useState(false);
 
     // Mock data - in real app, this would come from API/database
-    const mockEvents = [
+    const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([
         {
             id: '1',
             title: 'Audition - Lead Actor (Tere Bin)',
@@ -41,7 +43,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
             location: 'Old Lahore Walled City',
             status: 'confirmed' as const,
         },
-    ];
+    ]);
 
     const mockApplications: Application[] = [
         {
@@ -109,25 +111,162 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         },
     ];
 
-    const tabs = userType === 'talent' ? [
+    // Mock data for producer
+    const [producerEvents, setProducerEvents] = useState<CalendarEvent[]>([
+        {
+            id: 'p1',
+            title: 'Casting Call - Lead Role',
+            date: new Date(2025, 11, 18),
+            startTime: '10:00 AM',
+            endTime: '4:00 PM',
+            type: 'audition' as const,
+            location: 'Studio A',
+            status: 'confirmed' as const,
+        }
+    ]);
+
+    const [producerApplications, setProducerApplications] = useState<Application[]>([
+        {
+            id: 'a1',
+            projectTitle: 'Dastaan-e-Ishq',
+            role: 'Lead Character - Zara',
+            company: 'Sarah Khan (Applicant)', // Reusing company field for applicant name
+            appliedDate: new Date(2025, 11, 12),
+            status: 'reviewing',
+            notes: 'Strong portfolio, need to check availability',
+            contactPerson: 'Sarah Khan'
+        },
+        {
+            id: 'a2',
+            projectTitle: 'Dastaan-e-Ishq',
+            role: 'Lead Character - Zara',
+            company: 'Ayesha Omar (Applicant)',
+            appliedDate: new Date(2025, 11, 13),
+            status: 'pending',
+            contactPerson: 'Ayesha Omar'
+        }
+    ]);
+
+    const [producerCastingCalls, setProducerCastingCalls] = useState<CastingCall[]>([
+        {
+            id: 'cc1',
+            title: 'Dastaan-e-Ishq',
+            productionCompany: 'My Production House',
+            projectType: 'web-series',
+            roles: [
+                {
+                    name: 'Lead Character - Zara',
+                    description: 'Strong female lead',
+                    requirements: ['Fluent Urdu'],
+                    compensation: '150k/day'
+                }
+            ],
+            location: 'Islamabad',
+            applicationDeadline: new Date(2025, 11, 30),
+            description: 'Web series project.',
+            requirements: [],
+            postedDate: new Date(2025, 10, 15),
+            applicantsCount: 12,
+            status: 'open'
+        }
+    ]);
+
+    const displayEvents = userType === 'producer' ? producerEvents : calendarEvents;
+    const displayApplications = userType === 'producer' ? producerApplications : mockApplications;
+    const displayCastingCalls = userType === 'producer' ? producerCastingCalls : mockCastingCalls;
+
+    const handleCreateCastingCall = (data: Partial<CastingCall>) => {
+        const newCall: CastingCall = {
+            id: Date.now().toString(),
+            title: data.title || 'Untitled Project',
+            productionCompany: data.productionCompany || 'My Production',
+            projectType: data.projectType || 'film',
+            roles: data.roles || [],
+            location: data.location || 'Karachi',
+            applicationDeadline: new Date(Date.now() + 86400000 * 30), // 30 days from now
+            description: data.description || '',
+            requirements: data.requirements || [],
+            postedDate: new Date(),
+            applicantsCount: 0,
+            status: 'open',
+            ...data
+        } as CastingCall;
+
+        setProducerCastingCalls(prev => [newCall, ...prev]);
+    };
+
+    const handleUpdateApplicationStatus = (appId: string, status: Application['status']) => {
+        setProducerApplications(prev => prev.map(app =>
+            app.id === appId ? { ...app, status } : app
+        ));
+        // In a real app, this would trigger a notification to the talent
+        console.log(`Application ${appId} status updated to ${status}`);
+    };
+
+    const handleAddEvent = (eventData: Omit<CalendarEvent, 'id'>) => {
+        const newEvent: CalendarEvent = {
+            ...eventData,
+            id: Date.now().toString(),
+        };
+        const setEvents = userType === 'producer' ? setProducerEvents : setCalendarEvents;
+        setEvents(prev => [...prev, newEvent]);
+    };
+
+    const handleUpdateEvent = (updatedEventData: Omit<CalendarEvent, 'id'>) => {
+        if (!selectedEvent) return;
+
+        const updatedEvent = {
+            ...updatedEventData,
+            id: selectedEvent.id
+        } as CalendarEvent;
+
+        const setEvents = userType === 'producer' ? setProducerEvents : setCalendarEvents;
+        setEvents(prev => prev.map(e => e.id === selectedEvent.id ? updatedEvent : e));
+
+        setSelectedEvent(null);
+        setIsEditingEvent(false);
+    };
+
+    const handleDeleteEvent = () => {
+        if (!selectedEvent) return;
+        if (confirm('Are you sure you want to delete this event?')) {
+            const setEvents = userType === 'producer' ? setProducerEvents : setCalendarEvents;
+            setEvents(prev => prev.filter(e => e.id !== selectedEvent.id));
+            setSelectedEvent(null);
+        }
+    };
+
+    const navItems = [
         { id: 'overview', label: 'Overview', icon: TrendingUp },
-        { id: 'opportunities', label: 'Opportunities', icon: Briefcase },
-        { id: 'applications', label: 'Applications', icon: Briefcase },
         { id: 'calendar', label: 'Schedule', icon: CalendarIcon },
-        { id: 'messages', label: 'Messages', icon: MessageCircle },
-    ] : [
-        { id: 'overview', label: 'Overview', icon: TrendingUp },
-        { id: 'roster', label: 'Talent Roster', icon: Users },
-        { id: 'opportunities', label: 'Post Casting Call', icon: Briefcase },
-        { id: 'applications', label: 'Applicants', icon: User },
-        { id: 'calendar', label: 'Schedule', icon: CalendarIcon },
+        { id: 'applications', label: userType === 'producer' ? 'Applications' : 'My Applications', icon: User },
+        { id: 'opportunities', label: userType === 'producer' ? 'Casting Calls' : 'Opportunities', icon: Briefcase },
+        { id: 'roster', label: 'Talent Roster', icon: Users, showFor: 'producer' },
+        { id: 'community', label: 'Sungat Circle', icon: Globe },
         { id: 'messages', label: 'Messages', icon: MessageCircle },
     ];
+
+    const filteredNavItems = navItems.filter(item => !item.showFor || item.showFor === userType);
+
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [showSettings, setShowSettings] = useState(false);
+
+    const mockNotifications = [
+        { id: 1, text: "New application for Lead Role", time: "2m ago", unread: true },
+        { id: 2, text: "Casting Call confirmed", time: "1h ago", unread: false },
+        { id: 3, text: "Message from Sarah Khan", time: "3h ago", unread: true },
+    ];
+
+    const handleMessage = (recipientId: string, context?: string) => {
+        console.log(`Starting message with ${recipientId} regarding ${context}`);
+        setActiveTab('messages');
+        // In a real app, this would set the active conversation
+    };
 
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Top Navigation */}
-            <nav className="bg-black text-white border-b border-white/10">
+            <nav className="bg-black text-white border-b border-white/10 relative z-50">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         <div className="flex items-center gap-3">
@@ -144,11 +283,42 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
-                            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors relative">
-                                <Bell className="w-5 h-5" />
-                                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                            </button>
-                            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                            <div className="relative">
+                                <button
+                                    className="p-2 hover:bg-white/10 rounded-lg transition-colors relative"
+                                    aria-label="Notifications"
+                                    onClick={() => setShowNotifications(!showNotifications)}
+                                >
+                                    <Bell className="w-5 h-5" />
+                                    {mockNotifications.some(n => n.unread) && (
+                                        <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                                    )}
+                                </button>
+                                {showNotifications && (
+                                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden text-gray-900">
+                                        <div className="p-4 border-b border-gray-100 flex justify-between items-center">
+                                            <h3 className="font-bold">Notifications</h3>
+                                            <button className="text-xs text-black font-semibold hover:underline">Mark all read</button>
+                                        </div>
+                                        <div className="max-h-96 overflow-y-auto">
+                                            {mockNotifications.map(notif => (
+                                                <div key={notif.id} className={`p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors ${notif.unread ? 'bg-blue-50/50' : ''}`}>
+                                                    <p className="text-sm font-medium mb-1">{notif.text}</p>
+                                                    <p className="text-xs text-gray-500">{notif.time}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="p-3 bg-gray-50 text-center border-t border-gray-100">
+                                            <button className="text-sm font-bold text-black hover:underline">View all notifications</button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            <button
+                                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                                aria-label="Settings"
+                                onClick={() => setShowSettings(!showSettings)} // Placeholder for now
+                            >
                                 <Settings className="w-5 h-5" />
                             </button>
                         </div>
@@ -160,12 +330,12 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Tab Navigation */}
                 <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
-                    {tabs.map(tab => {
+                    {filteredNavItems.map(tab => {
                         const Icon = tab.icon;
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster')}
+                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community')}
                                 className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all whitespace-nowrap ${activeTab === tab.id
                                     ? 'bg-black text-white shadow-lg'
                                     : 'bg-white text-gray-700 hover:bg-gray-100'
@@ -186,6 +356,53 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                 Welcome back, {userName}!
                             </h1>
 
+                            {/* Role Specific Actions */}
+                            <div className="bg-black text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+
+                                {userType === 'producer' ? (
+                                    <div className="relative z-10">
+                                        <h2 className="text-2xl font-bold mb-4">Find your next star</h2>
+                                        <div className="flex flex-col sm:flex-row gap-4">
+                                            <div className="flex-1 relative">
+                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search for actors, models, or crew..."
+                                                    className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
+                                                />
+                                            </div>
+                                            <button
+                                                onClick={() => { setActiveTab('opportunities'); }}
+                                                className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
+                                            >
+                                                Post Casting Call
+                                            </button>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div className="relative z-10">
+                                        <h2 className="text-2xl font-bold mb-4">Find your next role</h2>
+                                        <div className="flex flex-col sm:flex-row gap-4">
+                                            <div className="flex-1 relative">
+                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search for auditions, roles, or gigs..."
+                                                    className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
+                                                />
+                                            </div>
+                                            <button
+                                                onClick={() => setActiveTab('opportunities')}
+                                                className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
+                                            >
+                                                Browse Jobs
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
                             {/* Quick Stats - Now Interactive */}
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                                 <button
@@ -197,7 +414,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                         <Briefcase className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                     </div>
                                     <p className="text-3xl font-black text-gray-900">
-                                        {mockApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length}
+                                        {displayApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length}
                                     </p>
                                 </button>
 
@@ -209,7 +426,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                         <p className="text-gray-600 font-semibold group-hover:text-black">Upcoming Events</p>
                                         <CalendarIcon className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                     </div>
-                                    <p className="text-3xl font-black text-gray-900">{mockEvents.length}</p>
+                                    <p className="text-3xl font-black text-gray-900">{displayEvents.length}</p>
                                 </button>
 
                                 <button
@@ -230,10 +447,12 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                     className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group"
                                 >
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-gray-600 font-semibold group-hover:text-black">New Opportunities</p>
+                                        <p className="text-gray-600 font-semibold group-hover:text-black">
+                                            {userType === 'producer' ? 'Active Projects' : 'New Opportunities'}
+                                        </p>
                                         <TrendingUp className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                     </div>
-                                    <p className="text-3xl font-black text-gray-900">{mockCastingCalls.length}</p>
+                                    <p className="text-3xl font-black text-gray-900">{displayCastingCalls.length}</p>
                                 </button>
                             </div>
 
@@ -250,7 +469,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                         </button>
                                     </div>
                                     <div className="space-y-3">
-                                        {mockEvents.slice(0, 3).map(event => (
+                                        {displayEvents.slice(0, 3).map(event => (
                                             <div
                                                 key={event.id}
                                                 className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
@@ -272,7 +491,9 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
 
                                 <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-black text-gray-900">Recent Applications</h3>
+                                        <h3 className="text-xl font-black text-gray-900">
+                                            {userType === 'producer' ? 'Recent Applicants' : 'Recent Applications'}
+                                        </h3>
                                         <button
                                             onClick={() => setActiveTab('applications')}
                                             className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
@@ -281,7 +502,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                         </button>
                                     </div>
                                     <div className="space-y-3">
-                                        {mockApplications.slice(0, 3).map(app => (
+                                        {displayApplications.slice(0, 3).map(app => (
                                             <div
                                                 key={app.id}
                                                 className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
@@ -310,16 +531,23 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
 
                     {activeTab === 'calendar' && (
                         <Calendar
-                            events={mockEvents}
+                            events={displayEvents}
                             onEventClick={setSelectedEvent}
+                            onAddEvent={handleAddEvent}
                         />
                     )}
 
                     {activeTab === 'applications' && (
                         <ApplicationTracker
-                            applications={mockApplications}
+                            applications={displayApplications}
                             onViewDetails={setSelectedApplication}
                             onWithdraw={(id) => alert('Withdrawal request submitted for application ' + id)}
+                            isProducer={userType === 'producer'}
+                            onUpdateStatus={(id, status) => {
+                                handleUpdateApplicationStatus(id, status);
+                                setSelectedApplication(null);
+                            }}
+                            onMessage={handleMessage}
                         />
                     )}
 
@@ -350,14 +578,21 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
 
                     {activeTab === 'opportunities' && (
                         <CastingCallBoard
-                            castingCalls={mockCastingCalls}
+                            castingCalls={displayCastingCalls}
                             onViewDetails={setSelectedCastingCall}
-                            onApply={(id, roleIdx) => alert(`Application submitted for role index ${roleIdx} in casting call ${id}!`)}
+                            onApply={(id, roleIdx) => alert(`Application submitted for role index ${roleIdx} in casting call ${id}!`)
+                            }
+                            isProducer={userType === 'producer'}
+                            onCreate={handleCreateCastingCall}
                         />
                     )}
 
                     {activeTab === 'roster' && (
-                        <AgencyRoster />
+                        <AgencyRoster onMessage={handleMessage} />
+                    )}
+
+                    {activeTab === 'community' && (
+                        <SungatCircle />
                     )}
                 </div>
             </div>
@@ -371,6 +606,12 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         alert('Withdrawal request submitted!');
                         setSelectedApplication(null);
                     }}
+                    isProducer={userType === 'producer'}
+                    onUpdateStatus={(status) => {
+                        handleUpdateApplicationStatus(selectedApplication.id, status);
+                        setSelectedApplication(null);
+                    }}
+                    onMessage={handleMessage}
                 />
             )}
 
@@ -382,13 +623,28 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         alert(`Applied for role: ${selectedCastingCall.roles[roleIdx].name}`);
                         setSelectedCastingCall(null);
                     }}
+                    isProducer={userType === 'producer'}
+                    onEdit={() => {
+                        alert('Editing feature coming soon!'); // Placeholder
+                        setSelectedCastingCall(null);
+                    }}
                 />
             )}
 
-            {selectedEvent && (
+            {selectedEvent && !isEditingEvent && (
                 <EventDetail
                     event={selectedEvent}
                     onClose={() => setSelectedEvent(null)}
+                    onEdit={() => setIsEditingEvent(true)}
+                    onDelete={handleDeleteEvent}
+                />
+            )}
+
+            {selectedEvent && isEditingEvent && (
+                <EventEditorModal
+                    initialEvent={selectedEvent}
+                    onClose={() => setIsEditingEvent(false)}
+                    onSave={handleUpdateEvent}
                 />
             )}
         </div>

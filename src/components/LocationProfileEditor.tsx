@@ -72,24 +72,24 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
 
   useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('locations')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (data && !error) {
+        setProfile(data);
+      }
+    };
+
     if (user) {
       fetchProfile();
     }
   }, [user]);
-
-  const fetchProfile = async () => {
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from('locations')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    if (data && !error) {
-      setProfile(data);
-    }
-  };
 
   const handleSave = async () => {
     if (!user) return;

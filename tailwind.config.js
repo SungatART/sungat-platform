@@ -18,4 +18,9 @@ export default {
     },
   },
   plugins: [],
+  safelist: [
+    {
+      pattern: /(bg|text|border)-(yellow|blue|green|red|purple)-(50|100|200|600|800)/,
+    },
+  ],
 };

@@ -1,4 +1,4 @@
-import { Search, Users, MapPin, Building2, Sparkles, ArrowRight, Star, Loader2, Sparkles as AISparkles, X } from 'lucide-react';
+import { Search, Users, MapPin, Building2, ArrowRight, Star, Loader2, Sparkles as AISparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { smartSearch } from '../lib/ai';
 import { gsap } from 'gsap';
@@ -109,12 +109,12 @@ export function HomePage({ onViewChange }: HomePageProps) {
       image: 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=60&w=800',
     },
     {
-      icon: Sparkles,
-      title: 'Art Services',
-      description: 'Complete art department solutions for your media projects',
-      action: () => onViewChange('contact'),
-      stats: 'Full Service',
-      image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&q=60&w=800',
+      icon: Star,
+      title: 'Real Stories',
+      description: 'See how Sungat is launching careers and powering productions across Pakistan',
+      action: () => onViewChange('success-stories'),
+      stats: 'Case Studies',
+      image: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?auto=format&fit=crop&q=60&w=800',
     },
   ];
 
@@ -164,21 +164,34 @@ export function HomePage({ onViewChange }: HomePageProps) {
           <div className="space-y-10">
             {/* Main Content - Mission-Driven */}
             <div className="flex flex-col items-center justify-center min-h-[30vh]">
+              <div className="mb-6 font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 uppercase text-sm md:text-base animate-fade-in-up">
+                Amplifying voices. Connecting talent. Producing dreams.
+              </div>
               <h1 className="hero-subtitle text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-white max-w-6xl mx-auto font-black leading-tight tracking-tight mb-8">
-                Your Voice.<br />
-                <span className="text-gray-300">Your Stage.</span><br />
-                <span className="text-gray-400">Your Story.</span>
+                The Stage is Yours.
               </h1>
               <p className="hero-subtitle mt-8 text-lg sm:text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto font-normal leading-relaxed">
-                Sungat rewards consistency. Connect with opportunities, build your streak, and let your work speak for itself.
+                Sungat connects underrepresented artists with visionary producers in Pakistan’s first digital ecosystem for the creative arts.
               </p>
-              <p className="mt-4 text-sm sm:text-base text-gray-500 max-w-2xl mx-auto font-light tracking-wide">
-                No connections needed. Just talent and effort.
-              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 mt-8">
+                <button
+                  onClick={() => onViewChange('talent')}
+                  className="px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-gray-200 transition-colors shadow-lg hover:shadow-xl"
+                >
+                  Find Talent
+                </button>
+                <button
+                  onClick={() => onViewChange('profiles')}
+                  className="px-8 py-4 border-2 border-white/30 text-white font-bold rounded-full hover:bg-white/10 transition-colors backdrop-blur-sm"
+                >
+                  List Your Profile
+                </button>
+              </div>
             </div>
 
             {/* Search Bar - ChatGPT-Inspired Clean Design */}
-            <div className="hero-search max-w-3xl mx-auto px-4 sm:px-6 w-full pt-12 sm:pt-16 z-20 relative">
+            <div className="hero-search max-w-3xl mx-auto px-4 sm:px-6 w-full pt-8 sm:pt-12 z-20 relative">
               {/* Main Search Container */}
               <div className="relative">
                 <div className="bg-white/10 backdrop-blur-xl rounded-full border-2 border-white/20 hover:border-white/30 focus-within:border-white/40 transition-all duration-300 shadow-2xl hover:shadow-[0_20px_60px_rgba(255,255,255,0.15)]">
@@ -348,7 +361,10 @@ export function HomePage({ onViewChange }: HomePageProps) {
       <section className="py-24 px-4 bg-white relative overflow-hidden">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col items-center text-center mb-16 px-4 gap-6">
-            <div className="inline-block px-4 py-2 bg-black text-white rounded-full mb-2">
+            <div
+              className="inline-block px-4 py-2 bg-black text-white rounded-full mb-2 cursor-pointer hover:bg-gray-800 transition-colors"
+              onClick={() => onViewChange('how-it-works')}
+            >
               <span className="text-sm font-bold tracking-widest uppercase">How Sungat Works</span>
             </div>
             <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-black leading-tight tracking-tight max-w-4xl">
@@ -430,7 +446,10 @@ export function HomePage({ onViewChange }: HomePageProps) {
               <p className="text-xl text-gray-400 leading-relaxed max-w-2xl mx-auto">Join the network that powers Pakistan's most ambitious productions.</p>
             </div>
 
-            <button className="px-8 py-4 border border-white/20 text-white rounded-full font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-sm">
+            <button
+              onClick={() => onViewChange('success-stories')}
+              className="px-8 py-4 border border-white/20 text-white rounded-full font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-sm"
+            >
               View Success Stories
             </button>
           </div>

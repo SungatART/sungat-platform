@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   User, Camera, Plus, X, Save, Image as ImageIcon,
-  Award, Briefcase, Languages, Globe, Sparkles, Shield
+  Award, Briefcase, Languages, Globe, Sparkles, Shield, Play
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,6 +15,7 @@ interface TalentProfile {
   age: number | null;
   languages: string[];
   portfolio_images: string[];
+  video_links?: string[];
   daily_rate: number | null;
   available: boolean;
   bio: string;
@@ -55,6 +56,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     age: null,
     languages: [],
     portfolio_images: [],
+    video_links: [],
     daily_rate: null,
     available: true,
     bio: '',
@@ -63,28 +65,29 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   });
   const [newSkill, setNewSkill] = useState('');
   const [newLanguage, setNewLanguage] = useState('');
+  const [newVideoLink, setNewVideoLink] = useState('');
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
   const [isEnhancing, setIsEnhancing] = useState(false);
 
   useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('talent_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (data && !error) {
+        setProfile(data);
+      }
+    };
+
     if (user) {
       fetchProfile();
     }
   }, [user]);
-
-  const fetchProfile = async () => {
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from('talent_profiles')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    if (data && !error) {
-      setProfile(data);
-    }
-  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -155,6 +158,23 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     setProfile(prev => ({
       ...prev,
       portfolio_images: prev.portfolio_images.filter((_, i) => i !== index)
+    }));
+  };
+
+  const addVideoLink = () => {
+    if (newVideoLink && (newVideoLink.includes('youtube.com') || newVideoLink.includes('vimeo.com') || newVideoLink.includes('youtu.be'))) {
+      setProfile(prev => ({
+        ...prev,
+        video_links: [...(prev.video_links || []), newVideoLink]
+      }));
+      setNewVideoLink('');
+    }
+  };
+
+  const removeVideoLink = (index: number) => {
+    setProfile(prev => ({
+      ...prev,
+      video_links: prev.video_links?.filter((_, i) => i !== index)
     }));
   };
 
@@ -376,7 +396,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                         className="px-3 sm:px-4 py-1.5 sm:py-2 bg-black text-white rounded-lg font-semibold flex items-center gap-2 text-xs sm:text-sm"
                       >
                         <span className="truncate max-w-[150px] sm:max-w-none">{skill}</span>
-                        <button onClick={() => removeSkill(skill)} className="hover:text-gray-300 flex-shrink-0">
+                        <button onClick={() => removeSkill(skill)} className="hover:text-gray-300 flex-shrink-0" aria-label={`Remove skill ${skill}`}>
                           <X className="w-3 h-3 sm:w-4 sm:h-4" />
                         </button>
                       </span>
@@ -422,7 +442,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                         className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-900 text-white rounded-lg font-semibold flex items-center gap-2 text-xs sm:text-sm"
                       >
                         <span className="truncate max-w-[150px] sm:max-w-none">{lang}</span>
-                        <button onClick={() => removeLanguage(lang)} className="hover:text-gray-300 flex-shrink-0">
+                        <button onClick={() => removeLanguage(lang)} className="hover:text-gray-300 flex-shrink-0" aria-label={`Remove language ${lang}`}>
                           <X className="w-3 h-3 sm:w-4 sm:h-4" />
                         </button>
                       </span>
@@ -477,11 +497,54 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                         <button
                           onClick={() => removeImage(index)}
                           className="absolute top-1 right-1 sm:top-2 sm:right-2 p-1 sm:p-1.5 bg-black text-white rounded-md sm:rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          aria-label="Remove image"
                         >
                           <X className="w-3 h-3 sm:w-4 sm:h-4" />
                         </button>
                       </div>
                     ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Showreel / Videos */}
+              <section>
+                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
+                  <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
+                  <span>Showreel & Videos</span>
+                </h3>
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="url"
+                      value={newVideoLink}
+                      onChange={(e) => setNewVideoLink(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addVideoLink())}
+                      className="input-modern flex-1 text-sm sm:text-base"
+                      placeholder="Paste YouTube or Vimeo link"
+                    />
+                    <button onClick={addVideoLink} className="btn-primary whitespace-nowrap text-sm sm:text-base">
+                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
+                      <span className="hidden sm:inline">Add Video</span>
+                    </button>
+                  </div>
+                  <div className="space-y-3">
+                    {profile.video_links?.map((link, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200">
+                        <div className="flex items-center gap-3 truncate">
+                          <Play className="w-5 h-5 text-red-600 flex-shrink-0" />
+                          <a href={link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline truncate text-sm">
+                            {link}
+                          </a>
+                        </div>
+                        <button onClick={() => removeVideoLink(index)} className="p-2 text-gray-400 hover:text-red-500 transition-colors" aria-label="Remove video link">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                    {(!profile.video_links || profile.video_links.length === 0) && (
+                      <p className="text-gray-500 text-xs sm:text-sm italic">No videos added yet</p>
+                    )}
                   </div>
                 </div>
               </section>

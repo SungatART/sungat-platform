@@ -88,16 +88,16 @@ export function LocationsPage() {
         .eq('available', true);
 
       if (error) {
-        if ((mockPackages as any)[locationId]) {
-          setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as any)[locationId] }));
+        if (locationId in mockPackages) {
+          setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as unknown as Record<string, LocationPackage[]>)[locationId] }));
         }
         return;
       }
 
       if (!data || data.length === 0) {
         // Check if we have mock packages for this mock location
-        if ((mockPackages as any)[locationId]) {
-          setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as any)[locationId] }));
+        if (locationId in mockPackages) {
+          setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as unknown as Record<string, LocationPackage[]>)[locationId] }));
         }
       } else {
         setPackages((prev) => ({ ...prev, [locationId]: data }));
@@ -105,8 +105,8 @@ export function LocationsPage() {
     } catch (error) {
       console.error('Error fetching packages:', error);
       // Fallback
-      if ((mockPackages as any)[locationId]) {
-        setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as any)[locationId] }));
+      if (locationId in mockPackages) {
+        setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as unknown as Record<string, LocationPackage[]>)[locationId] }));
       }
     }
   };

@@ -12,7 +12,11 @@ interface RosterMember {
     image: string;
 }
 
-export function AgencyRoster() {
+interface AgencyRosterProps {
+    onMessage?: (recipientId: string, context?: string) => void;
+}
+
+export function AgencyRoster({ onMessage }: AgencyRosterProps) {
     const [roster] = useState<RosterMember[]>([
         {
             id: '1',
@@ -138,7 +142,11 @@ export function AgencyRoster() {
                                 <button title="Call Participant" className="p-2 border border-gray-200 rounded hover:border-black hover:bg-gray-50 transition-colors">
                                     <Phone className="w-3 h-3 text-black" />
                                 </button>
-                                <button title="Email Participant" className="p-2 border border-gray-200 rounded hover:border-black hover:bg-gray-50 transition-colors">
+                                <button
+                                    title="Email Participant"
+                                    onClick={() => onMessage?.(member.name, 'Agency Representation')}
+                                    className="p-2 border border-gray-200 rounded hover:border-black hover:bg-gray-50 transition-colors"
+                                >
                                     <Mail className="w-3 h-3 text-black" />
                                 </button>
                                 <button title="Remove from Roster" className="p-2 border border-gray-200 rounded hover:border-red-500 hover:bg-red-50 hover:text-red-500 transition-colors">

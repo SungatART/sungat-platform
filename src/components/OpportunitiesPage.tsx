@@ -45,50 +45,50 @@ export function OpportunitiesPage() {
   const [applicationMessage, setApplicationMessage] = useState('');
 
   useEffect(() => {
+    const fetchOpportunities = async () => {
+      setLoading(true);
+      try {
+        const { data, error } = await supabase
+          .from('opportunities')
+          .select('*')
+          .eq('status', 'open')
+          .order('posted_date', { ascending: false });
+
+        if (error) throw error;
+        setOpportunities(data || []);
+      } catch (error) {
+        console.error('Error fetching opportunities:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchOpportunities();
   }, []);
 
   useEffect(() => {
+    const filterOpportunities = () => {
+      let filtered = opportunities;
+
+      // Filter by category
+      if (selectedCategory !== 'all') {
+        filtered = filtered.filter(opp => opp.category === selectedCategory);
+      }
+
+      // Filter by search query
+      if (searchQuery) {
+        filtered = filtered.filter(opp =>
+          opp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          opp.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          opp.location.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      }
+
+      setFilteredOpportunities(filtered);
+    };
+
     filterOpportunities();
   }, [selectedCategory, searchQuery, opportunities]);
-
-  const fetchOpportunities = async () => {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from('opportunities')
-        .select('*')
-        .eq('status', 'open')
-        .order('posted_date', { ascending: false });
-
-      if (error) throw error;
-      setOpportunities(data || []);
-    } catch (error) {
-      console.error('Error fetching opportunities:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filterOpportunities = () => {
-    let filtered = opportunities;
-
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(opp => opp.category === selectedCategory);
-    }
-
-    // Filter by search query
-    if (searchQuery) {
-      filtered = filtered.filter(opp =>
-        opp.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        opp.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        opp.location.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    setFilteredOpportunities(filtered);
-  };
 
   const handleApply = async () => {
     if (!user || !selectedOpportunity) return;
@@ -178,8 +178,8 @@ export function OpportunitiesPage() {
                   key={category.id}
                   onClick={() => setSelectedCategory(category.id)}
                   className={`p-3 sm:p-4 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${selectedCategory === category.id
-                      ? 'bg-black text-white border-black shadow-brutal'
-                      : 'bg-white text-black border-gray-200 hover:border-black'
+                    ? 'bg-black text-white border-black shadow-brutal'
+                    : 'bg-white text-black border-gray-200 hover:border-black'
                     }`}
                 >
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5 mx-auto mb-1 sm:mb-2" />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send, Plus } from 'lucide-react';
+import { CastingCallEditor } from './CastingCallEditor';
 
 export interface CastingCall {
     id: string;
@@ -31,11 +32,14 @@ interface CastingCallBoardProps {
     castingCalls: CastingCall[];
     onApply?: (castingCallId: string, roleIndex: number) => void;
     onViewDetails?: (castingCall: CastingCall) => void;
+    isProducer?: boolean;
+    onCreate?: (call: Partial<CastingCall>) => void;
 }
 
-export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoardProps) {
+export function CastingCallBoard({ castingCalls, onViewDetails, isProducer, onCreate }: CastingCallBoardProps) {
     const [selectedType, setSelectedType] = useState<string>('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isEditorOpen, setIsEditorOpen] = useState(false);
 
     const projectTypes = [
         { value: 'all', label: 'All Projects' },
@@ -71,9 +75,20 @@ export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoa
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h2 className="text-3xl font-black text-gray-900 mb-2">Casting Calls</h2>
-                    <p className="text-gray-600">Find your next opportunity</p>
+                    <p className="text-gray-600">
+                        {isProducer ? 'Manage your casting calls' : 'Find your next opportunity'}
+                    </p>
                 </div>
                 <div className="flex items-center gap-3">
+                    {isProducer && (
+                        <button
+                            onClick={() => setIsEditorOpen(true)}
+                            className="bg-black text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-gray-800 transition-colors"
+                        >
+                            <Plus className="w-5 h-5" />
+                            Create New
+                        </button>
+                    )}
                     <div className="bg-black text-white px-4 py-2 rounded-lg">
                         <p className="text-2xl font-black">{filteredCalls.length}</p>
                         <p className="text-xs">Open Positions</p>
@@ -191,7 +206,7 @@ export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoa
                                 className="w-full px-4 py-3 bg-black text-white font-bold rounded-xl hover:bg-gray-900 transition-colors flex items-center justify-center gap-2"
                             >
                                 <Send className="w-4 h-4" />
-                                View & Apply
+                                {isProducer ? 'View Details' : 'View & Apply'}
                             </button>
                         </div>
                     </div>
@@ -207,6 +222,16 @@ export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoa
                     <p className="text-gray-600">Try adjusting your filters or check back later for new opportunities</p>
                 </div>
             )}
+
+            {isEditorOpen && (
+                <CastingCallEditor
+                    onSave={(data) => {
+                        onCreate?.(data);
+                        setIsEditorOpen(false);
+                    }}
+                    onCancel={() => setIsEditorOpen(false)}
+                />
+            )}
         </div>
     );
 }
@@ -215,10 +240,12 @@ export function CastingCallBoard({ castingCalls, onViewDetails }: CastingCallBoa
 interface CastingCallDetailProps {
     castingCall: CastingCall;
     onClose: () => void;
-    onApply?: (roleIndex: number) => void;
+    onApply?: (roleIdx: number) => void;
+    isProducer?: boolean;
+    onEdit?: () => void;
 }
 
-export function CastingCallDetail({ castingCall, onClose, onApply }: CastingCallDetailProps) {
+export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, onEdit }: CastingCallDetailProps) {
     const [selectedRole, setSelectedRole] = useState<number | null>(null);
 
     return (
@@ -330,18 +357,28 @@ export function CastingCallDetail({ castingCall, onClose, onApply }: CastingCall
                     >
                         Close
                     </button>
-                    <button
-                        onClick={() => {
-                            if (selectedRole !== null) {
-                                onApply?.(selectedRole);
-                            }
-                        }}
-                        disabled={selectedRole === null}
-                        className="flex-1 px-6 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    >
-                        <Send className="w-4 h-4" />
-                        {selectedRole !== null ? `Apply for ${castingCall.roles[selectedRole].name}` : 'Select a Role to Apply'}
-                    </button>
+                    {isProducer ? (
+                        <button
+                            onClick={onEdit}
+                            className="flex-1 px-6 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors flex items-center justify-center gap-2"
+                        >
+                            <Send className="w-4 h-4" />
+                            Edit Casting Call
+                        </button>
+                    ) : (
+                        <button
+                            onClick={() => {
+                                if (selectedRole !== null) {
+                                    onApply?.(selectedRole);
+                                }
+                            }}
+                            disabled={selectedRole === null}
+                            className="flex-1 px-6 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        >
+                            <Send className="w-4 h-4" />
+                            {selectedRole !== null ? `Apply for ${castingCall.roles[selectedRole].name}` : 'Select a Role to Apply'}
+                        </button>
+                    )}
                 </div>
             </div>
         </div>

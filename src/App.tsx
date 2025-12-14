@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { useState } from 'react';
+import { AuthProvider } from './contexts/AuthContext';
 import { Header } from './components/Header';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
@@ -15,26 +15,21 @@ import { AboutPage } from './components/AboutPage';
 import { CareersPage } from './components/CareersPage';
 import { PrivacyPage } from './components/PrivacyPage';
 import { TermsPage } from './components/TermsPage';
-
-// ... (existing imports)
+import { HowItWorksPage } from './components/HowItWorksPage';
+import { SuccessStoriesPage } from './components/SuccessStoriesPage';
 
 function AppContent() {
   const [currentView, setCurrentView] = useState('home');
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const { user, profile } = useAuth();
-
-  // Redirect if trying to access protected views while logged out
-  useEffect(() => {
-    if (!user && (currentView === 'dashboard' || currentView === 'profiles')) {
-      setCurrentView('home');
-      setShowAuthModal(true);
-    }
-  }, [user, currentView]);
 
   const renderView = () => {
     switch (currentView) {
       case 'home':
         return <HomePage onViewChange={setCurrentView} />;
+      case 'how-it-works':
+        return <HowItWorksPage />;
+      case 'success-stories':
+        return <SuccessStoriesPage />;
       case 'talent':
         return <TalentPage />;
       case 'locations':
@@ -56,14 +51,14 @@ function AppContent() {
       case 'profiles':
         return <ProfileDashboard />;
       case 'dashboard': {
-        const dashboardUserType = profile?.role === 'talent' ? 'talent' : 'producer';
-        return user ? (
+        // Mock Producer View
+        return (
           <Dashboard
-            userType={dashboardUserType}
-            userName={profile?.full_name || 'Guest User'} // Fallback if profile not loaded yet
-            userAvatar={profile?.avatar_url || "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&q=80&w=100"}
+            userType="producer"
+            userName="Farooq Mannan"
+            userAvatar="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100"
           />
-        ) : <HomePage onViewChange={setCurrentView} />;
+        );
       }
       default:
         return <HomePage onViewChange={setCurrentView} />;

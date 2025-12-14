@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, Image as ImageIcon, Smile, MoreVertical, Search } from 'lucide-react';
+import { Send, Paperclip, Image as ImageIcon, Smile, MoreVertical, Search, ArrowLeft } from 'lucide-react';
 
 export interface Message {
     id: string;
@@ -85,9 +85,9 @@ export function MessagingSystem({
     );
 
     return (
-        <div className="flex h-[calc(100vh-200px)] bg-white rounded-2xl shadow-lg border-2 border-gray-200 overflow-hidden">
+        <div className="flex h-[calc(100vh-200px)] bg-white rounded-2xl shadow-lg border-2 border-gray-200 overflow-hidden font-montserrat">
             {/* Conversations List */}
-            <div className="w-full md:w-96 border-r-2 border-gray-200 flex flex-col">
+            <div className={`w-full md:w-96 border-r-2 border-gray-200 flex-col ${selectedConversation ? 'hidden md:flex' : 'flex'}`}>
                 {/* Header */}
                 <div className="p-6 border-b-2 border-gray-200 bg-black text-white">
                     <h2 className="text-2xl font-black mb-4">Messages</h2>
@@ -170,13 +170,21 @@ export function MessagingSystem({
             </div>
 
             {/* Chat Area */}
-            <div className="flex-1 flex flex-col">
+            <div className={`flex-1 flex-col ${!selectedConversation ? 'hidden md:flex' : 'flex'}`}>
                 {selectedConversation ? (
                     <>
                         {/* Chat Header */}
                         <div className="p-6 border-b-2 border-gray-200 bg-gray-50">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
+                                    <button
+                                        onClick={() => setSelectedConversation(null)}
+                                        className="md:hidden p-2 -ml-2 hover:bg-gray-200 rounded-lg transition-colors"
+                                        title="Back to conversations"
+                                        aria-label="Back to conversations"
+                                    >
+                                        <ArrowLeft className="w-5 h-5 text-gray-600" />
+                                    </button>
                                     {selectedConversation.participantAvatar ? (
                                         <img
                                             src={selectedConversation.participantAvatar}

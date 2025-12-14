@@ -66,24 +66,24 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
 
   useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from('production_houses')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (data && !error) {
+        setProfile(data);
+      }
+    };
+
     if (user) {
       fetchProfile();
     }
   }, [user]);
-
-  const fetchProfile = async () => {
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from('production_houses')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
-
-    if (data && !error) {
-      setProfile(data);
-    }
-  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -333,8 +333,8 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
                       key={service}
                       onClick={() => toggleService(service)}
                       className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.services_offered.includes(service)
-                          ? 'bg-black text-white border-black shadow-brutal'
-                          : 'bg-white text-black border-gray-200 hover:border-black'
+                        ? 'bg-black text-white border-black shadow-brutal'
+                        : 'bg-white text-black border-gray-200 hover:border-black'
                         }`}
                     >
                       {service}
@@ -355,8 +355,8 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
                       key={spec}
                       onClick={() => toggleSpecialization(spec)}
                       className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.specializations.includes(spec)
-                          ? 'bg-gray-900 text-white border-gray-900 shadow-brutal'
-                          : 'bg-white text-black border-gray-200 hover:border-black'
+                        ? 'bg-gray-900 text-white border-gray-900 shadow-brutal'
+                        : 'bg-white text-black border-gray-200 hover:border-black'
                         }`}
                     >
                       {spec}
