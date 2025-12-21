@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        fetchProfile(session.user.id);
+        fetchProfile(session.user);
       } else {
         setLoading(false);
       }
@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       (() => {
         setUser(session?.user ?? null);
         if (session?.user) {
-          fetchProfile(session.user.id);
+          fetchProfile(session.user);
         } else {
           setProfile(null);
           setLoading(false);
@@ -53,18 +53,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (currentUser: User) => {
     try {
-      const { data, error } = await supabase
+      const { data: fetchedData, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', userId)
+        .eq('id', currentUser.id)
         .maybeSingle();
 
       if (error) throw error;
+
+      let data = fetchedData;
+
+      if (!data) {
+        // Profile doesn't exist, create it (likely social login)
+        const newProfile = {
+          id: currentUser.id,
+          full_name: currentUser.user_metadata.full_name || currentUser.user_metadata.name || currentUser.email?.split('@')[0] || 'New User',
+          avatar_url: currentUser.user_metadata.avatar_url || currentUser.user_metadata.picture,
+          role: 'client' as const // Default role
+        };
+
+        const { error: insertError } = await supabase
+          .from('profiles')
+          .insert(newProfile);
+
+        if (insertError) throw insertError;
+
+        // Use the new profile data
+        data = {
+          ...newProfile,
+          phone: null,
+          city: null,
+          bio: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        } as Profile;
+      }
+
       setProfile(data);
     } catch (error) {
-      console.error('Error fetching profile:', error);
+      console.error('Error fetching/creating profile:', error);
     } finally {
       setLoading(false);
     }
@@ -101,6 +130,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {

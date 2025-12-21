@@ -75,7 +75,7 @@ export function ProductionsPage() {
 
   return (
     <div className="flex-1 bg-white font-montserrat">
-      <div className="relative bg-black text-white py-20 px-4 shadow-xl overflow-hidden">
+      <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 z-0">
           <img
@@ -89,21 +89,21 @@ export function ProductionsPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto text-center">
           <span className="inline-block text-xs font-bold tracking-[0.3em] text-gray-400 mb-4 uppercase">Partners & Studios</span>
-          <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter">PRODUCTION HOUSES</h2>
-          <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter">PRODUCTION HOUSES</h2>
+          <p className="text-gray-300 text-base sm:text-lg md:text-xl lg:text-2xl max-w-2xl mx-auto font-light leading-relaxed">
             Partner with top-tier production companies for your vision.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
         {productions.length === 0 ? (
           <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
             <Building2 className="w-20 h-20 text-gray-300 mx-auto mb-6" />
             <p className="text-xl text-gray-500 font-medium">No production houses found</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {productions.map((production) => (
               <div
                 key={production.id}

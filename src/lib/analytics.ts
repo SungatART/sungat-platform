@@ -1,0 +1,57 @@
+// Google Analytics 4 Configuration
+// Replace with your actual Measurement ID from Google Analytics Dashboard
+export const GA_MEASUREMENT_ID = "G-XXXXXXXXXX";
+
+export const initGA = () => {
+  if (typeof window === "undefined") return;
+
+  // Load gtag script
+  const script = document.createElement("script");
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  script.async = true;
+  document.head.appendChild(script);
+
+  // Initialize gtag
+  window.dataLayer = window.dataLayer || [];
+  // @ts-ignore
+  function gtag(...args: any[]) {
+    window.dataLayer.push(args);
+  }
+  // @ts-ignore
+  gtag("js", new Date());
+  // @ts-ignore
+  gtag("config", GA_MEASUREMENT_ID);
+};
+
+// Track page views
+export const trackPageView = (url: string) => {
+  if (typeof window === "undefined" || !window.gtag) return;
+
+  window.gtag("config", GA_MEASUREMENT_ID, {
+    page_path: url,
+  });
+};
+
+// Track custom events
+export const trackEvent = (
+  action: string,
+  category: string,
+  label?: string,
+  value?: number
+) => {
+  if (typeof window === "undefined" || !window.gtag) return;
+
+  window.gtag("event", action, {
+    event_category: category,
+    event_label: label,
+    value: value,
+  });
+};
+
+// Declare global types
+declare global {
+  interface Window {
+    dataLayer: any[];
+    gtag: (...args: any[]) => void;
+  }
+}

@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings, Globe, Search } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { dashboardService, AgencyTask } from '../services/dashboardService';
+import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings, Globe, Search, Trophy, Flame, Target, Award } from 'lucide-react';
 import { Calendar, EventDetail, CalendarEvent, EventEditorModal } from './Calendar';
 import { ApplicationTracker, Application, ApplicationDetail } from './ApplicationTracker';
 import { MessagingSystem, Conversation } from './MessagingSystem';
@@ -25,7 +27,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         {
             id: '1',
             title: 'Audition - Lead Actor (Tere Bin)',
-            date: new Date(2025, 11, 15),
+            date: new Date(2025, 11, 24),
             startTime: '10:00 AM',
             endTime: '11:00 AM',
             type: 'audition' as const,
@@ -36,7 +38,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         {
             id: '2',
             title: 'TVC Shoot - Shan Masala',
-            date: new Date(2025, 11, 20),
+            date: new Date(2025, 11, 28),
             startTime: '9:00 AM',
             endTime: '5:00 PM',
             type: 'shoot' as const,
@@ -106,17 +108,15 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
             description: 'A modern retelling of a classic love story set in the capital',
             requirements: ['Valid CNIC', 'Portfolio required'],
             postedDate: new Date(2025, 10, 15),
-            applicantsCount: 45,
             status: 'open',
         },
     ];
 
-    // Mock data for producer
     const [producerEvents, setProducerEvents] = useState<CalendarEvent[]>([
         {
             id: 'p1',
             title: 'Casting Call - Lead Role',
-            date: new Date(2025, 11, 18),
+            date: new Date(2025, 12, 5),
             startTime: '10:00 AM',
             endTime: '4:00 PM',
             type: 'audition' as const,
@@ -130,20 +130,11 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
             id: 'a1',
             projectTitle: 'Dastaan-e-Ishq',
             role: 'Lead Character - Zara',
-            company: 'Sarah Khan (Applicant)', // Reusing company field for applicant name
+            company: 'Sarah Khan (Applicant)',
             appliedDate: new Date(2025, 11, 12),
             status: 'reviewing',
             notes: 'Strong portfolio, need to check availability',
             contactPerson: 'Sarah Khan'
-        },
-        {
-            id: 'a2',
-            projectTitle: 'Dastaan-e-Ishq',
-            role: 'Lead Character - Zara',
-            company: 'Ayesha Omar (Applicant)',
-            appliedDate: new Date(2025, 11, 13),
-            status: 'pending',
-            contactPerson: 'Ayesha Omar'
         }
     ]);
 
@@ -171,9 +162,75 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         }
     ]);
 
+    const [castingCalls, setCastingCalls] = useState<CastingCall[]>([]);
+    const [applications, setApplications] = useState<Application[]>([]);
+    const [tasks, setTasks] = useState<AgencyTask[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const { user } = useAuth();
+
+    useEffect(() => {
+        if (!user) return;
+
+        const fetchData = async () => {
+            setLoading(true);
+            try {
+                const [callsData, appsData, tasksData] = await Promise.all([
+                    dashboardService.getCastingCalls(),
+                    userType === 'producer'
+                        ? dashboardService.getProducerApplications(user.id)
+                        : dashboardService.getMyApplications(user.id),
+                    dashboardService.getTasks(user.id)
+                ]);
+
+                // Map DB Casting Calls to UI Casting Calls
+                const mappedCalls: CastingCall[] = (callsData || []).map((call: any) => ({
+                    id: call.id,
+                    title: call.title,
+                    productionCompany: (call as any).production_houses?.company_name || 'Production House',
+                    projectType: ((call as any).project_type as any) || 'film',
+                    roles: (call.requirements || []).map((req: string) => ({
+                        name: 'Role',
+                        description: req,
+                        requirements: [req],
+                        compensation: (call as any).compensation || 'TBD'
+                    })),
+                    location: call.location || 'Karachi',
+                    applicationDeadline: call.deadline ? new Date(call.deadline) : new Date(),
+                    description: call.description || '',
+                    requirements: call.requirements || [],
+                    postedDate: new Date(call.created_at),
+                    applicantsCount: 0,
+                    status: call.status === 'open' ? 'open' : 'closed'
+                }));
+
+                // Map DB Applications to UI Applications
+                const mappedApps: Application[] = (appsData || []).map((app: any) => ({
+                    id: app.id,
+                    projectTitle: (app as any).casting_calls?.title || 'Unknown Project',
+                    role: 'Applicant',
+                    company: (app as any).casting_calls?.production_houses?.company_name || 'Production House',
+                    appliedDate: new Date(app.created_at),
+                    status: (app.status === 'reviewed' ? 'reviewing' : app.status === 'hired' ? 'accepted' : app.status) as any,
+                    contactPerson: 'Casting Director'
+                }));
+
+                setCastingCalls(mappedCalls);
+                setApplications(mappedApps);
+                setTasks(tasksData);
+            } catch (error) {
+                console.error('Error fetching dashboard data:', error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [user, userType]);
+
     const displayEvents = userType === 'producer' ? producerEvents : calendarEvents;
-    const displayApplications = userType === 'producer' ? producerApplications : mockApplications;
-    const displayCastingCalls = userType === 'producer' ? producerCastingCalls : mockCastingCalls;
+    const displayApplications = (applications.length > 0) ? applications : (userType === 'producer' ? producerApplications : mockApplications);
+    const displayCastingCalls = (castingCalls.length > 0) ? castingCalls : (userType === 'producer' ? producerCastingCalls : mockCastingCalls);
 
     const handleCreateCastingCall = (data: Partial<CastingCall>) => {
         const newCall: CastingCall = {
@@ -283,6 +340,12 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
+                            {/* Rising Star Badge */}
+                            <div className="hidden md:flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-orange-500 px-3 py-1 rounded-full text-black">
+                                <Trophy className="w-4 h-4 fill-black" />
+                                <span className="text-xs font-black uppercase tracking-wider">Rising Star</span>
+                            </div>
+
                             <div className="relative">
                                 <button
                                     className="p-2 hover:bg-white/10 rounded-lg transition-colors relative"
@@ -356,54 +419,121 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                 Welcome back, {userName}!
                             </h1>
 
+                            {loading && (
+                                <div className="flex items-center gap-3 p-4 bg-blue-50 text-blue-700 rounded-xl animate-pulse">
+                                    <div className="w-5 h-5 border-2 border-blue-700 border-t-transparent rounded-full animate-spin"></div>
+                                    <p className="font-bold">Syncing with real-time data...</p>
+                                </div>
+                            )}
+
+                            {/* Consistency Engine Row */}
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                {/* Consistency Streak Tracker */}
+                                <div className="lg:col-span-2 bg-white p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden relative group">
+                                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                        <Flame className="w-32 h-32 text-orange-600" />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <div className="flex items-center justify-between mb-6">
+                                            <div>
+                                                <h3 className="text-xl font-black text-black flex items-center gap-2 uppercase tracking-tight">
+                                                    Consistency Engine <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
+                                                </h3>
+                                                <p className="text-gray-500 text-sm font-semibold">Your dedication is your greatest asset.</p>
+                                            </div>
+                                            <div className="text-right">
+                                                <span className="text-4xl font-black text-black">12</span>
+                                                <span className="text-sm font-bold text-gray-500 block uppercase tracking-widest">Day Streak</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="flex justify-between gap-2 mb-6">
+                                            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
+                                                <div key={day} className="flex-1 flex flex-col items-center gap-2">
+                                                    <div className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all ${i < 4 ? 'bg-black border-black text-white' : 'bg-gray-50 border-gray-200 text-gray-400'}`}>
+                                                        {i < 4 ? <Target className="w-5 h-5" /> : <div className="w-2 h-2 rounded-full bg-gray-200"></div>}
+                                                    </div>
+                                                    <span className="text-[10px] font-bold uppercase tracking-tighter">{day}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                            <div className="flex-1">
+                                                <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-1">
+                                                    <span>Dedication Index</span>
+                                                    <span>94%</span>
+                                                </div>
+                                                <div className="w-full bg-gray-200 rounded-full h-2">
+                                                    <div className="bg-gradient-to-r from-orange-500 to-yellow-400 h-2 rounded-full w-[94%]"></div>
+                                                </div>
+                                            </div>
+                                            <div className="bg-black text-white px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">
+                                                Elite Level
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Rising Star Status */}
+                                <div className="bg-gradient-to-br from-black to-zinc-800 p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-white relative flex flex-col justify-between overflow-hidden">
+                                    <div className="absolute -right-4 -top-4 opacity-20">
+                                        <Trophy className="w-32 h-32" />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <h3 className="text-xl font-black flex items-center gap-2 uppercase tracking-tight mb-2">
+                                            Rising Star Status <Award className="w-5 h-5 text-yellow-400" />
+                                        </h3>
+                                        <p className="text-zinc-400 text-sm mb-6">You're in the top 10% of consistent {userType === 'producer' ? 'producers' : 'talent'} this month.</p>
+                                    </div>
+
+                                    <div className="space-y-4 relative z-10">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
+                                                <Trophy className="w-6 h-6 text-yellow-400" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest leading-none mb-1">Current Badge</p>
+                                                <p className="font-black text-lg">Consistent Hero</p>
+                                            </div>
+                                        </div>
+                                        <button className="w-full py-3 bg-white text-black font-black uppercase tracking-widest text-sm rounded-xl hover:bg-yellow-400 transition-colors">
+                                            View Perks
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
                             {/* Role Specific Actions */}
                             <div className="bg-black text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
                                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
 
-                                {userType === 'producer' ? (
-                                    <div className="relative z-10">
-                                        <h2 className="text-2xl font-bold mb-4">Find your next star</h2>
-                                        <div className="flex flex-col sm:flex-row gap-4">
-                                            <div className="flex-1 relative">
-                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                                                <input
-                                                    type="text"
-                                                    placeholder="Search for actors, models, or crew..."
-                                                    className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
-                                                />
-                                            </div>
-                                            <button
-                                                onClick={() => { setActiveTab('opportunities'); }}
-                                                className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
-                                            >
-                                                Post Casting Call
-                                            </button>
+                                <div className="relative z-10 w-full">
+                                    <div className="flex flex-col sm:flex-row gap-4">
+                                        <div className="flex-1 relative">
+                                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                            <input
+                                                type="text"
+                                                placeholder={userType === 'producer' ? "Search for actors, models, or crew..." : "Search for auditions, roles, or gigs..."}
+                                                className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        setActiveTab(userType === 'producer' ? 'roster' : 'opportunities');
+                                                    }
+                                                }}
+                                            />
                                         </div>
+                                        <button
+                                            onClick={() => setActiveTab('opportunities')}
+                                            className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
+                                        >
+                                            {userType === 'producer' ? 'Post Casting Call' : 'Browse Jobs'}
+                                        </button>
                                     </div>
-                                ) : (
-                                    <div className="relative z-10">
-                                        <h2 className="text-2xl font-bold mb-4">Find your next role</h2>
-                                        <div className="flex flex-col sm:flex-row gap-4">
-                                            <div className="flex-1 relative">
-                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                                                <input
-                                                    type="text"
-                                                    placeholder="Search for auditions, roles, or gigs..."
-                                                    className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
-                                                />
-                                            </div>
-                                            <button
-                                                onClick={() => setActiveTab('opportunities')}
-                                                className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
-                                            >
-                                                Browse Jobs
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
+                                </div>
                             </div>
 
-                            {/* Quick Stats - Now Interactive */}
+                            {/* Quick Stats */}
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                                 <button
                                     onClick={() => setActiveTab('applications')}
@@ -457,15 +587,16 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                             </div>
 
                             {/* Recent Activity */}
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                {/* Upcoming Schedule */}
                                 <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-black text-gray-900">Upcoming Schedule</h3>
+                                        <h3 className="text-xl font-black text-gray-900">Schedule</h3>
                                         <button
                                             onClick={() => setActiveTab('calendar')}
                                             className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
                                         >
-                                            View Calendar
+                                            View All
                                         </button>
                                     </div>
                                     <div className="space-y-3">
@@ -481,18 +612,18 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <p className="font-bold text-gray-900 truncate">{event.title}</p>
-                                                    <p className="text-sm text-gray-600">{event.startTime} - {event.endTime}</p>
-                                                    <p className="text-xs text-gray-500">{event.location}</p>
+                                                    <p className="text-sm text-gray-600">{event.startTime}</p>
                                                 </div>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
 
+                                {/* Recent Applications */}
                                 <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
                                     <div className="flex items-center justify-between mb-4">
                                         <h3 className="text-xl font-black text-gray-900">
-                                            {userType === 'producer' ? 'Recent Applicants' : 'Recent Applications'}
+                                            {userType === 'producer' ? 'Applicants' : 'Applications'}
                                         </h3>
                                         <button
                                             onClick={() => setActiveTab('applications')}
@@ -509,20 +640,55 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                                                 onClick={() => setSelectedApplication(app)}
                                             >
                                                 <p className="font-bold text-gray-900 truncate">{app.projectTitle}</p>
-                                                <p className="text-sm text-gray-600">{app.role}</p>
                                                 <div className="flex items-center justify-between mt-2">
-                                                    <span className={`text-xs px-2 py-1 rounded-full font-semibold ${app.status === 'shortlisted' ? 'bg-purple-100 text-purple-800' :
+                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${app.status === 'shortlisted' ? 'bg-purple-100 text-purple-800' :
                                                         app.status === 'reviewing' ? 'bg-blue-100 text-blue-800' :
                                                             'bg-yellow-100 text-yellow-800'
                                                         }`}>
                                                         {app.status}
                                                     </span>
-                                                    <span className="text-xs text-gray-500">
+                                                    <span className="text-[10px] text-gray-500 font-bold">
                                                         {app.appliedDate.toLocaleDateString()}
                                                     </span>
                                                 </div>
                                             </div>
                                         ))}
+                                    </div>
+                                </div>
+
+                                {/* Daily Tasks */}
+                                <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <h3 className="text-xl font-black text-gray-900">Daily Tasks</h3>
+                                        {tasks.length > 0 && (
+                                            <span className="bg-black text-white px-2 py-0.5 rounded text-xs font-bold">
+                                                {tasks.filter(t => !t.completed).length} Pending
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="space-y-3">
+                                        {tasks.length > 0 ? tasks.slice(0, 3).map(task => (
+                                            <div
+                                                key={task.id}
+                                                className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl group hover:bg-black hover:text-white transition-all cursor-pointer border border-transparent hover:border-black"
+                                                onClick={() => {
+                                                    dashboardService.toggleTask(task.id, !task.completed);
+                                                    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !task.completed } : t));
+                                                }}
+                                            >
+                                                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${task.completed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 group-hover:border-white/50'}`}>
+                                                    {task.completed && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className={`font-bold text-sm truncate ${task.completed ? 'line-through opacity-50' : ''}`}>{task.title}</p>
+                                                    <p className={`text-[10px] uppercase font-bold ${task.completed ? 'opacity-30' : 'text-gray-400 group-hover:text-white/70'}`}>{task.due_time || 'No deadline'}</p>
+                                                </div>
+                                            </div>
+                                        )) : (
+                                            <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                                                <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">No tasks today</p>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -595,58 +761,66 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         <SungatCircle />
                     )}
                 </div>
-            </div>
+            </div >
 
             {/* Modals */}
-            {selectedApplication && (
-                <ApplicationDetail
-                    application={selectedApplication}
-                    onClose={() => setSelectedApplication(null)}
-                    onWithdraw={() => {
-                        alert('Withdrawal request submitted!');
-                        setSelectedApplication(null);
-                    }}
-                    isProducer={userType === 'producer'}
-                    onUpdateStatus={(status) => {
-                        handleUpdateApplicationStatus(selectedApplication.id, status);
-                        setSelectedApplication(null);
-                    }}
-                    onMessage={handleMessage}
-                />
-            )}
+            {
+                selectedApplication && (
+                    <ApplicationDetail
+                        application={selectedApplication}
+                        onClose={() => setSelectedApplication(null)}
+                        onWithdraw={() => {
+                            alert('Withdrawal request submitted!');
+                            setSelectedApplication(null);
+                        }}
+                        isProducer={userType === 'producer'}
+                        onUpdateStatus={(status) => {
+                            handleUpdateApplicationStatus(selectedApplication.id, status);
+                            setSelectedApplication(null);
+                        }}
+                        onMessage={handleMessage}
+                    />
+                )
+            }
 
-            {selectedCastingCall && (
-                <CastingCallDetail
-                    castingCall={selectedCastingCall}
-                    onClose={() => setSelectedCastingCall(null)}
-                    onApply={(roleIdx) => {
-                        alert(`Applied for role: ${selectedCastingCall.roles[roleIdx].name}`);
-                        setSelectedCastingCall(null);
-                    }}
-                    isProducer={userType === 'producer'}
-                    onEdit={() => {
-                        alert('Editing feature coming soon!'); // Placeholder
-                        setSelectedCastingCall(null);
-                    }}
-                />
-            )}
+            {
+                selectedCastingCall && (
+                    <CastingCallDetail
+                        castingCall={selectedCastingCall}
+                        onClose={() => setSelectedCastingCall(null)}
+                        onApply={(roleIdx) => {
+                            alert(`Applied for role: ${selectedCastingCall.roles[roleIdx].name}`);
+                            setSelectedCastingCall(null);
+                        }}
+                        isProducer={userType === 'producer'}
+                        onEdit={() => {
+                            alert('Editing feature coming soon!'); // Placeholder
+                            setSelectedCastingCall(null);
+                        }}
+                    />
+                )
+            }
 
-            {selectedEvent && !isEditingEvent && (
-                <EventDetail
-                    event={selectedEvent}
-                    onClose={() => setSelectedEvent(null)}
-                    onEdit={() => setIsEditingEvent(true)}
-                    onDelete={handleDeleteEvent}
-                />
-            )}
+            {
+                selectedEvent && !isEditingEvent && (
+                    <EventDetail
+                        event={selectedEvent}
+                        onClose={() => setSelectedEvent(null)}
+                        onEdit={() => setIsEditingEvent(true)}
+                        onDelete={handleDeleteEvent}
+                    />
+                )
+            }
 
-            {selectedEvent && isEditingEvent && (
-                <EventEditorModal
-                    initialEvent={selectedEvent}
-                    onClose={() => setIsEditingEvent(false)}
-                    onSave={handleUpdateEvent}
-                />
-            )}
-        </div>
+            {
+                selectedEvent && isEditingEvent && (
+                    <EventEditorModal
+                        initialEvent={selectedEvent}
+                        onClose={() => setIsEditingEvent(false)}
+                        onSave={handleUpdateEvent}
+                    />
+                )
+            }
+        </div >
     );
 }

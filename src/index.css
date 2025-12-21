@@ -4,9 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom breakpoints - Mobile First */
+@custom-media --mobile (max-width: 640px);
+@custom-media --tablet (min-width: 641px) and (max-width: 1023px);
+@custom-media --desktop (min-width: 1024px);
+@custom-media --large-desktop (min-width: 1280px);
+@custom-media --ultra-wide (min-width: 1920px);
+
 /* ============================================
    SUNGAT BRAND - BLACK & WHITE THEME
-   Premium Monochrome Design System
    ============================================ */
 
 :root {
@@ -28,16 +34,42 @@
    BASE STYLES
    ============================================ */
 
-* {
+:root {
+  /* Fluid typography */
+  --fluid-min-width: 320;
+  --fluid-max-width: 1920;
+  --fluid-min-scale: 1;
+  --fluid-max-scale: 1.2;
+
+  /* Spacing system */
+  --space-3xs: clamp(0.25rem, calc(0.23rem + 0.09vw), 0.31rem);
+  --space-2xs: clamp(0.5rem, calc(0.46rem + 0.18vw), 0.63rem);
+  --space-xs: clamp(0.75rem, calc(0.68rem + 0.36vw), 1rem);
+  --space-s: clamp(1rem, calc(0.91rem + 0.45vw), 1.25rem);
+  --space-m: clamp(1.5rem, calc(1.36rem + 0.71vw), 1.88rem);
+  --space-l: clamp(2rem, calc(1.82rem + 0.89vw), 2.5rem);
+  --space-xl: clamp(3rem, calc(2.73rem + 1.34vw), 3.75rem);
+  --space-2xl: clamp(4rem, calc(3.64rem + 1.79vw), 5rem);
+  --space-3xl: clamp(6rem, calc(5.45rem + 2.68vw), 7.5rem);
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
+  font-size: 100%;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
@@ -47,47 +79,125 @@ body {
   color: var(--color-gray-900);
   line-height: 1.6;
   overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  touch-action: manipulation;
+}
+
+/* Improved focus styles */
+:focus-visible {
+  outline: 2px solid var(--color-gray-800);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+/* Responsive typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.2;
+  font-weight: 700;
+  margin-bottom: var(--space-s);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw + 1rem, 5rem);
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw + 1rem, 4rem);
+}
+
+h3 {
+  font-size: clamp(1.5rem, 3vw + 1rem, 3rem);
+}
+
+p {
+  margin-bottom: var(--space-s);
+  font-size: clamp(0.875rem, 1vw + 0.5rem, 1.125rem);
+}
+
+/* Fluid typography */
+@supports (font-size: clamp(1rem, 1vw, 1rem)) {
+  :root {
+    font-size: clamp(
+      calc(1rem * var(--fluid-min-scale)),
+      calc(
+        1rem * var(--fluid-min-scale) * 1px +
+          (var(--fluid-max-scale) - var(--fluid-min-scale)) *
+          (
+            (100vw - var(--fluid-min-width) * 1px) /
+              (var(--fluid-max-width) - var(--fluid-min-width))
+          )
+      ),
+      calc(1rem * var(--fluid-max-scale))
+    );
+  }
 }
 
 /* ============================================
    BUTTONS
    ============================================ */
 
-.btn-primary {
-  @apply px-6 py-3 bg-black text-white font-semibold rounded-lg 
-         transition-all duration-300 hover:bg-gray-900 
-         hover:shadow-xl hover:-translate-y-0.5 
-         active:translate-y-0 focus:outline-none focus:ring-2 
-         focus:ring-black focus:ring-offset-2;
-}
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 bg-black text-white font-semibold rounded-lg 
+           transition-all duration-300 hover:bg-gray-900 
+           hover:shadow-xl hover:-translate-y-0.5 
+           active:translate-y-0 focus:outline-none focus:ring-2 
+           focus:ring-black focus:ring-offset-2
+           min-h-[44px] min-w-[44px] touch-manipulation
+           relative overflow-hidden;
+  }
 
-.btn-secondary {
-  @apply px-6 py-3 bg-white text-black font-semibold rounded-lg 
-         border-2 border-black transition-all duration-300 
-         hover:bg-black hover:text-white hover:shadow-xl 
-         hover:-translate-y-0.5 active:translate-y-0 
-         focus:outline-none focus:ring-2 focus:ring-black 
-         focus:ring-offset-2;
-}
+  @media (max-width: 640px) {
+    .btn-primary {
+      @apply px-5 py-3.5 text-base;
+    }
+  }
 
-.btn-ghost {
-  @apply px-6 py-3 bg-transparent text-gray-700 font-semibold 
-         rounded-lg transition-all duration-300 
-         hover:bg-gray-100 focus:outline-none focus:ring-2 
-         focus:ring-gray-300;
-}
+  .btn-secondary {
+    @apply px-6 py-3 bg-white text-black font-semibold rounded-lg 
+           border-2 border-black transition-all duration-300 
+           hover:bg-black hover:text-white hover:shadow-xl 
+           hover:-translate-y-0.5 active:translate-y-0 
+           focus:outline-none focus:ring-2 focus:ring-black 
+           focus:ring-offset-2
+           min-h-[44px] min-w-[44px] touch-manipulation;
+  }
 
-/* ============================================
-   CARDS
-   ============================================ */
+  @media (max-width: 640px) {
+    .btn-secondary {
+      @apply px-5 py-3.5 text-base;
+    }
+  }
 
-.card {
-  @apply bg-white rounded-2xl border border-gray-200 
-         transition-all duration-300;
-}
+  .btn-ghost {
+    @apply px-6 py-3 bg-transparent text-gray-700 font-semibold 
+           rounded-lg transition-all duration-300 
+           hover:bg-gray-100 focus:outline-none focus:ring-2 
+           focus:ring-gray-300;
+  }
 
-.card-hover {
-  @apply hover:shadow-2xl hover:-translate-y-1 hover:border-black;
+  /* ============================================
+     CARDS
+     ============================================ */
+
+  .card {
+    @apply bg-white rounded-2xl border border-gray-200 
+           transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] hover:-translate-y-1 hover:border-black transition-all duration-500;
+  }
 }
 
 /* ============================================
@@ -114,11 +224,20 @@ body {
    FORMS
    ============================================ */
 
-.input-modern {
-  @apply w-full px-4 py-3 bg-white border-2 border-gray-200 
-         rounded-lg font-medium text-gray-900 placeholder-gray-400
-         transition-all duration-300 focus:outline-none 
-         focus:border-black focus:ring-2 focus:ring-black/10;
+@layer components {
+  .input-modern {
+    @apply w-full px-4 py-3 bg-white border-2 border-gray-200 
+           rounded-lg font-medium text-gray-900 placeholder-gray-400
+           transition-all duration-300 focus:outline-none 
+           focus:border-black focus:ring-2 focus:ring-black/10
+           min-h-[44px] text-base;
+  }
+
+  @media (max-width: 640px) {
+    .input-modern {
+      @apply px-4 py-3.5 text-base;
+    }
+  }
 }
 
 /* ============================================
@@ -210,6 +329,52 @@ body {
   animation: float 3s ease-in-out infinite;
 }
 
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 40px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+@keyframes bounceShort {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+.animate-bounce-short {
+  animation: bounceShort 0.3s ease-in-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 500px;
+  }
+}
+
+.animate-slide-down {
+  animation: slideDown 0.3s ease-out forwards;
+}
+
 @keyframes ken-burns {
   0% {
     transform: scale(1);
@@ -223,6 +388,88 @@ body {
 
 .animate-ken-burns {
   animation: ken-burns 20s ease-out infinite alternate;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.hover-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.hover-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  transform: skewX(-20deg);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.hover-shimmer:hover::after {
+  opacity: 1;
+  animation: shimmer 1.5s infinite linear;
+}
+
+/* Toast Notification Animation */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* Skeleton Loading Animation */
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-shimmer {
+  animation: skeleton-loading 1.5s ease-in-out infinite;
 }
 
 /* ============================================

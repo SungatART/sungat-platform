@@ -4,11 +4,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { TalentProfileEditor } from './TalentProfileEditor';
 import { LocationProfileEditor } from './LocationProfileEditor';
 import { ProductionProfileEditor } from './ProductionProfileEditor';
+import { SkeletonProfileLoader } from './Skeleton';
 
 type ProfileType = 'talent' | 'location' | 'production' | null;
 
 export function ProfileDashboard() {
-  const { user, profile } = useAuth();
+  const { user, profile, loading } = useAuth();
   const [activeEditor, setActiveEditor] = useState<ProfileType>(null);
 
   const profileTypes = [
@@ -42,7 +43,16 @@ export function ProfileDashboard() {
     setActiveEditor(null);
   };
 
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <SkeletonProfileLoader />
+      </div>
+    );
+  }
+
   if (!user) {
+    // ... rest of the code
     return (
       <div className="flex-1 flex items-center justify-center p-8 bg-white font-montserrat">
         <div className="text-center max-w-md">

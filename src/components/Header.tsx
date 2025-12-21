@@ -1,6 +1,8 @@
-import { User, LogOut, Menu, X } from 'lucide-react';
+import { User, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import Logo from './Logo';
 import { useAuth } from '../contexts/AuthContext';
-import { useState, useEffect } from 'react';
+import { useLanguage } from '../contexts/LanguageContext';
+import { useState, useEffect, useRef } from 'react';
 
 interface HeaderProps {
   currentView: string;
@@ -10,9 +12,12 @@ interface HeaderProps {
 
 export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) {
   const { user, profile, signOut } = useAuth();
+  const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
+  // Handle scroll effect
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -21,125 +26,192 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { id: 'home', label: 'Home' },
-    { id: 'how-it-works', label: 'How it Works' },
-    { id: 'success-stories', label: 'Success Stories' },
-    { id: 'opportunities', label: 'Casting Calls' },
-    { id: 'talent', label: 'Talent' },
-    { id: 'locations', label: 'Locations' },
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'profiles', label: 'Profile' },
-    { id: 'contact', label: 'Contact' },
-  ].filter(item => {
-    if (item.id === 'profiles' || item.id === 'dashboard') {
-      return !!user;
+  // Close menu when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
     }
-    return true;
-  });
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  // Close menu when route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [currentView]);
+
+  const navItems = [
+    { id: 'home', label: t('nav.home') },
+    { id: 'how-it-works', label: t('nav.howItWorks') },
+    { id: 'success-stories', label: t('nav.successStories') },
+    { id: 'opportunities', label: t('nav.castingCalls') },
+    { id: 'talent', label: t('nav.talent') },
+    { id: 'locations', label: t('nav.locations') },
+  ];
+
+  // Add dashboard and profile items if user is logged in
+  if (user) {
+    navItems.push(
+      { id: 'dashboard', label: t('nav.dashboard') },
+      { id: 'profiles', label: t('nav.profile') }
+    );
+  }
+
+  // Add contact item
+  navItems.push({ id: 'contact', label: t('nav.contact') });
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-500 font-montserrat ${isScrolled
-        ? 'glass-dark shadow-2xl border-b border-white/10'
-        : 'bg-black/95 backdrop-blur-sm border-b border-white/5'
+      ref={menuRef}
+      className={`sticky top-0 z-50 transition-all duration-300 font-montserrat ${isScrolled
+          ? 'bg-black/95 shadow-lg backdrop-blur-md border-b border-white/10'
+          : 'bg-black/90 backdrop-blur-sm border-b border-white/5'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          {/* Logo - Minimalist Text */}
+        <div className="flex items-center justify-between h-16 sm:h-18 md:h-20">
           {/* Logo */}
-          <div
-            className="cursor-pointer group select-none"
-            onClick={() => onViewChange('home')}
-          >
-            <img
-              src="/sungat-platform/sungat-logo.png"
-              alt="SUNGAT"
-              className="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
-            />
+          <div className="flex-shrink-0">
+            <button
+              onClick={() => onViewChange('home')}
+              className="hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+            >
+              <Logo />
+            </button>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden lg:flex items-center space-x-1">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`relative px-4 py-2 text-sm font-semibold transition-all duration-300 rounded-lg group ${currentView === item.id
-                  ? 'text-white bg-white/10'
-                  : 'text-gray-300 hover:text-white hover:bg-white/5'
-                  }`}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
+                    ? 'bg-white/10 text-white'
+                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  } focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50`}
               >
                 {item.label}
-                <span
-                  className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-white transition-all duration-300 ${currentView === item.id ? 'w-3/4' : 'w-0 group-hover:w-3/4'
-                    }`}
-                ></span>
               </button>
             ))}
           </nav>
 
-          {/* Auth Section */}
-          <div className="flex items-center space-x-4">
-            {user && profile ? (
-              <div className="flex items-center space-x-3 animate-fade-in">
-                <div className="hidden sm:block text-right">
-                  <p className="text-sm font-semibold text-white">{profile.full_name}</p>
-                  <p className="text-xs text-gray-400 capitalize">{profile.role}</p>
+          {/* Auth Buttons */}
+          <div className="hidden lg:flex items-center space-x-4 ml-4">
+            {user ? (
+              <div className="flex items-center space-x-4">
+                <div className="relative group">
+                  <button
+                    onClick={() => onViewChange('profiles')}
+                    className="flex items-center text-sm font-medium text-white hover:text-gray-200 group-hover:text-gray-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mr-2">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <span className="truncate max-w-[120px]">
+                      {profile?.full_name || t('nav.profile')}
+                    </span>
+                    <ChevronDown className="ml-1 h-4 w-4 text-gray-400 group-hover:text-gray-300 transition-transform group-hover:rotate-180" />
+                  </button>
+                  <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-gray-900 ring-1 ring-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 origin-top-right">
+                    <div className="py-1">
+                      <button
+                        onClick={() => onViewChange('dashboard')}
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
+                      >
+                        {t('nav.dashboard')}
+                      </button>
+                      <button
+                        onClick={signOut}
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-red-400"
+                      >
+                        {t('auth.signOut')}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <button
-                  onClick={() => signOut()}
-                  className="p-2.5 text-gray-300 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-300"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
               </div>
             ) : (
               <button
                 onClick={onAuthClick}
-                className="btn-secondary flex items-center space-x-2 bg-white text-black hover:bg-gray-200"
+                className="px-4 py-2 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white/50 focus-visible:ring-offset-gray-900"
               >
-                <User className="w-4 h-4" />
-                <span className="text-sm font-semibold">Sign In</span>
+                {t('auth.signIn')}
               </button>
             )}
+          </div>
 
-            {/* Mobile Menu Button */}
+          {/* Mobile Menu Button */}
+          <div className="lg:hidden flex items-center">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-gray-300 hover:text-white transition-colors"
+              className="inline-flex items-center justify-center p-2.5 rounded-md text-gray-300 hover:text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 min-w-[44px] min-h-[44px] touch-manipulation"
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMobileMenuOpen ? (
+                <X className="block h-6 w-6" aria-hidden="true" />
+              ) : (
+                <Menu className="block h-6 w-6" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Menu */}
-        {isMobileMenuOpen && (
-          <div className="md:hidden py-4 animate-slide-down border-t border-white/10">
-            <nav className="flex flex-col space-y-2">
-              {navItems.map((item) => (
+      {/* Mobile Menu */}
+      <div
+        className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden ${isMobileMenuOpen ? 'max-h-screen' : 'max-h-0'
+          }`}
+      >
+        <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3 border-t border-white/10 max-h-[calc(100vh-5rem)] overflow-y-auto">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => onViewChange(item.id)}
+              className={`block w-full px-4 py-3 text-left rounded-lg transition-colors min-h-[48px] touch-manipulation ${currentView === item.id
+                  ? 'bg-white/10 text-white'
+                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                }`}
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <div className="pt-2 border-t border-white/10">
+            {user ? (
+              <>
                 <button
-                  key={item.id}
-                  onClick={() => {
-                    onViewChange(item.id);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`text-left px-4 py-3 rounded-lg font-medium transition-all duration-300 ${currentView === item.id
-                    ? 'bg-white text-black'
-                    : 'text-gray-300 hover:bg-white/10 hover:text-white'
-                    }`}
+                  onClick={() => onViewChange('profiles')}
+                  className="flex items-center w-full px-4 py-3 text-left text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-colors min-h-[48px] touch-manipulation"
                 >
-                  {item.label}
+                  <User className="h-5 w-5 mr-3 text-gray-400" />
+                  <span>{t('nav.profile')}</span>
                 </button>
-              ))}
-            </nav>
+                <button
+                  onClick={signOut}
+                  className="flex items-center w-full px-4 py-3 text-left text-red-400 hover:bg-white/5 rounded-lg transition-colors min-h-[48px] touch-manipulation"
+                >
+                  <LogOut className="h-5 w-5 mr-3" />
+                  <span>{t('auth.signOut')}</span>
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={onAuthClick}
+                className="w-full px-4 py-3 mt-2 text-center text-white bg-white/10 rounded-lg hover:bg-white/20 transition-colors min-h-[48px] touch-manipulation"
+              >
+                {t('auth.signIn')}
+              </button>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </header>
   );
 }
-

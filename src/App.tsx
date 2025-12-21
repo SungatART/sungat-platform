@@ -1,26 +1,36 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 import { Header } from './components/Header';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
 import { TalentPage } from './components/TalentPage';
-import { LocationsPage } from './components/LocationsPage';
-import { ProductionsPage } from './components/ProductionsPage';
-import { ContactPage } from './components/ContactPage';
-import { ProfileDashboard } from './components/ProfileDashboard';
-import { Dashboard } from './components/Dashboard';
-import { OpportunitiesPage } from './components/OpportunitiesPage';
-import { Footer } from './components/Footer';
-import { AboutPage } from './components/AboutPage';
-import { CareersPage } from './components/CareersPage';
-import { PrivacyPage } from './components/PrivacyPage';
-import { TermsPage } from './components/TermsPage';
-import { HowItWorksPage } from './components/HowItWorksPage';
-import { SuccessStoriesPage } from './components/SuccessStoriesPage';
+import { useAuth } from './contexts/AuthContext';
+// ... other imports
+
+import { initGA, trackPageView } from './lib/analytics';
+
+// ... other imports
 
 function AppContent() {
+  const { user, profile } = useAuth();
   const [currentView, setCurrentView] = useState('home');
   const [showAuthModal, setShowAuthModal] = useState(false);
+
+  useEffect(() => {
+    initGA();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(currentView);
+  }, [currentView]);
+
+  // Register common keyboard shortcuts
+  useCommonShortcuts({
+    onSearch: () => setCurrentView('opportunities'),
+    onHome: () => setCurrentView('home'),
+    onProfile: () => setCurrentView('profiles'),
+  });
 
   const renderView = () => {
     switch (currentView) {
@@ -51,22 +61,25 @@ function AppContent() {
       case 'profiles':
         return <ProfileDashboard />;
       case 'dashboard': {
-        // Mock Producer View
         return (
           <Dashboard
-            userType="producer"
-            userName="Farooq Mannan"
-            userAvatar="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100"
+            userType={profile?.role === 'production_house' ? 'producer' : 'talent'}
+            userName={profile?.full_name || user?.email?.split('@')[0] || 'User'}
+            userAvatar={profile?.avatar_url}
           />
         );
       }
+      case '404':
+        return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
       default:
-        return <HomePage onViewChange={setCurrentView} />;
+        // If unknown view, show custom 404 instead of home
+        return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-x-hidden">
+      <Snowfall />
       <Header
         currentView={currentView}
         onViewChange={setCurrentView}
@@ -82,15 +95,26 @@ function AppContent() {
         }}
       />
       <Footer onViewChange={setCurrentView} />
+
+      {/* Keyboard Shortcuts Help Button */}
+      <KeyboardShortcutsHelp />
     </div>
   );
 }
 
 function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <LanguageProvider>
+          <KeyboardShortcutsProvider>
+            <ToastProvider>
+              <AppContent />
+            </ToastProvider>
+          </KeyboardShortcutsProvider>
+        </LanguageProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

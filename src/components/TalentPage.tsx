@@ -3,6 +3,7 @@ import { Filter, Star, MapPin, User, Calendar, TrendingUp } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { mockTalents } from '../data/mockData';
+import { NoTalent, NoResultsFound } from './EmptyState';
 
 interface TalentProfile {
   id: string;
@@ -137,7 +138,7 @@ export function TalentPage() {
 
   return (
     <div className="flex-1 bg-white font-montserrat">
-      <div className="relative bg-black text-white py-20 px-4 shadow-xl overflow-hidden">
+      <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 z-0">
           <img
@@ -151,14 +152,14 @@ export function TalentPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto text-center">
           <span className="inline-block text-xs font-bold tracking-[0.3em] text-gray-400 mb-4 uppercase">Cast & Crew</span>
-          <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter">DISCOVER TALENT</h2>
-          <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter">DISCOVER TALENT</h2>
+          <p className="text-gray-300 text-base sm:text-lg md:text-xl lg:text-2xl max-w-2xl mx-auto font-light leading-relaxed">
             Find the perfect professionals for your next masterpiece.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
         <div className="mb-10 flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide">
           <div className="bg-gray-100 p-2 rounded-full mr-2">
             <Filter className="w-5 h-5 text-gray-600 flex-shrink-0" />
@@ -177,13 +178,14 @@ export function TalentPage() {
           ))}
         </div>
 
-        {filteredTalents.length === 0 ? (
-          <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-            <User className="w-20 h-20 text-gray-300 mx-auto mb-6" />
-            <p className="text-xl text-gray-500 font-medium">No talent found in this category</p>
-          </div>
+
+
+        {talents.length === 0 ? (
+          <NoTalent />
+        ) : filteredTalents.length === 0 ? (
+          <NoResultsFound onClear={() => setSelectedCategory('all')} />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
             {filteredTalents.map((talent) => (
               <div
                 key={talent.id}
@@ -211,12 +213,22 @@ export function TalentPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
                 <div className="p-6 relative">
-                  <h3 className="font-bold text-xl text-black mb-1 group-hover:underline decoration-2 underline-offset-4">
-                    {talent.profiles.full_name}
-                  </h3>
-                  <p className="text-sm text-gray-500 font-semibold mb-3 capitalize tracking-wide">
-                    {talent.category.replace('_', ' ')}
-                  </p>
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-bold text-xl text-black group-hover:underline decoration-2 underline-offset-4">
+                      {talent.profiles.full_name}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xs font-bold text-white bg-black px-2 py-0.5 rounded uppercase tracking-wider">
+                      {talent.category.replace('_', ' ')}
+                    </span>
+                    {talent.experience_years && (
+                      <span className="text-xs font-medium text-gray-500">
+                        {talent.experience_years}Y Exp.
+                      </span>
+                    )}
+                  </div>
 
                   {talent.profiles.city && (
                     <div className="flex items-center space-x-2 text-sm text-gray-600 mb-4">
@@ -231,25 +243,32 @@ export function TalentPage() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {talent.skills.slice(0, 3).map((skill, idx) => (
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {talent.skills.slice(0, 4).map((skill, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full border border-gray-200"
+                        className="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] font-bold rounded border border-gray-100 uppercase tracking-tighter"
                       >
                         {skill}
                       </span>
                     ))}
                   </div>
 
-                  {talent.daily_rate && (
-                    <div className="pt-4 border-t border-gray-100">
-                      <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">Daily Rate</p>
-                      <p className="text-lg font-black text-black">
-                        PKR {talent.daily_rate.toLocaleString()}
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                    <div>
+                      <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black">Daily Rate</p>
+                      <p className="text-base font-black text-black">
+                        PKR {talent.daily_rate?.toLocaleString() || 'N/A'}
                       </p>
                     </div>
-                  )}
+                    <div className="text-right">
+                      <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black">Rating</p>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                        <span className="text-sm font-bold text-black">4.9</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}

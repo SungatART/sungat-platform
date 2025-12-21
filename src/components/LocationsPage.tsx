@@ -149,10 +149,14 @@ export function LocationsPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-[50vh]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Loading locations...</p>
+      <div className="flex-1 bg-white font-montserrat p-4 sm:p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <SkeletonLocationLoader />
+          <SkeletonLocationLoader />
+          <SkeletonLocationLoader />
+          <SkeletonLocationLoader />
+          <SkeletonLocationLoader />
+          <SkeletonLocationLoader />
         </div>
       </div>
     );
@@ -160,7 +164,7 @@ export function LocationsPage() {
 
   return (
     <div className="flex-1 bg-white font-montserrat">
-      <div className="relative bg-black text-white py-20 px-4 shadow-xl overflow-hidden">
+      <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 z-0">
           <img
@@ -174,14 +178,14 @@ export function LocationsPage() {
 
         <div className="relative z-10 max-w-7xl mx-auto text-center">
           <span className="inline-block text-xs font-bold tracking-[0.3em] text-gray-400 mb-4 uppercase">Scout & Book</span>
-          <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tighter">FIND LOCATIONS</h2>
-          <p className="text-gray-300 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter">FIND LOCATIONS</h2>
+          <p className="text-gray-300 text-base sm:text-lg md:text-xl lg:text-2xl max-w-2xl mx-auto font-light leading-relaxed">
             Discover specific shooting environments for your next production.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
         <div className="mb-10 flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide">
           <div className="bg-gray-100 p-2 rounded-full mr-2">
             <MapPin className="w-5 h-5 text-gray-600 flex-shrink-0" />
@@ -206,7 +210,7 @@ export function LocationsPage() {
             <p className="text-xl text-gray-500 font-medium">No locations found in this city</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {filteredLocations.map((location) => (
               <div
                 key={location.id}

@@ -85,7 +85,7 @@ export function MessagingSystem({
     );
 
     return (
-        <div className="flex h-[calc(100vh-200px)] bg-white rounded-2xl shadow-lg border-2 border-gray-200 overflow-hidden font-montserrat">
+        <div className="flex h-[600px] min-h-[500px] max-h-[calc(100vh-160px)] bg-white rounded-2xl shadow-lg border-2 border-gray-200 overflow-hidden font-montserrat">
             {/* Conversations List */}
             <div className={`w-full md:w-96 border-r-2 border-gray-200 flex-col ${selectedConversation ? 'hidden md:flex' : 'flex'}`}>
                 {/* Header */}

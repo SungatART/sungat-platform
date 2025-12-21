@@ -274,7 +274,7 @@ export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, o
                 </div>
 
                 {/* Body */}
-                <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto">
+                <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
                     {/* Description */}
                     <div>
                         <h3 className="text-xl font-black text-gray-900 mb-3">About the Project</h3>

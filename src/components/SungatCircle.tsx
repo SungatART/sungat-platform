@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Heart, MessageCircle, Share2, MoreVertical, MapPin, CheckCircle, Clock } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Heart, MessageCircle, Share2, MoreVertical, MapPin, CheckCircle, Clock, Send } from 'lucide-react';
+import { useScrollReveal } from '../hooks/useGSAP';
 
 interface Post {
     id: string;
@@ -19,6 +20,9 @@ interface Post {
 }
 
 export function SungatCircle() {
+    const feedRef = useRef<HTMLDivElement>(null);
+    useScrollReveal();
+
     const [posts, setPosts] = useState<Post[]>([
         {
             id: '1',
@@ -69,6 +73,7 @@ export function SungatCircle() {
     ]);
 
     const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+    const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
 
     const toggleLike = (id: string) => {
         setLikedPosts(prev => {
@@ -84,10 +89,22 @@ export function SungatCircle() {
         });
     };
 
+    const toggleComments = (id: string) => {
+        setExpandedComments(prev => {
+            const next = new Set(prev);
+            if (next.has(id)) {
+                next.delete(id);
+            } else {
+                next.add(id);
+            }
+            return next;
+        });
+    };
+
     return (
-        <div className="max-w-2xl mx-auto space-y-6 animate-fade-in font-montserrat">
+        <div ref={feedRef} className="max-w-2xl mx-auto space-y-6 font-montserrat pb-20">
             {/* Create Post Input */}
-            <div className="bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-sm">
+            <div className="bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-sm animate-fade-in-up">
                 <div className="flex gap-4">
                     <div className="w-10 h-10 bg-gray-200 rounded-full flex-shrink-0 overflow-hidden">
                         <img
@@ -120,8 +137,12 @@ export function SungatCircle() {
             </div>
 
             {/* Feed */}
-            {posts.map(post => (
-                <div key={post.id} className="bg-white border-2 border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300">
+            {posts.map((post, index) => (
+                <div
+                    key={post.id}
+                    className="bg-white border-2 border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 animate-fade-in-up"
+                    style={{ animationDelay: `${index * 150}ms` }}
+                >
                     {/* Header */}
                     <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3">
@@ -182,12 +203,15 @@ export function SungatCircle() {
                     <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                         <button
                             onClick={() => toggleLike(post.id)}
-                            className={`flex items-center gap-2 text-sm font-semibold transition-colors ${likedPosts.has(post.id) ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-all active:scale-95 ${likedPosts.has(post.id) ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
                         >
-                            <Heart className={`w-5 h-5 ${likedPosts.has(post.id) ? 'fill-current' : ''}`} />
+                            <Heart className={`w-5 h-5 ${likedPosts.has(post.id) ? 'fill-current animate-bounce-short' : ''}`} />
                             <span>{post.likes}</span>
                         </button>
-                        <button className="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-black transition-colors">
+                        <button
+                            onClick={() => toggleComments(post.id)}
+                            className={`flex items-center gap-2 text-sm font-semibold transition-colors ${expandedComments.has(post.id) ? 'text-black' : 'text-gray-500 hover:text-black'}`}
+                        >
                             <MessageCircle className="w-5 h-5" />
                             <span>{post.comments}</span>
                         </button>
@@ -196,6 +220,31 @@ export function SungatCircle() {
                             <span>Share</span>
                         </button>
                     </div>
+
+                    {/* Native Comment Section */}
+                    {expandedComments.has(post.id) && (
+                        <div className="mt-4 pt-4 border-t border-gray-100 animate-slide-down">
+                            <div className="flex gap-3 mb-4">
+                                <input
+                                    type="text"
+                                    placeholder="Write a comment..."
+                                    className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-black transition-colors"
+                                />
+                                <button className="p-2 bg-black text-white rounded-xl hover:bg-gray-800 transition-colors" title="Send Comment" aria-label="Send Comment">
+                                    <Send className="w-4 h-4" />
+                                </button>
+                            </div>
+                            <div className="space-y-4">
+                                <div className="flex gap-3">
+                                    <div className="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0"></div>
+                                    <div className="bg-gray-50 p-3 rounded-2xl rounded-tl-none">
+                                        <p className="text-xs font-bold text-black mb-1">Ali Raza</p>
+                                        <p className="text-sm text-gray-700">Is this opportunity still available? I have the required experience.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             ))}
         </div>

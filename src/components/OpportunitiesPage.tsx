@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { NoOpportunities, NoResultsFound } from './EmptyState';
 
 interface Opportunity {
   id: string;
@@ -138,7 +139,7 @@ export function OpportunitiesPage() {
         <div className="mb-8 sm:mb-12">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-black mb-2">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-black mb-2">
                 Opportunities
               </h1>
               <p className="text-base sm:text-lg text-gray-600">
@@ -191,17 +192,23 @@ export function OpportunitiesPage() {
         </div>
 
         {/* Opportunities Grid */}
+
+
         {loading ? (
           <div className="text-center py-12 sm:py-20">
             <div className="inline-block w-12 h-12 sm:w-16 sm:h-16 border-4 border-gray-200 border-t-black rounded-full animate-spin"></div>
             <p className="mt-4 text-gray-600 text-sm sm:text-base">Loading opportunities...</p>
           </div>
+        ) : opportunities.length === 0 ? (
+          <NoOpportunities />
         ) : filteredOpportunities.length === 0 ? (
-          <div className="text-center py-12 sm:py-20">
-            <Briefcase className="w-16 h-16 sm:w-20 sm:h-20 mx-auto text-gray-300 mb-4" />
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">No opportunities found</h3>
-            <p className="text-gray-600 text-sm sm:text-base">Try adjusting your filters or check back later</p>
-          </div>
+          <NoResultsFound
+            searchQuery={searchQuery}
+            onClear={() => {
+              setSearchQuery('');
+              setSelectedCategory('all');
+            }}
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {filteredOpportunities.map((opportunity) => {
@@ -317,6 +324,7 @@ export function OpportunitiesPage() {
                     setApplicationMessage('');
                   }}
                   className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  aria-label="Close"
                 >
                   <X className="w-5 h-5 sm:w-6 sm:h-6" />
                 </button>

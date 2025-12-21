@@ -14,20 +14,20 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4",
-    "gsap": "^3.14.1",
+    "@supabase/supabase-js": "^2.39.7",
+    "gsap": "^3.12.5",
     "lucide-react": "^0.344.0",
-    "openai": "^6.10.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "openai": "^4.28.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.9.1",
-    "@types/react": "^18.3.5",
-    "@types/react-dom": "^18.3.0",
-    "@vitejs/plugin-react": "^4.3.1",
-    "autoprefixer": "^10.4.18",
-    "eslint": "^9.9.1",
+    "@eslint/js": "^8.56.0",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.17",
+    "eslint": "^8.56.0",
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.11",
     "gh-pages": "^6.3.0",
