@@ -1,16 +1,31 @@
 import { useState, useEffect } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { KeyboardShortcutsProvider, useCommonShortcuts } from './contexts/KeyboardShortcutsContext';
+import { ToastProvider } from './contexts/ToastContext';
 import { Header } from './components/Header';
+import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
 import { HomePage } from './components/HomePage';
+import { HowItWorksPage } from './components/HowItWorksPage';
+import { SuccessStoriesPage } from './components/SuccessStoriesPage';
 import { TalentPage } from './components/TalentPage';
+import { LocationsPage } from './components/LocationsPage';
+import { ProductionsPage } from './components/ProductionsPage';
+import { OpportunitiesPage } from './components/OpportunitiesPage';
+import { ProfileDashboard } from './components/ProfileDashboard';
+import { Dashboard } from './components/Dashboard';
+import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
+import { CareersPage } from './components/CareersPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { TermsPage } from './components/TermsPage';
+import { NotFoundPage } from './components/NotFoundPage';
+import { Snowfall } from './components/Snowfall';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useAuth } from './contexts/AuthContext';
-// ... other imports
-
+import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
-
-// ... other imports
 
 function AppContent() {
   const { user, profile } = useAuth();
@@ -65,7 +80,7 @@ function AppContent() {
           <Dashboard
             userType={profile?.role === 'production_house' ? 'producer' : 'talent'}
             userName={profile?.full_name || user?.email?.split('@')[0] || 'User'}
-            userAvatar={profile?.avatar_url}
+            userAvatar={profile?.avatar_url || undefined}
           />
         );
       }
