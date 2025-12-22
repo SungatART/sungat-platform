@@ -7,10 +7,12 @@ import { scale, verticalScale, CONTENT_WIDTH } from '../utils/responsive';
 import { Button, Typography, Spotlight, Input, Logo } from '../components';
 import { useAuth } from '../context/AuthContext';
 
+import { Ionicons } from '@expo/vector-icons';
+
 export default function AuthScreen() {
   const { width } = useWindowDimensions();
   const isWideScreen = width > 768;
-  const { signIn, signUp, loading: authLoading } = useAuth();
+  const { signIn, signUp, signInWithOAuth, loading: authLoading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,10 +28,17 @@ export default function AuthScreen() {
       const { error } = await signIn(email, password);
       if (error) Alert.alert('Login Failed', error.message);
     } else {
-      const { error } = await signUp(email, password);
+      // For mobile signup, we'll default to client role for now 
+      // as the simple signup doesn't have a role selector yet
+      const { error } = await signUp(email, password, email.split('@')[0], 'client');
       if (error) Alert.alert('Sign Up Failed', error.message);
       else Alert.alert('Success', 'Please check your email for verification!');
     }
+  };
+
+  const handleSocialAuth = async (provider: 'google' | 'facebook') => {
+    const { error } = await signInWithOAuth(provider);
+    if (error) Alert.alert('Auth Failed', error.message);
   };
 
   return (
@@ -104,14 +113,32 @@ export default function AuthScreen() {
                   style={styles.authBtn}
                 />
 
-                <View style={styles.divider}>
+                <View style={[styles.divider, { marginVertical: verticalScale(20) }]}>
                   <View style={styles.dividerLine} />
-                  <Typography variant="caption" color={theme.colors.gray[600]} style={styles.dividerText}>OR</Typography>
+                  <Typography variant="caption" color={theme.colors.gray[600]} style={styles.dividerText}>OR CONTINUE WITH</Typography>
                   <View style={styles.dividerLine} />
                 </View>
 
+                <View style={styles.socialRow}>
+                  <TouchableOpacity
+                    style={styles.socialBtn}
+                    onPress={() => handleSocialAuth('google')}
+                  >
+                    <Ionicons name="logo-google" size={24} color={theme.colors.white} />
+                    <Typography variant="body" bold color={theme.colors.white}>GOOGLE</Typography>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.socialBtn}
+                    onPress={() => handleSocialAuth('facebook')}
+                  >
+                    <Ionicons name="logo-facebook" size={24} color={theme.colors.white} />
+                    <Typography variant="body" bold color={theme.colors.white}>FACEBOOK</Typography>
+                  </TouchableOpacity>
+                </View>
+
                 <TouchableOpacity
-                  style={styles.switchBtn}
+                  style={[styles.switchBtn, { marginTop: verticalScale(30) }]}
                   onPress={() => setIsLogin(!isLogin)}
                 >
                   <Typography variant="body" color={theme.colors.gray[300]}>
@@ -217,5 +244,21 @@ const styles = StyleSheet.create({
   },
   switchBtn: {
     alignItems: 'center',
+  },
+  socialRow: {
+    flexDirection: 'row',
+    gap: scale(15),
+  },
+  socialBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: verticalScale(60),
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: scale(15),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    gap: scale(10),
   },
 });

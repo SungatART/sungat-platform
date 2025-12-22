@@ -47,18 +47,37 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
 
   const handleSocialLogin = async (provider: 'google' | 'facebook') => {
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      setError('');
+      // If we're on the signup tab, save the selected role to localStorage
+      // so we can use it when creating the profile after redirection
+      if (!isLogin) {
+        localStorage.setItem('pending_role', role);
+        localStorage.setItem('pending_full_name', fullName);
+      } else {
+        localStorage.removeItem('pending_role');
+        localStorage.removeItem('pending_full_name');
+      }
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           // Ensure we redirect back to the correct path
           redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href
         }
       });
-      console.log('Provider:', provider, 'Error:', error);
+
+      console.log('Provider:', provider, 'Data:', data, 'Error:', error);
       if (error) throw error;
     } catch (err: unknown) {
       console.error('Login error:', err);
-      setError(err instanceof Error ? err.message : 'An error occurred during social login');
+      let message = err instanceof Error ? err.message : 'An error occurred during social login';
+
+      // Provide more helpful guidance for the developer
+      if (message.includes('provider is not enabled')) {
+        message = `The ${provider} login provider is not yet enabled in the Supabase Dashboard. Please enable it in Authentication > Providers.`;
+      }
+
+      setError(message);
     }
   };
 

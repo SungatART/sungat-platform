@@ -10,6 +10,7 @@ interface AuthContextType {
     loading: boolean;
     signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
     signUp: (email: string, password: string, fullName: string, role: string) => Promise<{ error: AuthError | null }>;
+    signInWithOAuth: (provider: 'google' | 'facebook', role?: string, fullName?: string) => Promise<{ error: AuthError | null }>;
     signOut: () => Promise<void>;
 }
 
@@ -27,7 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setSession(session);
             setUser(session?.user ?? null);
             if (session?.user) {
-                fetchProfile(session.user.id);
+                fetchProfile(session.user);
             } else {
                 setLoading(false);
             }
@@ -38,7 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setSession(session);
             setUser(session?.user ?? null);
             if (session?.user) {
-                fetchProfile(session.user.id);
+                fetchProfile(session.user);
             } else {
                 setProfile(null);
                 setLoading(false);
@@ -48,21 +49,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return () => subscription.unsubscribe();
     }, []);
 
-    const fetchProfile = async (userId: string) => {
+    const fetchProfile = async (currentUser: User) => {
         try {
             const { data, error } = await supabase
                 .from('profiles')
                 .select('*')
-                .eq('id', userId)
+                .eq('id', currentUser.id)
                 .maybeSingle();
 
             if (error) throw error;
 
             if (data) {
                 setProfile(data as Profile);
+            } else {
+                // Profile doesn't exist, create it (likely social login)
+                // In mobile, we might not have localStorage easily available for pending roles 
+                // in the same way, but we can try to use what's in user_metadata
+                const newProfile = {
+                    id: currentUser.id,
+                    full_name: currentUser.user_metadata.full_name || currentUser.user_metadata.name || currentUser.email?.split('@')[0] || 'New User',
+                    avatar_url: currentUser.user_metadata.avatar_url || currentUser.user_metadata.picture,
+                    role: (currentUser.user_metadata.role as Profile['role']) || 'client'
+                };
+
+                const { error: insertError } = await supabase
+                    .from('profiles')
+                    .insert(newProfile);
+
+                if (insertError) throw insertError;
+                setProfile(newProfile as Profile);
             }
         } catch (error) {
-            console.error('Error fetching profile:', error);
+            console.error('Error fetching/creating profile:', error);
         } finally {
             setLoading(false);
         }
@@ -81,6 +99,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { error };
     };
 
+    const signInWithOAuth = async (provider: 'google' | 'facebook') => {
+        setLoading(true);
+        const { data, error } = await supabase.auth.signInWithOAuth({
+            provider,
+            options: {
+                redirectTo: 'com.sungat.app://login-callback', // This should match your app's deep link
+                skipBrowserRedirect: false,
+            }
+        });
+        if (error) {
+            console.error(error);
+            setLoading(false);
+        }
+        return { error };
+    };
+
     const signUp = async (email: string, password: string, fullName: string, role: string) => {
         setLoading(true);
         const { data, error } = await supabase.auth.signUp({
@@ -89,6 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             options: {
                 data: {
                     full_name: fullName,
+                    role: role,
                 }
             }
         });
@@ -100,12 +135,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         if (data.user) {
-            const { error: profileError } = await supabase.from('profiles').insert({
-                id: data.user.id,
-                full_name: fullName,
-                role: role as Profile['role'],
-            });
-            if (profileError) console.error('Error creating profile:', profileError);
+            // Try to create profile immediately
+            try {
+                await supabase.from('profiles').insert({
+                    id: data.user.id,
+                    full_name: fullName,
+                    role: role as Profile['role'],
+                });
+            } catch (err) {
+                console.warn('Profile creation failed (likely pending verification):', err);
+            }
         }
 
         setLoading(false);
@@ -120,7 +159,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     return (
-        <AuthContext.Provider value={{ user, profile, session, loading, signIn, signUp, signOut }}>
+        <AuthContext.Provider value={{ user, profile, session, loading, signIn, signUp, signInWithOAuth, signOut }}>
             {children}
         </AuthContext.Provider>
     );

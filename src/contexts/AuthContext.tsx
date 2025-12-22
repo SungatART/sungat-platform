@@ -66,13 +66,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       let data = fetchedData;
 
       if (!data) {
-        // Profile doesn't exist, create it (likely social login)
+        // Check if we have a pending role/name from the signup flow
+        const pendingRole = localStorage.getItem('pending_role');
+        const pendingFullName = localStorage.getItem('pending_full_name');
+
         const newProfile = {
           id: currentUser.id,
-          full_name: currentUser.user_metadata.full_name || currentUser.user_metadata.name || currentUser.email?.split('@')[0] || 'New User',
+          full_name: pendingFullName || currentUser.user_metadata.full_name || currentUser.user_metadata.name || currentUser.email?.split('@')[0] || 'New User',
           avatar_url: currentUser.user_metadata.avatar_url || currentUser.user_metadata.picture,
-          role: 'client' as const // Default role
+          role: (pendingRole as Profile['role']) || 'client'
         };
+
+        // Clean up
+        localStorage.removeItem('pending_role');
+        localStorage.removeItem('pending_full_name');
 
         const { error: insertError } = await supabase
           .from('profiles')
@@ -100,16 +107,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signUp = async (email: string, password: string, fullName: string, role: string) => {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          role: role
+        }
+      }
+    });
     if (error) throw error;
 
     if (data.user) {
-      const { error: profileError } = await supabase.from('profiles').insert({
-        id: data.user.id,
-        full_name: fullName,
-        role: role as Profile['role'],
-      });
-      if (profileError) throw profileError;
+      // Try to create profile immediately, but don't fail if it's blocked by RLS
+      // (our fetchProfile will handle it later if it fails now)
+      try {
+        await supabase.from('profiles').insert({
+          id: data.user.id,
+          full_name: fullName,
+          role: role as Profile['role'],
+        });
+      } catch (err) {
+        console.warn('Initial profile creation failed (likely pending verification):', err);
+      }
     }
   };
 
