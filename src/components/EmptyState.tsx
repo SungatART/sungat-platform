@@ -31,16 +31,35 @@ export function EmptyState({
     icon,
     className = '',
 }: EmptyStateProps) {
-    const Icon = icon || iconMap[type];
+    const IconSource = icon || iconMap[type];
+
+    const renderIcon = () => {
+        if (!IconSource) return null;
+
+        // If it's a function (component)
+        if (typeof IconSource === 'function') {
+            const IconComp = IconSource as React.ElementType;
+            return <IconComp className="w-8 h-8 text-gray-400" />;
+        }
+
+        // If it's an object
+        if (typeof IconSource === 'object') {
+            // Check if it's a React element
+            if ('$$typeof' in IconSource) {
+                return IconSource as ReactNode;
+            }
+            // Otherwise assume it's a component object (Memo/ForwardRef)
+            const IconComp = IconSource as unknown as React.ElementType;
+            return <IconComp className="w-8 h-8 text-gray-400" />;
+        }
+
+        return null;
+    };
 
     return (
         <div className={`flex flex-col items-center justify-center py-12 px-4 text-center ${className}`}>
             <div className="w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                {typeof Icon === 'function' ? (
-                    <Icon className="w-8 h-8 text-gray-400" />
-                ) : (
-                    Icon
-                )}
+                {renderIcon()}
             </div>
 
             <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
