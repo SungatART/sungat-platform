@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Search, SlidersHorizontal, X, MapPin, Star, DollarSign, Calendar } from 'lucide-react';
+import { Search, SlidersHorizontal, X, MapPin, Star, Calendar } from 'lucide-react';
 
 interface SearchFilters {
     query: string;
@@ -360,11 +360,11 @@ export function SearchResultsCount({ count, filters }: { count: number; filters:
  * Save Search Feature
  */
 export function SavedSearches() {
-    const [savedSearches, setSavedSearches] = useState<Array<{ name: string; filters: SearchFilters }>>([]);
+    const [savedSearches] = useState<Array<{ name: string; filters: SearchFilters }>>([]);
 
-    const saveSearch = (name: string, filters: SearchFilters) => {
-        setSavedSearches([...savedSearches, { name, filters }]);
-    };
+    // const saveSearch = (name: string, filters: SearchFilters) => {
+    //     setSavedSearches([...savedSearches, { name, filters }]);
+    // };
 
     return (
         <div className="mt-4">

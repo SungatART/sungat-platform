@@ -19,6 +19,18 @@ const MOCK_LOCATIONS: LocationProfile[] = [
   },
 ];
 
+interface SupabaseLocation {
+  id: string;
+  name: string;
+  location_type?: string;
+  city?: string;
+  description?: string;
+  amenities?: string[];
+  capacity?: number;
+  images?: string[];
+  daily_rate?: number;
+}
+
 export const locationService = {
   async getAll(): Promise<LocationProfile[]> {
     try {
@@ -35,7 +47,7 @@ export const locationService = {
         return MOCK_LOCATIONS;
       }
 
-      return data.map((item: any) => ({
+      return (data as SupabaseLocation[]).map((item) => ({
         id: item.id,
         name: item.name,
         type: item.location_type || "Commercial Space",

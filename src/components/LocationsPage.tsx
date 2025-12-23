@@ -31,6 +31,17 @@ interface LocationPackage {
   available: boolean;
 }
 
+const SkeletonLocationLoader = () => (
+  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-96 animate-pulse">
+    <div className="h-48 bg-gray-200"></div>
+    <div className="p-6 space-y-4">
+      <div className="h-6 bg-gray-200 rounded w-3/4"></div>
+      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+      <div className="h-20 bg-gray-200 rounded"></div>
+    </div>
+  </div>
+);
+
 export function LocationsPage() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [packages, setPackages] = useState<Record<string, LocationPackage[]>>({});

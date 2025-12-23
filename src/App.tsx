@@ -100,7 +100,9 @@ function AppContent() {
         onViewChange={setCurrentView}
         onAuthClick={() => setShowAuthModal(true)}
       />
-      {renderView()}
+      <main className="flex-1 flex flex-col relative w-full overflow-x-hidden animate-page-enter" key={currentView}>
+        {renderView()}
+      </main>
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}

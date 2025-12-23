@@ -13,13 +13,16 @@ export const initGA = () => {
 
   // Initialize gtag
   window.dataLayer = window.dataLayer || [];
-  // @ts-ignore
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   function gtag(...args: any[]) {
     window.dataLayer.push(args);
   }
-  // @ts-ignore
+
+  // Assign to window so it's available globally and for other functions
+  window.gtag = gtag;
+
   gtag("js", new Date());
-  // @ts-ignore
   gtag("config", GA_MEASUREMENT_ID);
 };
 
@@ -51,7 +54,9 @@ export const trackEvent = (
 // Declare global types
 declare global {
   interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dataLayer: any[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     gtag: (...args: any[]) => void;
   }
 }

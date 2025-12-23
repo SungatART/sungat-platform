@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
-import { supabase } from '../lib/supabase';
-
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -45,68 +43,37 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
     }
   };
 
-  const handleSocialLogin = async (provider: 'google' | 'facebook') => {
-    try {
-      setError('');
-      // If we're on the signup tab, save the selected role to localStorage
-      // so we can use it when creating the profile after redirection
-      if (!isLogin) {
-        localStorage.setItem('pending_role', role);
-        localStorage.setItem('pending_full_name', fullName);
-      } else {
-        localStorage.removeItem('pending_role');
-        localStorage.removeItem('pending_full_name');
-      }
-
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          // Ensure we redirect back to the correct path
-          redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href
-        }
-      });
-
-      console.log('Provider:', provider, 'Data:', data, 'Error:', error);
-      if (error) throw error;
-    } catch (err: unknown) {
-      console.error('Login error:', err);
-      let message = err instanceof Error ? err.message : 'An error occurred during social login';
-
-      // Provide more helpful guidance for the developer
-      if (message.includes('provider is not enabled')) {
-        message = `The ${provider} login provider is not yet enabled in the Supabase Dashboard. Please enable it in Authentication > Providers.`;
-      }
-
-      setError(message);
-    }
-  };
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full p-6 relative">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+      <div className="bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl animate-scale-in">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-900 transition-colors p-2 hover:bg-gray-100 rounded-lg"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h2 className="text-2xl font-bold mb-6">
-          {isLogin ? 'Sign In' : 'Create Account'}
-        </h2>
+        <div className="mb-8">
+          <h2 className="text-3xl font-black text-gray-900 mb-2">
+            {isLogin ? 'Welcome Back' : 'Join Sungat'}
+          </h2>
+          <p className="text-gray-600">
+            {isLogin ? 'Sign in to your account' : 'Create your account to get started'}
+          </p>
+        </div>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
+          <div className="bg-red-50 border-2 border-red-200 text-red-700 p-4 rounded-xl mb-6 text-sm font-medium">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {!isLogin && (
             <>
               <div>
-                <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label htmlFor="fullName" className="block text-sm font-bold text-gray-900 mb-2">
                   Full Name
                 </label>
                 <input
@@ -114,7 +81,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-400"
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
                   placeholder="Enter your full name"
                   title="Full Name"
                   required
@@ -122,14 +89,14 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               </div>
 
               <div>
-                <label htmlFor="role" className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label htmlFor="role" className="block text-sm font-bold text-gray-900 mb-2">
                   I am a
                 </label>
                 <select
                   id="role"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-400 bg-white cursor-pointer"
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 bg-white cursor-pointer font-medium"
                   title="Select your role"
                   aria-label="Select your role"
                 >
@@ -143,15 +110,15 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Email
+            <label htmlFor="email" className="block text-sm font-bold text-gray-900 mb-2">
+              Email Address
             </label>
             <input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-400"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
               placeholder="your.email@example.com"
               title="Email Address"
               required
@@ -159,7 +126,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
+            <label htmlFor="password" className="block text-sm font-bold text-gray-900 mb-2">
               Password
             </label>
             <input
@@ -167,18 +134,21 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-400"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
               placeholder="••••••••"
               title="Password (minimum 6 characters)"
               required
               minLength={6}
             />
+            {!isLogin && (
+              <p className="text-xs text-gray-500 mt-2">Must be at least 6 characters</p>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-black text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 mt-6"
+            className="w-full bg-black text-white py-4 px-6 rounded-xl font-bold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 mt-6"
           >
             {loading ? (
               <span className="flex items-center justify-center gap-2">
@@ -189,64 +159,20 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 Please wait...
               </span>
             ) : (
-              isLogin ? 'Sign In' : 'Sign Up'
+              isLogin ? 'Sign In' : 'Create Account'
             )}
           </button>
         </form>
 
         <div className="mt-6 text-center">
           <button
-            onClick={() => setIsLogin(!isLogin)}
-            className="text-sm text-gray-600 hover:text-black font-medium transition-colors duration-200"
+            onClick={() => {
+              setIsLogin(!isLogin);
+              setError('');
+            }}
+            className="text-sm text-gray-600 hover:text-black font-semibold transition-colors duration-200"
           >
             {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-          </button>
-        </div>
-
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300"></div>
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-white text-gray-500">Or continue with</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => handleSocialLogin('google')}
-            className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
-              <path
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                fill="#4285F4"
-              />
-              <path
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                fill="#34A853"
-              />
-              <path
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.84z"
-                fill="#FBBC05"
-              />
-              <path
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                fill="#EA4335"
-              />
-            </svg>
-            Google
-          </button>
-          <button
-            onClick={() => handleSocialLogin('facebook')}
-            className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="#1877F2" viewBox="0 0 24 24">
-              <path
-                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-              />
-            </svg>
-            Facebook
           </button>
         </div>
       </div>

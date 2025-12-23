@@ -77,4 +77,57 @@ export const dashboardService = {
 
     if (error) throw error;
   },
+
+  async getMyContracts(userId: string) {
+    const { data, error } = await supabase
+      .from("contracts")
+      .select(
+        `
+        *,
+        producer:producer_id(full_name),
+        talent:talent_id(full_name)
+      `
+      )
+      .or(`producer_id.eq.${userId},talent_id.eq.${userId}`)
+      .order("updated_at", { ascending: false });
+
+    if (error) throw error;
+    return data;
+  },
+
+  async signContract(contractId: string, role: "talent" | "producer") {
+    const updates: Partial<
+      Database["public"]["Tables"]["contracts"]["Update"]
+    > = {};
+
+    if (role === "talent") {
+      updates.talent_signed_at = new Date().toISOString();
+    } else {
+      updates.producer_signed_at = new Date().toISOString();
+    }
+
+    // Check if both signed
+    const { data: contract } = await supabase
+      .from("contracts")
+      .select("*")
+      .eq("id", contractId)
+      .single();
+
+    if (contract) {
+      const isTalentSigned = role === "talent" || !!contract.talent_signed_at;
+      const isProducerSigned =
+        role === "producer" || !!contract.producer_signed_at;
+
+      if (isTalentSigned && isProducerSigned) {
+        updates.status = "signed";
+      }
+    }
+
+    const { error } = await supabase
+      .from("contracts")
+      .update(updates)
+      .eq("id", contractId);
+
+    if (error) throw error;
+  },
 };

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Filter, Star, MapPin, User, Calendar, TrendingUp } from 'lucide-react';
+import { Filter, Star, MapPin, User, Calendar, TrendingUp, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { mockTalents } from '../data/mockData';
 import { NoTalent, NoResultsFound } from './EmptyState';
+import { ImageGallery } from './ImageGallery';
 
 interface TalentProfile {
   id: string;
@@ -30,6 +31,8 @@ export function TalentPage() {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTalent, setSelectedTalent] = useState<TalentProfile | null>(null);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [showGallery, setShowGallery] = useState(false);
   const { user } = useAuth();
 
   const categories = [
@@ -354,16 +357,39 @@ export function TalentPage() {
                 )}
               </div>
 
-              <button
-                onClick={() => handleBooking(selectedTalent.id)}
-                className="w-full bg-black text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg"
-              >
-                <Calendar className="w-5 h-5" />
-                <span>Book Talent</span>
-              </button>
+              <div className="grid grid-cols-2 gap-4">
+                {selectedTalent.portfolio_images.length > 0 && (
+                  <button
+                    onClick={() => {
+                      setGalleryImages(selectedTalent.portfolio_images);
+                      setShowGallery(true);
+                    }}
+                    className="bg-gray-100 text-black py-4 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg border-2 border-gray-200"
+                  >
+                    <ImageIcon className="w-5 h-5" />
+                    <span>View Portfolio</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => handleBooking(selectedTalent.id)}
+                  className={`bg-black text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg ${selectedTalent.portfolio_images.length === 0 ? 'col-span-2' : ''}`}
+                >
+                  <Calendar className="w-5 h-5" />
+                  <span>Book Talent</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
+      )}
+
+      {/* Image Gallery */}
+      {showGallery && galleryImages.length > 0 && (
+        <ImageGallery
+          images={galleryImages}
+          onClose={() => setShowGallery(false)}
+          title={selectedTalent?.profiles.full_name}
+        />
       )}
     </div>
   );

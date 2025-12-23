@@ -3,6 +3,7 @@ import Logo from './Logo';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useState, useEffect, useRef } from 'react';
+import { NotificationCenter } from './NotificationCenter';
 
 interface HeaderProps {
   currentView: string;
@@ -69,8 +70,8 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
     <header
       ref={menuRef}
       className={`sticky top-0 z-50 transition-all duration-300 font-montserrat ${isScrolled
-          ? 'bg-black/95 shadow-lg backdrop-blur-md border-b border-white/10'
-          : 'bg-black/90 backdrop-blur-sm border-b border-white/5'
+        ? 'bg-black/95 shadow-lg backdrop-blur-md border-b border-white/10'
+        : 'bg-black/90 backdrop-blur-sm border-b border-white/5'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -92,8 +93,8 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
                 className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
-                    ? 'bg-white/10 text-white'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  ? 'bg-white/10 text-white'
+                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
                   } focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50`}
               >
                 {item.label}
@@ -102,9 +103,12 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
           </nav>
 
           {/* Auth Buttons */}
-          <div className="hidden lg:flex items-center space-x-4 ml-4">
+          <div className="hidden lg:flex items-center space-x-3 ml-4">
             {user ? (
               <div className="flex items-center space-x-4">
+                {/* Notification Center */}
+                <NotificationCenter />
+
                 <div className="relative group">
                   <button
                     onClick={() => onViewChange('profiles')}
@@ -130,19 +134,27 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                         onClick={signOut}
                         className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-red-400"
                       >
-                        {t('auth.signOut')}
+                        Sign Out
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <button
-                onClick={onAuthClick}
-                className="px-4 py-2 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-white/50 focus-visible:ring-offset-gray-900"
-              >
-                {t('auth.signIn')}
-              </button>
+              <>
+                <button
+                  onClick={onAuthClick}
+                  className="px-4 py-2 text-white text-sm font-semibold hover:text-gray-200 transition-colors"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={onAuthClick}
+                  className="px-6 py-2 bg-white text-black text-sm font-semibold rounded-lg hover:bg-gray-100 transition-all duration-200 shadow-sm hover:shadow-md"
+                >
+                  Sign Up
+                </button>
+              </>
             )}
           </div>
 
@@ -175,8 +187,8 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
               key={item.id}
               onClick={() => onViewChange(item.id)}
               className={`block w-full px-4 py-3 text-left rounded-lg transition-colors min-h-[48px] touch-manipulation ${currentView === item.id
-                  ? 'bg-white/10 text-white'
-                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                ? 'bg-white/10 text-white'
+                : 'text-gray-300 hover:bg-white/5 hover:text-white'
                 }`}
             >
               {item.label}
@@ -191,23 +203,31 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                   className="flex items-center w-full px-4 py-3 text-left text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-colors min-h-[48px] touch-manipulation"
                 >
                   <User className="h-5 w-5 mr-3 text-gray-400" />
-                  <span>{t('nav.profile')}</span>
+                  <span>Profile</span>
                 </button>
                 <button
                   onClick={signOut}
                   className="flex items-center w-full px-4 py-3 text-left text-red-400 hover:bg-white/5 rounded-lg transition-colors min-h-[48px] touch-manipulation"
                 >
                   <LogOut className="h-5 w-5 mr-3" />
-                  <span>{t('auth.signOut')}</span>
+                  <span>Sign Out</span>
                 </button>
               </>
             ) : (
-              <button
-                onClick={onAuthClick}
-                className="w-full px-4 py-3 mt-2 text-center text-white bg-white/10 rounded-lg hover:bg-white/20 transition-colors min-h-[48px] touch-manipulation"
-              >
-                {t('auth.signIn')}
-              </button>
+              <div className="space-y-2">
+                <button
+                  onClick={onAuthClick}
+                  className="w-full px-4 py-3 text-center text-white border border-white/20 rounded-lg hover:bg-white/10 transition-colors min-h-[48px] touch-manipulation font-semibold"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={onAuthClick}
+                  className="w-full px-4 py-3 text-center text-black bg-white rounded-lg hover:bg-gray-100 transition-colors min-h-[48px] touch-manipulation font-semibold"
+                >
+                  Sign Up
+                </button>
+              </div>
             )}
           </div>
         </div>

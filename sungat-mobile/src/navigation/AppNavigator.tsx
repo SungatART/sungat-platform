@@ -108,7 +108,7 @@ export default function AppNavigator() {
                     <Stack.Screen
                         name="Auth"
                         component={AuthScreen}
-                        options={{ headerShown: false }}
+                        options={{ headerShown: false, title: 'Log In' }}
                     />
                 ) : (
                     <>

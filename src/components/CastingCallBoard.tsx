@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send, Plus } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send, Plus, X } from 'lucide-react';
 import { CastingCallEditor } from './CastingCallEditor';
 
 export interface CastingCall {
@@ -252,21 +252,28 @@ export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, o
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl max-w-4xl w-full shadow-2xl my-8">
                 {/* Header */}
-                <div className="p-8 bg-gradient-to-r from-black to-gray-900 text-white rounded-t-2xl">
-                    <h2 className="text-3xl font-black mb-3">{castingCall.title}</h2>
-                    <p className="text-lg text-gray-300 mb-4">{castingCall.productionCompany}</p>
-                    <div className="flex flex-wrap gap-4 text-sm">
+                <div className="p-6 sm:p-8 bg-gradient-to-r from-black to-gray-900 text-white rounded-t-2xl relative">
+                    <button
+                        onClick={onClose}
+                        className="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-lg transition-colors sm:hidden"
+                        aria-label="Close"
+                    >
+                        <X className="w-6 h-6" />
+                    </button>
+                    <h2 className="text-2xl sm:text-3xl font-black mb-3 pr-8 sm:pr-0">{castingCall.title}</h2>
+                    <p className="text-base sm:text-lg text-gray-300 mb-4">{castingCall.productionCompany}</p>
+                    <div className="flex flex-wrap gap-4 text-xs sm:text-sm">
                         <div className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4" />
+                            <MapPin className="w-4 h-4 text-gray-400" />
                             <span>{castingCall.location}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
-                            <span>Deadline: {castingCall.applicationDeadline.toLocaleDateString()}</span>
+                            <Calendar className="w-4 h-4 text-gray-400" />
+                            <span>Deadline: {new Date(castingCall.applicationDeadline).toLocaleDateString()}</span>
                         </div>
                         {castingCall.budget && (
                             <div className="flex items-center gap-2">
-                                <DollarSign className="w-4 h-4" />
+                                <DollarSign className="w-4 h-4 text-gray-400" />
                                 <span>{castingCall.budget}</span>
                             </div>
                         )}
@@ -274,95 +281,141 @@ export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, o
                 </div>
 
                 {/* Body */}
-                <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
+                <div className="p-6 sm:p-8 space-y-8 max-h-[60vh] sm:max-h-[70vh] overflow-y-auto custom-scrollbar">
                     {/* Description */}
-                    <div>
+                    <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
                         <h3 className="text-xl font-black text-gray-900 mb-3">About the Project</h3>
                         <p className="text-gray-700 leading-relaxed">{castingCall.description}</p>
                     </div>
 
                     {/* Shooting Dates */}
                     {castingCall.shootingDates && (
-                        <div>
-                            <h3 className="text-xl font-black text-gray-900 mb-3">Shooting Schedule</h3>
-                            <p className="text-gray-700">
-                                {castingCall.shootingDates.start.toLocaleDateString()} - {castingCall.shootingDates.end.toLocaleDateString()}
-                            </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Shooting Start</p>
+                                <p className="text-lg font-black text-gray-900">
+                                    {new Date(castingCall.shootingDates.start).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                </p>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Shooting End</p>
+                                <p className="text-lg font-black text-gray-900">
+                                    {new Date(castingCall.shootingDates.end).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                </p>
+                            </div>
                         </div>
                     )}
 
                     {/* Roles */}
                     <div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3">Available Roles</h3>
-                        <div className="space-y-4">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-xl font-black text-gray-900">Available Roles</h3>
+                            <span className="text-sm font-bold text-gray-500">{castingCall.roles.length} Opening(s)</span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-4">
                             {castingCall.roles.map((role, idx) => (
                                 <div
                                     key={idx}
-                                    className={`border-2 rounded-xl p-4 cursor-pointer transition-all ${selectedRole === idx
-                                        ? 'border-black bg-gray-50'
-                                        : 'border-gray-200 hover:border-gray-400'
+                                    className={`group border-2 rounded-2xl p-6 cursor-pointer transition-all duration-300 relative overflow-hidden ${selectedRole === idx
+                                        ? 'border-black bg-black text-white shadow-xl'
+                                        : 'border-gray-100 bg-white hover:border-gray-300 hover:shadow-md'
                                         }`}
                                     onClick={() => setSelectedRole(idx)}
                                 >
-                                    <div className="flex items-start justify-between mb-2">
-                                        <h4 className="font-black text-gray-900">{role.name}</h4>
+                                    {selectedRole === idx && (
+                                        <div className="absolute top-0 right-0 p-2">
+                                            <div className="bg-white/20 rounded-full p-1">
+                                                <Users className="w-4 h-4 text-white" />
+                                            </div>
+                                        </div>
+                                    )}
+                                    <div className="flex items-start justify-between mb-3">
+                                        <h4 className={`text-lg font-black ${selectedRole === idx ? 'text-white' : 'text-gray-900'}`}>{role.name}</h4>
                                         {role.compensation && (
-                                            <span className="text-green-600 font-bold text-sm">{role.compensation}</span>
+                                            <span className={`font-bold text-sm ${selectedRole === idx ? 'text-gray-200' : 'text-green-600'}`}>
+                                                {role.compensation}
+                                            </span>
                                         )}
                                     </div>
-                                    <p className="text-gray-700 mb-3">{role.description}</p>
-                                    <div>
-                                        <p className="text-sm font-semibold text-gray-900 mb-2">Requirements:</p>
-                                        <ul className="list-disc list-inside space-y-1 text-sm text-gray-600">
-                                            {role.requirements.map((req, reqIdx) => (
-                                                <li key={reqIdx}>{req}</li>
-                                            ))}
-                                        </ul>
-                                    </div>
+                                    <p className={`text-sm mb-4 leading-relaxed ${selectedRole === idx ? 'text-gray-300' : 'text-gray-600'}`}>
+                                        {role.description}
+                                    </p>
+                                    {role.requirements && role.requirements.length > 0 && (
+                                        <div className={`pt-4 border-t ${selectedRole === idx ? 'border-white/10' : 'border-gray-100'}`}>
+                                            <p className={`text-xs font-bold uppercase tracking-wider mb-2 ${selectedRole === idx ? 'text-gray-400' : 'text-gray-900'}`}>
+                                                Requirements:
+                                            </p>
+                                            <ul className={`grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs ${selectedRole === idx ? 'text-gray-300' : 'text-gray-600'}`}>
+                                                {role.requirements.map((req, reqIdx) => (
+                                                    <li key={reqIdx} className="flex items-center gap-2">
+                                                        <span className={`w-1 h-1 rounded-full ${selectedRole === idx ? 'bg-white/40' : 'bg-gray-400'}`} />
+                                                        {req}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                         </div>
                     </div>
 
-                    {/* Requirements */}
-                    {castingCall.requirements.length > 0 && (
-                        <div>
-                            <h3 className="text-xl font-black text-gray-900 mb-3">General Requirements</h3>
-                            <ul className="list-disc list-inside space-y-2 text-gray-700">
-                                {castingCall.requirements.map((req, idx) => (
-                                    <li key={idx}>{req}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+                    {/* Requirements & Perks */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        {castingCall.requirements.length > 0 && (
+                            <div>
+                                <h3 className="text-lg font-black text-gray-900 mb-3 flex items-center gap-2">
+                                    <Briefcase className="w-5 h-5" />
+                                    General Requirements
+                                </h3>
+                                <ul className="space-y-3">
+                                    {castingCall.requirements.map((req, idx) => (
+                                        <li key={idx} className="flex items-start gap-3 text-sm text-gray-700">
+                                            <div className="w-5 h-5 rounded-full bg-gray-100 flex-shrink-0 flex items-center justify-center mt-0.5">
+                                                <div className="w-1.5 h-1.5 rounded-full bg-black" />
+                                            </div>
+                                            {req}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
 
-                    {/* Perks */}
-                    {castingCall.perks && castingCall.perks.length > 0 && (
-                        <div>
-                            <h3 className="text-xl font-black text-gray-900 mb-3">Perks & Benefits</h3>
-                            <ul className="list-disc list-inside space-y-2 text-gray-700">
-                                {castingCall.perks.map((perk, idx) => (
-                                    <li key={idx}>{perk}</li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+                        {castingCall.perks && castingCall.perks.length > 0 && (
+                            <div>
+                                <h3 className="text-lg font-black text-gray-900 mb-3 flex items-center gap-2">
+                                    <DollarSign className="w-5 h-5" />
+                                    Perks & Benefits
+                                </h3>
+                                <ul className="space-y-3">
+                                    {castingCall.perks.map((perk, idx) => (
+                                        <li key={idx} className="flex items-start gap-3 text-sm text-gray-700">
+                                            <div className="w-5 h-5 rounded-full bg-green-50 flex-shrink-0 flex items-center justify-center mt-0.5">
+                                                <div className="w-1.5 h-1.5 rounded-full bg-green-600" />
+                                            </div>
+                                            {perk}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 bg-gray-50 rounded-b-2xl border-t-2 border-gray-200 flex gap-3">
+                <div className="p-6 bg-gray-50 rounded-b-2xl border-t-2 border-gray-200 flex flex-col sm:flex-row gap-3">
                     <button
                         onClick={onClose}
-                        className="flex-1 px-6 py-3 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
+                        className="w-full sm:flex-1 px-6 py-4 bg-white border-2 border-gray-200 text-gray-700 font-bold rounded-2xl hover:bg-gray-50 hover:border-black transition-all"
                     >
                         Close
                     </button>
                     {isProducer ? (
                         <button
                             onClick={onEdit}
-                            className="flex-1 px-6 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors flex items-center justify-center gap-2"
+                            className="w-full sm:flex-[2] px-6 py-4 bg-black text-white font-bold rounded-2xl hover:bg-gray-800 transition-all flex items-center justify-center gap-2 shadow-lg shadow-black/20"
                         >
-                            <Send className="w-4 h-4" />
+                            <Send className="w-5 h-5" />
                             Edit Casting Call
                         </button>
                     ) : (
@@ -373,10 +426,12 @@ export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, o
                                 }
                             }}
                             disabled={selectedRole === null}
-                            className="flex-1 px-6 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            className="w-full sm:flex-[2] px-6 py-4 bg-black text-white font-bold rounded-2xl hover:bg-gray-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-lg shadow-black/20"
                         >
-                            <Send className="w-4 h-4" />
-                            {selectedRole !== null ? `Apply for ${castingCall.roles[selectedRole].name}` : 'Select a Role to Apply'}
+                            <Send className="w-5 h-5" />
+                            {selectedRole !== null
+                                ? `Apply for ${castingCall.roles[selectedRole].name}`
+                                : 'Select a Role to Apply'}
                         </button>
                     )}
                 </div>

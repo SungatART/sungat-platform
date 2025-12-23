@@ -25,6 +25,15 @@ const MOCK_PRODUCTIONS: ProductionHouse[] = [
   },
 ];
 
+interface SupabaseProductionHouse {
+  id: string;
+  company_name: string;
+  address?: string;
+  logo_url?: string;
+  description?: string;
+  services_offered?: string[];
+}
+
 export const productionService = {
   async getAll(): Promise<ProductionHouse[]> {
     try {
@@ -41,7 +50,7 @@ export const productionService = {
         return MOCK_PRODUCTIONS;
       }
 
-      return data.map((item: any) => ({
+      return (data as SupabaseProductionHouse[]).map((item) => ({
         id: item.id,
         name: item.company_name,
         type: "Production House",

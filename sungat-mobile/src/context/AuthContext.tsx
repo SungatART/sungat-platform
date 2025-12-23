@@ -101,10 +101,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const signInWithOAuth = async (provider: 'google' | 'facebook') => {
         setLoading(true);
-        const { data, error } = await supabase.auth.signInWithOAuth({
+        const { error } = await supabase.auth.signInWithOAuth({
             provider,
             options: {
-                redirectTo: 'com.sungat.app://login-callback', // This should match your app's deep link
+                redirectTo: 'sungat://login-callback',
                 skipBrowserRedirect: false,
             }
         });

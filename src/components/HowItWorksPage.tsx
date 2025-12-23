@@ -1,4 +1,4 @@
-import { UserPlus, Search, Calendar, Star, Camera, CheckCircle } from 'lucide-react';
+import { UserPlus, Search, Calendar, CheckCircle } from 'lucide-react';
 
 export function HowItWorksPage() {
     const steps = {

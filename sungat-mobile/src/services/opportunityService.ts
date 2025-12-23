@@ -215,13 +215,31 @@ export const opportunityService = {
       }
 
       return data.map((item) => {
-        const castItem = item as any; // Cast once to handle deep fields if necessary, or better specify the select type
+        const castItem = item as {
+          id: string;
+          casting_call_id: string;
+          applicant_id: string;
+          status: string;
+          note: string | null;
+          created_at: string;
+          updated_at: string;
+          casting_call?: {
+            title: string;
+            production_company_name?: string;
+            production?: { company_name: string };
+          };
+        };
         return {
           id: castItem.id,
           casting_call_id: castItem.casting_call_id,
           applicant_id: castItem.applicant_id,
-          status: castItem.status,
-          note: castItem.note,
+          status: castItem.status as
+            | "pending"
+            | "reviewed"
+            | "shortlisted"
+            | "rejected"
+            | "hired",
+          note: castItem.note || undefined,
           created_at: castItem.created_at,
           updated_at: castItem.updated_at,
           casting_call_title: castItem.casting_call?.title || "Unknown Project",

@@ -3,6 +3,7 @@
     "name": "Sungat - Film & TV Platform",
     "slug": "sungat-mobile",
     "version": "1.0.0",
+    "scheme": "sungat",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",

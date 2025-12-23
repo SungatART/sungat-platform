@@ -17,8 +17,8 @@ export const contractService = {
         .select(
           `
           *,
-          producer:producer_id(name),
-          talent:talent_id(name)
+          producer:producer_id(full_name),
+          talent:talent_id(full_name)
         `
         )
         .or(`producer_id.eq.${user.id},talent_id.eq.${user.id}`)
@@ -28,29 +28,12 @@ export const contractService = {
 
       return (data || []).map((c) => ({
         ...c,
-        producer_name: c.producer?.name || "Unknown Producer",
-        talent_name: c.talent?.name || "Unknown Talent",
+        producer_name: c.producer?.full_name || "Unknown Producer",
+        talent_name: c.talent?.full_name || "Unknown Talent",
       }));
     } catch (error) {
       console.error("Error fetching contracts:", error);
-      // Fallback for demo if table doesn't exist yet
-      return [
-        {
-          id: "1",
-          title: "Collaboration Agreement - Summer Shoot",
-          status: "sent",
-          producer_id: "p1",
-          talent_id: "t1",
-          producer_name: "Visionary Films",
-          talent_name: "You",
-          content:
-            "This contract outlines the terms of collaboration for the Summer Shoot project...",
-          currency: "PKR",
-          amount: 50000,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-      ] as Contract[];
+      throw error;
     }
   },
 
@@ -64,8 +47,8 @@ export const contractService = {
         .select(
           `
           *,
-          producer:producer_id(name),
-          talent:talent_id(name)
+          producer:producer_id(full_name),
+          talent:talent_id(full_name)
         `
         )
         .eq("id", id)
@@ -75,8 +58,8 @@ export const contractService = {
 
       return {
         ...data,
-        producer_name: data.producer?.name || "Unknown Producer",
-        talent_name: data.talent?.name || "Unknown Talent",
+        producer_name: data.producer?.full_name || "Unknown Producer",
+        talent_name: data.talent?.full_name || "Unknown Talent",
       };
     } catch (error) {
       console.error("Error fetching contract:", error);

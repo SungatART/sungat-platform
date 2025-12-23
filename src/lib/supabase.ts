@@ -2,10 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl =
   import.meta.env.VITE_SUPABASE_URL ||
-  "https://vmldjoeqmgszaafcnzjn.supabase.co";
+  "https://eibpggemygcaodazgfuk.supabase.co";
 const supabaseAnonKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZtbGRqb2VxbWdzemFhZmNuempuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUxNzA1NjUsImV4cCI6MjA4MDc0NjU2NX0.RGeja9fy3wLM9UvupvFvln9iQTFspned2FOvsbR3SEg";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpYnBnZ2VteWdjYW9kYXpnZnVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYwODEwNjMsImV4cCI6MjA4MTY1NzA2M30._GVCRa0VwIS-Y9078X4f2xNPyHh90xHZ9M4jBF-fHsI";
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
@@ -178,6 +178,28 @@ export type Database = {
           time_sort_key: number;
           created_at: string;
         };
+      };
+      contracts: {
+        Row: {
+          id: string;
+          project_id: string | null;
+          producer_id: string;
+          talent_id: string;
+          title: string;
+          content: string;
+          status: "draft" | "sent" | "signed" | "cancelled";
+          producer_signed_at: string | null;
+          talent_signed_at: string | null;
+          amount: number | null;
+          currency: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["contracts"]["Row"],
+          "created_at" | "updated_at"
+        >;
+        Update: Partial<Database["public"]["Tables"]["contracts"]["Insert"]>;
       };
       notifications: {
         Row: {

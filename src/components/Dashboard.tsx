@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { dashboardService, AgencyTask } from '../services/dashboardService';
-import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Bell, Settings, Globe, Search, Trophy, Flame, Target, Award } from 'lucide-react';
+import { Calendar as CalendarIcon, Briefcase, MessageCircle, User, Users, TrendingUp, Globe, Search, Trophy, Flame, Target, Award, FileText, CheckCircle, X } from 'lucide-react';
 import { Calendar, EventDetail, CalendarEvent, EventEditorModal } from './Calendar';
 import { ApplicationTracker, Application, ApplicationDetail } from './ApplicationTracker';
 import { MessagingSystem, Conversation } from './MessagingSystem';
@@ -15,10 +15,11 @@ interface DashboardProps {
     userAvatar?: string;
 }
 
-export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
-    const [activeTab, setActiveTab] = useState<'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community'>('overview');
+export function Dashboard({ userType, userName }: DashboardProps) {
+    const [activeTab, setActiveTab] = useState<'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts'>('overview');
     const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
     const [selectedCastingCall, setSelectedCastingCall] = useState<CastingCall | null>(null);
+    const [selectedContract, setSelectedContract] = useState<Contract | null>(null);
     const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
     const [isEditingEvent, setIsEditingEvent] = useState(false);
 
@@ -163,7 +164,24 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
     ]);
 
     const [castingCalls, setCastingCalls] = useState<CastingCall[]>([]);
+    interface Contract {
+        id: string;
+        title: string;
+        status: 'draft' | 'sent' | 'signed' | 'cancelled';
+        content: string;
+        producer_id: string;
+        talent_id: string;
+        producer_name?: string;
+        talent_name?: string;
+        amount?: number | null;
+        currency: string;
+        updated_at: string;
+        talent_signed_at?: string | null;
+        producer_signed_at?: string | null;
+    }
+
     const [applications, setApplications] = useState<Application[]>([]);
+    const [contracts, setContracts] = useState<Contract[]>([]);
     const [tasks, setTasks] = useState<AgencyTask[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -175,48 +193,107 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const [callsData, appsData, tasksData] = await Promise.all([
+                const [callsData, appsData, tasksData, contractsData] = await Promise.all([
                     dashboardService.getCastingCalls(),
                     userType === 'producer'
                         ? dashboardService.getProducerApplications(user.id)
                         : dashboardService.getMyApplications(user.id),
-                    dashboardService.getTasks(user.id)
+                    dashboardService.getTasks(user.id),
+                    dashboardService.getMyContracts(user.id)
                 ]);
 
                 // Map DB Casting Calls to UI Casting Calls
-                const mappedCalls: CastingCall[] = (callsData || []).map((call: any) => ({
-                    id: call.id,
-                    title: call.title,
-                    productionCompany: (call as any).production_houses?.company_name || 'Production House',
-                    projectType: ((call as any).project_type as any) || 'film',
-                    roles: (call.requirements || []).map((req: string) => ({
-                        name: 'Role',
-                        description: req,
-                        requirements: [req],
-                        compensation: (call as any).compensation || 'TBD'
-                    })),
-                    location: call.location || 'Karachi',
-                    applicationDeadline: call.deadline ? new Date(call.deadline) : new Date(),
-                    description: call.description || '',
-                    requirements: call.requirements || [],
-                    postedDate: new Date(call.created_at),
-                    applicantsCount: 0,
-                    status: call.status === 'open' ? 'open' : 'closed'
-                }));
+
+                interface DbCastingCall {
+                    id: string;
+                    title: string;
+                    production_houses: { company_name: string } | null;
+                    project_type: string;
+                    description: string | null;
+                    requirements: string[] | null;
+                    location: string | null;
+                    deadline: string | null;
+                    compensation: string | null;
+                    created_at: string;
+                    status: string;
+                }
+
+                const mappedCalls: CastingCall[] = (callsData || []).map((call: unknown) => {
+                    const c = call as DbCastingCall;
+                    return {
+                        id: c.id,
+                        title: c.title,
+                        productionCompany: c.production_houses?.company_name || 'Production House',
+                        projectType: (c.project_type as CastingCall['projectType']) || 'film',
+                        roles: (c.requirements || []).map((req: string) => ({
+                            name: 'Role',
+                            description: req,
+                            requirements: [req],
+                            compensation: c.compensation || 'TBD'
+                        })),
+                        location: c.location || 'Karachi',
+                        applicationDeadline: c.deadline ? new Date(c.deadline) : new Date(),
+                        description: c.description || '',
+                        requirements: c.requirements || [],
+                        postedDate: new Date(c.created_at),
+                        applicantsCount: 0,
+                        status: c.status === 'open' ? 'open' : 'closed'
+                    };
+                });
 
                 // Map DB Applications to UI Applications
-                const mappedApps: Application[] = (appsData || []).map((app: any) => ({
-                    id: app.id,
-                    projectTitle: (app as any).casting_calls?.title || 'Unknown Project',
-                    role: 'Applicant',
-                    company: (app as any).casting_calls?.production_houses?.company_name || 'Production House',
-                    appliedDate: new Date(app.created_at),
-                    status: (app.status === 'reviewed' ? 'reviewing' : app.status === 'hired' ? 'accepted' : app.status) as any,
-                    contactPerson: 'Casting Director'
-                }));
+                interface DbApplication {
+                    id: string;
+                    created_at: string;
+                    status: string;
+                    casting_calls: {
+                        title: string;
+                        production_houses: { company_name: string } | null;
+                    } | null;
+                }
+
+                const mappedApps: Application[] = (appsData || []).map((app: unknown) => {
+                    const a = app as DbApplication;
+                    return {
+                        id: a.id,
+                        projectTitle: a.casting_calls?.title || 'Unknown Project',
+                        role: 'Applicant',
+                        company: a.casting_calls?.production_houses?.company_name || 'Production House',
+                        appliedDate: new Date(a.created_at),
+                        status: (a.status === 'reviewed' ? 'reviewing' : a.status === 'hired' ? 'accepted' : a.status) as Application['status'],
+                        contactPerson: 'Casting Director'
+                    };
+                });
+
+                // Map DB Contracts to UI Contracts
+                interface DbContract {
+                    id: string;
+                    title: string;
+                    status: 'draft' | 'sent' | 'signed' | 'cancelled';
+                    content: string;
+                    producer_id: string;
+                    talent_id: string;
+                    producer: { full_name: string } | null;
+                    talent: { full_name: string } | null;
+                    amount: number | null;
+                    currency: string;
+                    updated_at: string;
+                    talent_signed_at: string | null;
+                    producer_signed_at: string | null;
+                }
+
+                const mappedContracts: Contract[] = (contractsData || []).map((contract: unknown) => {
+                    const c = contract as DbContract;
+                    return {
+                        ...c,
+                        producer_name: c.producer?.full_name || 'Unknown Producer',
+                        talent_name: c.talent?.full_name || 'Unknown Talent'
+                    };
+                });
 
                 setCastingCalls(mappedCalls);
                 setApplications(mappedApps);
+                setContracts(mappedContracts);
                 setTasks(tasksData);
             } catch (error) {
                 console.error('Error fetching dashboard data:', error);
@@ -301,18 +378,10 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
         { id: 'roster', label: 'Talent Roster', icon: Users, showFor: 'producer' },
         { id: 'community', label: 'Sungat Circle', icon: Globe },
         { id: 'messages', label: 'Messages', icon: MessageCircle },
+        { id: 'contracts', label: 'Contracts', icon: FileText },
     ];
 
     const filteredNavItems = navItems.filter(item => !item.showFor || item.showFor === userType);
-
-    const [showNotifications, setShowNotifications] = useState(false);
-    const [showSettings, setShowSettings] = useState(false);
-
-    const mockNotifications = [
-        { id: 1, text: "New application for Lead Role", time: "2m ago", unread: true },
-        { id: 2, text: "Casting Call confirmed", time: "1h ago", unread: false },
-        { id: 3, text: "Message from Sarah Khan", time: "3h ago", unread: true },
-    ];
 
     const handleMessage = (recipientId: string, context?: string) => {
         console.log(`Starting message with ${recipientId} regarding ${context}`);
@@ -322,73 +391,6 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {/* Top Navigation */}
-            <nav className="bg-black text-white border-b border-white/10 relative z-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-16">
-                        <div className="flex items-center gap-3">
-                            {userAvatar ? (
-                                <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full" />
-                            ) : (
-                                <div className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center font-bold">
-                                    {userName.charAt(0)}
-                                </div>
-                            )}
-                            <div>
-                                <p className="font-bold">{userName}</p>
-                                <p className="text-xs text-gray-400 capitalize">{userType}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                            {/* Rising Star Badge */}
-                            <div className="hidden md:flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-orange-500 px-3 py-1 rounded-full text-black">
-                                <Trophy className="w-4 h-4 fill-black" />
-                                <span className="text-xs font-black uppercase tracking-wider">Rising Star</span>
-                            </div>
-
-                            <div className="relative">
-                                <button
-                                    className="p-2 hover:bg-white/10 rounded-lg transition-colors relative"
-                                    aria-label="Notifications"
-                                    onClick={() => setShowNotifications(!showNotifications)}
-                                >
-                                    <Bell className="w-5 h-5" />
-                                    {mockNotifications.some(n => n.unread) && (
-                                        <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                                    )}
-                                </button>
-                                {showNotifications && (
-                                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden text-gray-900">
-                                        <div className="p-4 border-b border-gray-100 flex justify-between items-center">
-                                            <h3 className="font-bold">Notifications</h3>
-                                            <button className="text-xs text-black font-semibold hover:underline">Mark all read</button>
-                                        </div>
-                                        <div className="max-h-96 overflow-y-auto">
-                                            {mockNotifications.map(notif => (
-                                                <div key={notif.id} className={`p-4 border-b border-gray-50 hover:bg-gray-50 transition-colors ${notif.unread ? 'bg-blue-50/50' : ''}`}>
-                                                    <p className="text-sm font-medium mb-1">{notif.text}</p>
-                                                    <p className="text-xs text-gray-500">{notif.time}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div className="p-3 bg-gray-50 text-center border-t border-gray-100">
-                                            <button className="text-sm font-bold text-black hover:underline">View all notifications</button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            <button
-                                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
-                                aria-label="Settings"
-                                onClick={() => setShowSettings(!showSettings)} // Placeholder for now
-                            >
-                                <Settings className="w-5 h-5" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </nav>
-
             {/* Main Content */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Tab Navigation */}
@@ -398,7 +400,7 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                         return (
                             <button
                                 key={tab.id}
-                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community')}
+                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts')}
                                 className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all whitespace-nowrap ${activeTab === tab.id
                                     ? 'bg-black text-white shadow-lg'
                                     : 'bg-white text-gray-700 hover:bg-gray-100'
@@ -412,354 +414,442 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                 </div>
 
                 {/* Tab Content */}
-                <div className="animate-fade-in">
-                    {activeTab === 'overview' && (
-                        <div className="space-y-6">
-                            <h1 className="text-4xl font-black text-gray-900">
-                                Welcome back, {userName}!
-                            </h1>
+                <div className="relative min-h-[500px]">
+                    <div key={activeTab} className="animate-page-enter w-full">
+                        {activeTab === 'overview' && (
+                            <div className="space-y-6">
+                                {/* Welcome Banner */}
+                                <div className="relative bg-gradient-to-br from-black via-gray-900 to-black p-8 rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+                                    {/* Background Pattern */}
+                                    <div className="absolute inset-0 pattern-grid-white opacity-5"></div>
+                                    <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
 
-                            {loading && (
-                                <div className="flex items-center gap-3 p-4 bg-blue-50 text-blue-700 rounded-xl animate-pulse">
-                                    <div className="w-5 h-5 border-2 border-blue-700 border-t-transparent rounded-full animate-spin"></div>
-                                    <p className="font-bold">Syncing with real-time data...</p>
-                                </div>
-                            )}
-
-                            {/* Consistency Engine Row */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                {/* Consistency Streak Tracker */}
-                                <div className="lg:col-span-2 bg-white p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden relative group">
-                                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                                        <Flame className="w-32 h-32 text-orange-600" />
-                                    </div>
                                     <div className="relative z-10">
-                                        <div className="flex items-center justify-between mb-6">
-                                            <div>
-                                                <h3 className="text-xl font-black text-black flex items-center gap-2 uppercase tracking-tight">
-                                                    Consistency Engine <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
-                                                </h3>
-                                                <p className="text-gray-500 text-sm font-semibold">Your dedication is your greatest asset.</p>
+                                        <div className="flex items-start justify-between gap-4 mb-4">
+                                            <div className="flex-1">
+                                                <p className="text-gray-400 text-sm font-semibold mb-2 uppercase tracking-wider">
+                                                    {userType === 'producer' ? 'Producer Dashboard' : 'Talent Dashboard'}
+                                                </p>
+                                                <h1 className="text-4xl md:text-5xl font-black text-white mb-3">
+                                                    Welcome back, {userName}!
+                                                </h1>
+                                                <p className="text-gray-300 text-lg max-w-2xl">
+                                                    {userType === 'producer'
+                                                        ? 'Manage your productions, review applications, and discover talent.'
+                                                        : 'Track your applications, discover opportunities, and grow your career.'}
+                                                </p>
                                             </div>
-                                            <div className="text-right">
-                                                <span className="text-4xl font-black text-black">12</span>
-                                                <span className="text-sm font-bold text-gray-500 block uppercase tracking-widest">Day Streak</span>
+
+                                            {/* Rising Star Badge */}
+                                            <div className="hidden md:flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-orange-500 px-4 py-2 rounded-full text-black shadow-lg">
+                                                <Trophy className="w-5 h-5 fill-black" />
+                                                <span className="text-sm font-black uppercase tracking-wider">Rising Star</span>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
 
-                                        <div className="flex justify-between gap-2 mb-6">
-                                            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
-                                                <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                                                    <div className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all ${i < 4 ? 'bg-black border-black text-white' : 'bg-gray-50 border-gray-200 text-gray-400'}`}>
-                                                        {i < 4 ? <Target className="w-5 h-5" /> : <div className="w-2 h-2 rounded-full bg-gray-200"></div>}
+                                {loading && (
+                                    <div className="flex items-center gap-3 p-4 bg-blue-50 text-blue-700 rounded-xl animate-pulse border-2 border-blue-200">
+                                        <div className="w-5 h-5 border-2 border-blue-700 border-t-transparent rounded-full animate-spin"></div>
+                                        <p className="font-bold">Syncing with real-time data...</p>
+                                    </div>
+                                )}
+
+                                {/* Consistency Engine Row */}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-page-enter stagger-1 opacity-0">
+                                    {/* Consistency Streak Tracker */}
+                                    <div className="lg:col-span-2 bg-white p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden relative group transition-transform hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] duration-300">
+                                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                                            <Flame className="w-32 h-32 text-orange-600" />
+                                        </div>
+                                        <div className="relative z-10">
+                                            <div className="flex items-center justify-between mb-6">
+                                                <div>
+                                                    <h3 className="text-xl font-black text-black flex items-center gap-2 uppercase tracking-tight">
+                                                        Consistency Engine <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
+                                                    </h3>
+                                                    <p className="text-gray-500 text-sm font-semibold">Your dedication is your greatest asset.</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className="text-4xl font-black text-black">12</span>
+                                                    <span className="text-sm font-bold text-gray-500 block uppercase tracking-widest">Day Streak</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex justify-between gap-2 mb-6">
+                                                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
+                                                    <div key={day} className="flex-1 flex flex-col items-center gap-2">
+                                                        <div className={`w-full aspect-square rounded-xl border-2 flex items-center justify-center transition-all ${i < 4 ? 'bg-black border-black text-white' : 'bg-gray-50 border-gray-200 text-gray-400'}`}>
+                                                            {i < 4 ? <Target className="w-5 h-5" /> : <div className="w-2 h-2 rounded-full bg-gray-200"></div>}
+                                                        </div>
+                                                        <span className="text-[10px] font-bold uppercase tracking-tighter">{day}</span>
                                                     </div>
-                                                    <span className="text-[10px] font-bold uppercase tracking-tighter">{day}</span>
+                                                ))}
+                                            </div>
+
+                                            <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                                                <div className="flex-1">
+                                                    <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-1">
+                                                        <span>Dedication Index</span>
+                                                        <span>94%</span>
+                                                    </div>
+                                                    <div className="w-full bg-gray-200 rounded-full h-2">
+                                                        <div className="bg-gradient-to-r from-orange-500 to-yellow-400 h-2 rounded-full w-[94%]"></div>
+                                                    </div>
+                                                </div>
+                                                <div className="bg-black text-white px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">
+                                                    Elite Level
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Rising Star Status */}
+                                    <div className="bg-gradient-to-br from-black to-zinc-800 p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-white relative flex flex-col justify-between overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] duration-300">
+                                        <div className="absolute -right-4 -top-4 opacity-20">
+                                            <Trophy className="w-32 h-32" />
+                                        </div>
+                                        <div className="relative z-10">
+                                            <h3 className="text-xl font-black flex items-center gap-2 uppercase tracking-tight mb-2">
+                                                Rising Star Status <Award className="w-5 h-5 text-yellow-400" />
+                                            </h3>
+                                            <p className="text-zinc-400 text-sm mb-6">You're in the top 10% of consistent {userType === 'producer' ? 'producers' : 'talent'} this month.</p>
+                                        </div>
+
+                                        <div className="space-y-4 relative z-10">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
+                                                    <Trophy className="w-6 h-6 text-yellow-400" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest leading-none mb-1">Current Badge</p>
+                                                    <p className="font-black text-lg">Consistent Hero</p>
+                                                </div>
+                                            </div>
+                                            <button className="w-full py-3 bg-white text-black font-black uppercase tracking-widest text-sm rounded-xl hover:bg-yellow-400 transition-colors">
+                                                View Perks
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Role Specific Actions */}
+                                <div className="bg-black text-white p-6 rounded-2xl shadow-lg relative overflow-hidden animate-page-enter stagger-2 opacity-0">
+                                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+
+                                    <div className="relative z-10 w-full">
+                                        <div className="flex flex-col sm:flex-row gap-4">
+                                            <div className="flex-1 relative">
+                                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                                <input
+                                                    type="text"
+                                                    placeholder={userType === 'producer' ? "Search for actors, models, or crew..." : "Search for auditions, roles, or gigs..."}
+                                                    className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            setActiveTab(userType === 'producer' ? 'roster' : 'opportunities');
+                                                        }
+                                                    }}
+                                                />
+                                            </div>
+                                            <button
+                                                onClick={() => setActiveTab('opportunities')}
+                                                className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
+                                            >
+                                                {userType === 'producer' ? 'Post Casting Call' : 'Browse Jobs'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Quick Stats */}
+                                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 animate-page-enter stagger-3 opacity-0">
+                                    <button
+                                        onClick={() => setActiveTab('applications')}
+                                        className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group hover:-translate-y-1 duration-300"
+                                    >
+                                        <div className="flex items-center justify-between mb-2">
+                                            <p className="text-gray-600 font-semibold group-hover:text-black">Active Applications</p>
+                                            <Briefcase className="w-5 h-5 text-gray-400 group-hover:text-black" />
+                                        </div>
+                                        <p className="text-3xl font-black text-gray-900">
+                                            {displayApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length}
+                                        </p>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveTab('calendar')}
+                                        className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group hover:-translate-y-1 duration-300"
+                                    >
+                                        <div className="flex items-center justify-between mb-2">
+                                            <p className="text-gray-600 font-semibold group-hover:text-black">Upcoming Events</p>
+                                            <CalendarIcon className="w-5 h-5 text-gray-400 group-hover:text-black" />
+                                        </div>
+                                        <p className="text-3xl font-black text-gray-900">{displayEvents.length}</p>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveTab('messages')}
+                                        className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group hover:-translate-y-1 duration-300"
+                                    >
+                                        <div className="flex items-center justify-between mb-2">
+                                            <p className="text-gray-600 font-semibold group-hover:text-black">Unread Messages</p>
+                                            <MessageCircle className="w-5 h-5 text-gray-400 group-hover:text-black" />
+                                        </div>
+                                        <p className="text-3xl font-black text-gray-900">
+                                            {mockConversations.reduce((sum, conv) => sum + conv.unreadCount, 0)}
+                                        </p>
+                                    </button>
+
+                                    <button
+                                        onClick={() => setActiveTab('opportunities')}
+                                        className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group hover:-translate-y-1 duration-300"
+                                    >
+                                        <div className="flex items-center justify-between mb-2">
+                                            <p className="text-gray-600 font-semibold group-hover:text-black">
+                                                {userType === 'producer' ? 'Active Projects' : 'New Opportunities'}
+                                            </p>
+                                            <TrendingUp className="w-5 h-5 text-gray-400 group-hover:text-black" />
+                                        </div>
+                                        <p className="text-3xl font-black text-gray-900">{displayCastingCalls.length}</p>
+                                    </button>
+                                </div>
+
+                                {/* Recent Activity */}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-page-enter stagger-4 opacity-0">
+                                    {/* Upcoming Schedule */}
+                                    <div className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:shadow-md transition-shadow">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <h3 className="text-xl font-black text-gray-900">Schedule</h3>
+                                            <button
+                                                onClick={() => setActiveTab('calendar')}
+                                                className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
+                                            >
+                                                View All
+                                            </button>
+                                        </div>
+                                        <div className="space-y-3">
+                                            {displayEvents.slice(0, 3).map(event => (
+                                                <div
+                                                    key={event.id}
+                                                    className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
+                                                    onClick={() => setSelectedEvent(event)}
+                                                >
+                                                    <div className="w-12 h-12 bg-black text-white rounded-lg flex flex-col items-center justify-center flex-shrink-0">
+                                                        <p className="text-xs font-bold">{event.date.toLocaleDateString('en-US', { month: 'short' })}</p>
+                                                        <p className="text-lg font-black">{event.date.getDate()}</p>
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="font-bold text-gray-900 truncate">{event.title}</p>
+                                                        <p className="text-sm text-gray-600">{event.startTime}</p>
+                                                    </div>
                                                 </div>
                                             ))}
                                         </div>
+                                    </div>
 
-                                        <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
-                                            <div className="flex-1">
-                                                <div className="flex justify-between text-xs font-bold uppercase tracking-widest mb-1">
-                                                    <span>Dedication Index</span>
-                                                    <span>94%</span>
+                                    {/* Recent Applications */}
+                                    <div className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:shadow-md transition-shadow">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <h3 className="text-xl font-black text-gray-900">
+                                                {userType === 'producer' ? 'Applicants' : 'Applications'}
+                                            </h3>
+                                            <button
+                                                onClick={() => setActiveTab('applications')}
+                                                className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
+                                            >
+                                                View All
+                                            </button>
+                                        </div>
+                                        <div className="space-y-3">
+                                            {displayApplications.slice(0, 3).map(app => (
+                                                <div
+                                                    key={app.id}
+                                                    className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
+                                                    onClick={() => setSelectedApplication(app)}
+                                                >
+                                                    <p className="font-bold text-gray-900 truncate">{app.projectTitle}</p>
+                                                    <div className="flex items-center justify-between mt-2">
+                                                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${app.status === 'shortlisted' ? 'bg-purple-100 text-purple-800' :
+                                                            app.status === 'reviewing' ? 'bg-blue-100 text-blue-800' :
+                                                                'bg-yellow-100 text-yellow-800'
+                                                            }`}>
+                                                            {app.status}
+                                                        </span>
+                                                        <span className="text-[10px] text-gray-500 font-bold">
+                                                            {app.appliedDate.toLocaleDateString()}
+                                                        </span>
+                                                    </div>
                                                 </div>
-                                                <div className="w-full bg-gray-200 rounded-full h-2">
-                                                    <div className="bg-gradient-to-r from-orange-500 to-yellow-400 h-2 rounded-full w-[94%]"></div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Daily Tasks */}
+                                    <div className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:shadow-md transition-shadow">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <h3 className="text-xl font-black text-gray-900">Daily Tasks</h3>
+                                            {tasks.length > 0 && (
+                                                <span className="bg-black text-white px-2 py-0.5 rounded text-xs font-bold">
+                                                    {tasks.filter(t => !t.completed).length} Pending
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="space-y-3">
+                                            {tasks.length > 0 ? tasks.slice(0, 3).map(task => (
+                                                <div
+                                                    key={task.id}
+                                                    className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl group hover:bg-black hover:text-white transition-all cursor-pointer border border-transparent hover:border-black"
+                                                    onClick={() => {
+                                                        dashboardService.toggleTask(task.id, !task.completed);
+                                                        setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !task.completed } : t));
+                                                    }}
+                                                >
+                                                    <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${task.completed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 group-hover:border-white/50'}`}>
+                                                        {task.completed && <div className="w-2 h-2 bg-white rounded-full"></div>}
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className={`font-bold text-sm truncate ${task.completed ? 'line-through opacity-50' : ''}`}>{task.title}</p>
+                                                        <p className={`text-[10px] uppercase font-bold ${task.completed ? 'opacity-30' : 'text-gray-400 group-hover:text-white/70'}`}>{task.due_time || 'No deadline'}</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className="bg-black text-white px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">
-                                                Elite Level
-                                            </div>
+                                            )) : (
+                                                <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
+                                                    <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">No tasks today</p>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        )}
 
-                                {/* Rising Star Status */}
-                                <div className="bg-gradient-to-br from-black to-zinc-800 p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] text-white relative flex flex-col justify-between overflow-hidden">
-                                    <div className="absolute -right-4 -top-4 opacity-20">
-                                        <Trophy className="w-32 h-32" />
-                                    </div>
-                                    <div className="relative z-10">
-                                        <h3 className="text-xl font-black flex items-center gap-2 uppercase tracking-tight mb-2">
-                                            Rising Star Status <Award className="w-5 h-5 text-yellow-400" />
-                                        </h3>
-                                        <p className="text-zinc-400 text-sm mb-6">You're in the top 10% of consistent {userType === 'producer' ? 'producers' : 'talent'} this month.</p>
-                                    </div>
+                        {activeTab === 'calendar' && (
+                            <Calendar
+                                events={displayEvents}
+                                onEventClick={setSelectedEvent}
+                                onAddEvent={handleAddEvent}
+                            />
+                        )}
 
-                                    <div className="space-y-4 relative z-10">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
-                                                <Trophy className="w-6 h-6 text-yellow-400" />
+                        {activeTab === 'applications' && (
+                            <ApplicationTracker
+                                applications={displayApplications}
+                                onViewDetails={setSelectedApplication}
+                                onWithdraw={(id) => alert('Withdrawal request submitted for application ' + id)}
+                                isProducer={userType === 'producer'}
+                                onUpdateStatus={(id, status) => {
+                                    handleUpdateApplicationStatus(id, status);
+                                    setSelectedApplication(null);
+                                }}
+                                onMessage={handleMessage}
+                            />
+                        )}
+
+                        {activeTab === 'messages' && (
+                            <MessagingSystem
+                                conversations={mockConversations}
+                                currentUserId="current-user"
+                                onLoadMessages={() => [
+                                    {
+                                        id: '1',
+                                        senderId: '101',
+                                        senderName: 'Farooq Mannan',
+                                        content: 'Hi! Thanks for applying to Midnight Dreams.',
+                                        timestamp: new Date(Date.now() - 3600000),
+                                        read: true,
+                                    },
+                                    {
+                                        id: '2',
+                                        senderId: 'current-user',
+                                        senderName: 'You',
+                                        content: 'Thank you for the opportunity!',
+                                        timestamp: new Date(Date.now() - 1800000),
+                                        read: true,
+                                    },
+                                ]}
+                            />
+                        )}
+
+                        {activeTab === 'opportunities' && (
+                            <CastingCallBoard
+                                castingCalls={displayCastingCalls}
+                                onViewDetails={setSelectedCastingCall}
+                                onApply={(id, roleIdx) => alert(`Application submitted for role index ${roleIdx} in casting call ${id}!`)
+                                }
+                                isProducer={userType === 'producer'}
+                                onCreate={handleCreateCastingCall}
+                            />
+                        )}
+
+                        {activeTab === 'roster' && (
+                            <AgencyRoster onMessage={handleMessage} />
+                        )}
+
+                        {activeTab === 'contracts' && (
+                            <div className="space-y-6">
+                                <div className="flex items-center justify-between mb-2">
+                                    <div>
+                                        <h2 className="text-3xl font-black text-black uppercase tracking-tight">Your Contracts</h2>
+                                        <p className="text-gray-500 font-semibold italic">Manage your agreements and legal documents.</p>
+                                    </div>
+                                    <div className="bg-black text-white px-4 py-2 rounded-xl font-black text-sm uppercase tracking-widest shadow-brutal">
+                                        {contracts.length} Total
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {contracts.length > 0 ? contracts.map(contract => (
+                                        <div
+                                            key={contract.id}
+                                            className="bg-white p-6 rounded-2xl border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer group"
+                                            onClick={() => setSelectedContract(contract)}
+                                        >
+                                            <div className="flex items-center justify-between mb-4">
+                                                <div className="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center group-hover:bg-black transition-colors">
+                                                    <FileText className="w-6 h-6 text-black group-hover:text-white transition-colors" />
+                                                </div>
+                                                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border-2 ${contract.status === 'signed' ? 'bg-green-50 border-green-500 text-green-700' :
+                                                    contract.status === 'sent' ? 'bg-blue-50 border-blue-500 text-blue-700' :
+                                                        contract.status === 'cancelled' ? 'bg-red-50 border-red-500 text-red-700' :
+                                                            'bg-gray-50 border-gray-500 text-gray-700'
+                                                    }`}>
+                                                    {contract.status}
+                                                </span>
                                             </div>
-                                            <div>
-                                                <p className="text-xs font-bold text-zinc-500 uppercase tracking-widest leading-none mb-1">Current Badge</p>
-                                                <p className="font-black text-lg">Consistent Hero</p>
+                                            <h3 className="text-xl font-black text-black mb-2 line-clamp-1 uppercase tracking-tight">{contract.title}</h3>
+                                            <div className="space-y-2 mb-6">
+                                                <p className="text-sm text-gray-500 font-bold flex items-center gap-2">
+                                                    <User className="w-4 h-4" />
+                                                    {userType === 'producer' ? `Talent: ${contract.talent_name}` : `Producer: ${contract.producer_name}`}
+                                                </p>
+                                                <p className="text-sm text-gray-500 font-bold flex items-center gap-2">
+                                                    <CalendarIcon className="w-4 h-4" />
+                                                    Updated {new Date(contract.updated_at).toLocaleDateString()}
+                                                </p>
                                             </div>
+                                            <button className="w-full py-3 bg-black text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-gray-800 transition-colors">
+                                                View Document
+                                            </button>
                                         </div>
-                                        <button className="w-full py-3 bg-white text-black font-black uppercase tracking-widest text-sm rounded-xl hover:bg-yellow-400 transition-colors">
-                                            View Perks
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Role Specific Actions */}
-                            <div className="bg-black text-white p-6 rounded-2xl shadow-lg relative overflow-hidden">
-                                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-
-                                <div className="relative z-10 w-full">
-                                    <div className="flex flex-col sm:flex-row gap-4">
-                                        <div className="flex-1 relative">
-                                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                                            <input
-                                                type="text"
-                                                placeholder={userType === 'producer' ? "Search for actors, models, or crew..." : "Search for auditions, roles, or gigs..."}
-                                                className="w-full bg-white/10 border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-400 focus:bg-white/20 focus:border-white transition-all outline-none"
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        setActiveTab(userType === 'producer' ? 'roster' : 'opportunities');
-                                                    }
-                                                }}
-                                            />
+                                    )) : (
+                                        <div className="col-span-full py-20 bg-white rounded-2xl border-4 border-dashed border-gray-100 flex flex-col items-center justify-center text-center px-4">
+                                            <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6">
+                                                <FileText className="w-10 h-10 text-gray-300" />
+                                            </div>
+                                            <h3 className="text-2xl font-black text-black mb-2 uppercase tracking-tight">No Contracts Found</h3>
+                                            <p className="text-gray-500 font-semibold max-w-sm">When you have agreements or bookings, they will appear here for your review and signature.</p>
                                         </div>
-                                        <button
-                                            onClick={() => setActiveTab('opportunities')}
-                                            className="bg-white text-black px-6 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors whitespace-nowrap"
-                                        >
-                                            {userType === 'producer' ? 'Post Casting Call' : 'Browse Jobs'}
-                                        </button>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
+                        )}
 
-                            {/* Quick Stats */}
-                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                                <button
-                                    onClick={() => setActiveTab('applications')}
-                                    className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group"
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <p className="text-gray-600 font-semibold group-hover:text-black">Active Applications</p>
-                                        <Briefcase className="w-5 h-5 text-gray-400 group-hover:text-black" />
-                                    </div>
-                                    <p className="text-3xl font-black text-gray-900">
-                                        {displayApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length}
-                                    </p>
-                                </button>
-
-                                <button
-                                    onClick={() => setActiveTab('calendar')}
-                                    className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group"
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <p className="text-gray-600 font-semibold group-hover:text-black">Upcoming Events</p>
-                                        <CalendarIcon className="w-5 h-5 text-gray-400 group-hover:text-black" />
-                                    </div>
-                                    <p className="text-3xl font-black text-gray-900">{displayEvents.length}</p>
-                                </button>
-
-                                <button
-                                    onClick={() => setActiveTab('messages')}
-                                    className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group"
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <p className="text-gray-600 font-semibold group-hover:text-black">Unread Messages</p>
-                                        <MessageCircle className="w-5 h-5 text-gray-400 group-hover:text-black" />
-                                    </div>
-                                    <p className="text-3xl font-black text-gray-900">
-                                        {mockConversations.reduce((sum, conv) => sum + conv.unreadCount, 0)}
-                                    </p>
-                                </button>
-
-                                <button
-                                    onClick={() => setActiveTab('opportunities')}
-                                    className="bg-white p-6 rounded-2xl border-2 border-gray-200 hover:border-black hover:shadow-lg transition-all text-left group"
-                                >
-                                    <div className="flex items-center justify-between mb-2">
-                                        <p className="text-gray-600 font-semibold group-hover:text-black">
-                                            {userType === 'producer' ? 'Active Projects' : 'New Opportunities'}
-                                        </p>
-                                        <TrendingUp className="w-5 h-5 text-gray-400 group-hover:text-black" />
-                                    </div>
-                                    <p className="text-3xl font-black text-gray-900">{displayCastingCalls.length}</p>
-                                </button>
-                            </div>
-
-                            {/* Recent Activity */}
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                {/* Upcoming Schedule */}
-                                <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-black text-gray-900">Schedule</h3>
-                                        <button
-                                            onClick={() => setActiveTab('calendar')}
-                                            className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
-                                        >
-                                            View All
-                                        </button>
-                                    </div>
-                                    <div className="space-y-3">
-                                        {displayEvents.slice(0, 3).map(event => (
-                                            <div
-                                                key={event.id}
-                                                className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
-                                                onClick={() => setSelectedEvent(event)}
-                                            >
-                                                <div className="w-12 h-12 bg-black text-white rounded-lg flex flex-col items-center justify-center flex-shrink-0">
-                                                    <p className="text-xs font-bold">{event.date.toLocaleDateString('en-US', { month: 'short' })}</p>
-                                                    <p className="text-lg font-black">{event.date.getDate()}</p>
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="font-bold text-gray-900 truncate">{event.title}</p>
-                                                    <p className="text-sm text-gray-600">{event.startTime}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Recent Applications */}
-                                <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-black text-gray-900">
-                                            {userType === 'producer' ? 'Applicants' : 'Applications'}
-                                        </h3>
-                                        <button
-                                            onClick={() => setActiveTab('applications')}
-                                            className="text-sm font-bold text-gray-600 hover:text-black transition-colors hover:underline"
-                                        >
-                                            View All
-                                        </button>
-                                    </div>
-                                    <div className="space-y-3">
-                                        {displayApplications.slice(0, 3).map(app => (
-                                            <div
-                                                key={app.id}
-                                                className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 cursor-pointer transition-colors"
-                                                onClick={() => setSelectedApplication(app)}
-                                            >
-                                                <p className="font-bold text-gray-900 truncate">{app.projectTitle}</p>
-                                                <div className="flex items-center justify-between mt-2">
-                                                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${app.status === 'shortlisted' ? 'bg-purple-100 text-purple-800' :
-                                                        app.status === 'reviewing' ? 'bg-blue-100 text-blue-800' :
-                                                            'bg-yellow-100 text-yellow-800'
-                                                        }`}>
-                                                        {app.status}
-                                                    </span>
-                                                    <span className="text-[10px] text-gray-500 font-bold">
-                                                        {app.appliedDate.toLocaleDateString()}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Daily Tasks */}
-                                <div className="bg-white p-6 rounded-2xl border-2 border-gray-200">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-xl font-black text-gray-900">Daily Tasks</h3>
-                                        {tasks.length > 0 && (
-                                            <span className="bg-black text-white px-2 py-0.5 rounded text-xs font-bold">
-                                                {tasks.filter(t => !t.completed).length} Pending
-                                            </span>
-                                        )}
-                                    </div>
-                                    <div className="space-y-3">
-                                        {tasks.length > 0 ? tasks.slice(0, 3).map(task => (
-                                            <div
-                                                key={task.id}
-                                                className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl group hover:bg-black hover:text-white transition-all cursor-pointer border border-transparent hover:border-black"
-                                                onClick={() => {
-                                                    dashboardService.toggleTask(task.id, !task.completed);
-                                                    setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !task.completed } : t));
-                                                }}
-                                            >
-                                                <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${task.completed ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 group-hover:border-white/50'}`}>
-                                                    {task.completed && <div className="w-2 h-2 bg-white rounded-full"></div>}
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className={`font-bold text-sm truncate ${task.completed ? 'line-through opacity-50' : ''}`}>{task.title}</p>
-                                                    <p className={`text-[10px] uppercase font-bold ${task.completed ? 'opacity-30' : 'text-gray-400 group-hover:text-white/70'}`}>{task.due_time || 'No deadline'}</p>
-                                                </div>
-                                            </div>
-                                        )) : (
-                                            <div className="text-center py-8 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                                                <p className="text-gray-400 font-bold text-xs uppercase tracking-widest">No tasks today</p>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {activeTab === 'calendar' && (
-                        <Calendar
-                            events={displayEvents}
-                            onEventClick={setSelectedEvent}
-                            onAddEvent={handleAddEvent}
-                        />
-                    )}
-
-                    {activeTab === 'applications' && (
-                        <ApplicationTracker
-                            applications={displayApplications}
-                            onViewDetails={setSelectedApplication}
-                            onWithdraw={(id) => alert('Withdrawal request submitted for application ' + id)}
-                            isProducer={userType === 'producer'}
-                            onUpdateStatus={(id, status) => {
-                                handleUpdateApplicationStatus(id, status);
-                                setSelectedApplication(null);
-                            }}
-                            onMessage={handleMessage}
-                        />
-                    )}
-
-                    {activeTab === 'messages' && (
-                        <MessagingSystem
-                            conversations={mockConversations}
-                            currentUserId="current-user"
-                            onLoadMessages={() => [
-                                {
-                                    id: '1',
-                                    senderId: '101',
-                                    senderName: 'Farooq Mannan',
-                                    content: 'Hi! Thanks for applying to Midnight Dreams.',
-                                    timestamp: new Date(Date.now() - 3600000),
-                                    read: true,
-                                },
-                                {
-                                    id: '2',
-                                    senderId: 'current-user',
-                                    senderName: 'You',
-                                    content: 'Thank you for the opportunity!',
-                                    timestamp: new Date(Date.now() - 1800000),
-                                    read: true,
-                                },
-                            ]}
-                        />
-                    )}
-
-                    {activeTab === 'opportunities' && (
-                        <CastingCallBoard
-                            castingCalls={displayCastingCalls}
-                            onViewDetails={setSelectedCastingCall}
-                            onApply={(id, roleIdx) => alert(`Application submitted for role index ${roleIdx} in casting call ${id}!`)
-                            }
-                            isProducer={userType === 'producer'}
-                            onCreate={handleCreateCastingCall}
-                        />
-                    )}
-
-                    {activeTab === 'roster' && (
-                        <AgencyRoster onMessage={handleMessage} />
-                    )}
-
-                    {activeTab === 'community' && (
-                        <SungatCircle />
-                    )}
+                        {activeTab === 'community' && (
+                            <SungatCircle />
+                        )}
+                    </div>
                 </div>
             </div >
 
@@ -821,6 +911,83 @@ export function Dashboard({ userType, userName, userAvatar }: DashboardProps) {
                     />
                 )
             }
+            {selectedContract && (
+                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
+                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-black animate-slide-up">
+                        <div className="p-8 border-b-2 border-black flex items-center justify-between bg-gray-50 rounded-t-3xl">
+                            <div>
+                                <h2 className="text-3xl font-black text-black uppercase tracking-tight">{selectedContract.title}</h2>
+                                <p className="text-gray-500 font-bold uppercase tracking-widest text-xs">Agreement Document</p>
+                            </div>
+                            <button onClick={() => setSelectedContract(null)} title="Close" className="p-2 hover:bg-black hover:text-white transition-all rounded-full border-2 border-black">
+                                <X className="w-6 h-6" />
+                            </button>
+                        </div>
+                        <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto font-medium text-gray-700 leading-relaxed">
+                            <div className="bg-gray-50 p-6 rounded-2xl border-2 border-dashed border-gray-200">
+                                {selectedContract.content.split('\n').map((para, i) => (
+                                    <p key={i} className="mb-4">{para}</p>
+                                ))}
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-100">
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Producer Signature</p>
+                                    <div className="flex items-center gap-2">
+                                        {selectedContract.producer_signed_at ? (
+                                            <>
+                                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                                <span className="text-sm font-black text-black uppercase">{selectedContract.producer_name}</span>
+                                            </>
+                                        ) : (
+                                            <span className="text-sm font-bold text-gray-400 italic">Pending...</span>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-100">
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Talent Signature</p>
+                                    <div className="flex items-center gap-2">
+                                        {selectedContract.talent_signed_at ? (
+                                            <>
+                                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                                <span className="text-sm font-black text-black uppercase">{selectedContract.talent_name}</span>
+                                            </>
+                                        ) : (
+                                            <span className="text-sm font-bold text-gray-400 italic">Pending...</span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="p-8 bg-gray-50 rounded-b-3xl border-t-2 border-black flex flex-col sm:flex-row gap-4">
+                            <button
+                                onClick={() => setSelectedContract(null)}
+                                className="flex-1 py-4 px-6 bg-white border-2 border-black text-black font-black uppercase tracking-widest text-sm rounded-xl hover:bg-gray-100 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none"
+                            >
+                                Close View
+                            </button>
+                            {((userType === 'producer' && !selectedContract.producer_signed_at) ||
+                                (userType === 'talent' && !selectedContract.talent_signed_at)) && (
+                                    <button
+                                        onClick={async () => {
+                                            try {
+                                                await dashboardService.signContract(selectedContract.id, userType as 'talent' | 'producer');
+                                                alert('Signed successfully!');
+                                                setSelectedContract(null);
+                                                // Trigger refresh
+                                            } catch {
+                                                alert('Failed to sign');
+                                            }
+                                        }}
+                                        className="flex-1 py-4 px-6 bg-black text-white font-black uppercase tracking-widest text-sm rounded-xl hover:bg-green-600 hover:border-green-600 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none border-2 border-black"
+                                    >
+                                        Digital Signature
+                                    </button>
+                                )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div >
     );
 }

@@ -1,4 +1,4 @@
-import { Star, Quote, ArrowRight } from 'lucide-react';
+import { Quote, ArrowRight } from 'lucide-react';
 
 export function SuccessStoriesPage() {
     const stories = [
