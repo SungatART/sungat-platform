@@ -50,13 +50,33 @@ export function OpportunitiesPage() {
       setLoading(true);
       try {
         const { data, error } = await supabase
-          .from('opportunities')
+          .from('casting_calls')
           .select('*')
           .eq('status', 'open')
-          .order('posted_date', { ascending: false });
+          .order('created_at', { ascending: false });
 
         if (error) throw error;
-        setOpportunities(data || []);
+
+        // Map DB fields to UI interface
+        const mappedData: Opportunity[] = (data || []).map(item => ({
+          id: item.id,
+          title: item.title,
+          description: item.description || '',
+          category: (item.project_type as 'talent' | 'location' | 'production') || 'talent',
+          type: item.project_type || 'Film',
+          budget_min: null,
+          budget_max: null,
+          location: item.location || 'Karachi',
+          deadline: item.deadline || item.updated_at,
+          posted_date: item.created_at,
+          posted_by: 'Production House',
+          requirements: item.requirements || [],
+          status: 'open',
+          applications_count: 0,
+          is_featured: false
+        }));
+
+        setOpportunities(mappedData);
       } catch (error) {
         console.error('Error fetching opportunities:', error);
       } finally {
@@ -251,7 +271,9 @@ export function OpportunitiesPage() {
                     </div>
                     <div className="flex items-center gap-2 text-xs sm:text-sm">
                       <DollarSign className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                      <span className="text-gray-700 truncate">{formatBudget(opportunity.budget_min, opportunity.budget_max)}</span>
+                      <span className="text-gray-700 truncate">
+                        {formatBudget(opportunity.budget_min, opportunity.budget_max)}
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs sm:text-sm">
                       <Calendar className="w-4 h-4 text-gray-400 flex-shrink-0" />
