@@ -26,6 +26,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { useAuth } from './contexts/AuthContext';
 import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
+import { SpeedInsightsComponent } from './components/SpeedInsights';
 
 function AppContent() {
   const { user, profile } = useAuth();
@@ -115,6 +116,9 @@ function AppContent() {
 
       {/* Keyboard Shortcuts Help Button */}
       <KeyboardShortcutsHelp />
+
+      {/* Vercel Speed Insights - Tracks performance metrics */}
+      <SpeedInsightsComponent />
     </div>
   );
 }
