@@ -33,8 +33,10 @@ export function Footer({ onViewChange }: FooterProps) {
                 className="h-14 w-auto object-contain hover:opacity-80 transition-opacity"
               />
             </div>
-            <p className="text-gray-400 leading-relaxed text-sm">
-              Discover and connect with Pakistan's finest talent, locations, and production houses. Your vision, produced.
+            <p className="text-gray-400 leading-relaxed text-sm italic font-light border-l-2 border-electric-blue/30 pl-4 py-1">
+              "The stories we tell define us.<br />
+              The lessons we learn inspire us.<br />
+              The ideas that we share ignite us."
             </p>
 
             {/* Social Links */}

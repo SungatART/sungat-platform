@@ -77,9 +77,13 @@ export function HomePage({ onViewChange }: HomePageProps) {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Media Hub</span>
             </h1>
 
-            <p className="text-lg sm:text-2xl text-gray-300 max-w-3xl mx-auto font-light tracking-wide leading-relaxed">
-              Connect with top-tier talent, verified production houses, and legacy-building opportunities.
-            </p>
+            <div className="space-y-2 mb-8">
+              <p className="text-xl sm:text-2xl text-white/90 font-light tracking-wider leading-relaxed italic border-l-2 border-electric-blue pl-6 py-2 max-w-2xl mx-auto text-left lg:text-center lg:border-l-0 lg:pl-0">
+                "The stories we tell define us.<br />
+                The lessons we learn inspire us.<br />
+                The ideas that we share ignite us."
+              </p>
+            </div>
 
             {/* Cinematic Search Bar */}
             <div className="max-w-2xl mx-auto relative group mt-12">
