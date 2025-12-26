@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
+import { View, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, StatusBar, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
@@ -54,7 +54,7 @@ export default function OpportunitiesScreen({ navigation }: Props) {
 
         return (
             <Card
-                variant="glass"
+                variant="brutal"
                 style={styles.card}
                 onPress={() => navigation.navigate('CastingCallDetail', { id: item.id })}
             >
@@ -108,27 +108,30 @@ export default function OpportunitiesScreen({ navigation }: Props) {
                 </View>
 
                 <View style={styles.filterContainer}>
-                    <FlatList
+                    <ScrollView
                         horizontal
-                        data={filters}
                         showsHorizontalScrollIndicator={false}
+                        style={styles.filterScroll}
                         contentContainerStyle={styles.filterList}
-                        renderItem={({ item }) => (
+                        decelerationRate="fast"
+                        snapToAlignment="start"
+                    >
+                        {filters.map((item) => (
                             <TouchableOpacity
+                                key={item}
                                 style={[styles.filterChip, activeFilter === item && styles.activeFilterChip]}
                                 onPress={() => setActiveFilter(item)}
                             >
                                 <Typography
                                     variant="label"
                                     bold
-                                    color={activeFilter === item ? theme.colors.white : theme.colors.gray[500]}
+                                    color={activeFilter === item ? theme.colors.white : theme.colors.gray[600]}
                                 >
                                     {item.toUpperCase()}
                                 </Typography>
                             </TouchableOpacity>
-                        )}
-                        keyExtractor={it => it}
-                    />
+                        ))}
+                    </ScrollView>
                 </View>
 
                 {loading ? (

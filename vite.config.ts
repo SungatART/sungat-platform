@@ -9,7 +9,8 @@ export default defineConfig({
     exclude: ["lucide-react"],
   },
   server: {
-    port: 3000,
+    host: "localhost",
+    port: 54112,
     open: true,
   },
 });

@@ -18,7 +18,7 @@ import { MainTabParamList, RootStackParamList, TalentProfile } from '../types';
 import { theme } from '../theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { scale, verticalScale } from '../utils/responsive';
-import { Typography, Layout, AgencyRoster, DailyTasks, Card, Logo } from '../components';
+import { Typography, Layout, AgencyRoster, DailyTasks, Card, Logo, Badge } from '../components';
 import { talentService } from '../services/talentService';
 import { useAuth } from '../context/AuthContext';
 
@@ -32,13 +32,40 @@ export default function HomeScreen({ navigation }: Props) {
     const [featuredTalent, setFeaturedTalent] = useState<TalentProfile[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-    const [agencyMode, setAgencyMode] = useState(profile?.role === 'production_house');
+    const [talentProfile, setTalentProfile] = useState<TalentProfile | null>(null);
+    const [completionStats, setCompletionStats] = useState({ completed: 0, total: 5, percentage: 0 });
 
     useEffect(() => {
         if (profile?.role === 'production_house') {
             setAgencyMode(true);
         }
-    }, [profile]);
+        if (user && profile?.role === 'talent') {
+            fetchTalentProfile(user.id);
+        }
+    }, [profile, user]);
+
+    const fetchTalentProfile = async (userId: string) => {
+        const data = await talentService.getByUserId(userId);
+        setTalentProfile(data);
+    };
+
+    useEffect(() => {
+        // Calculate completion
+        let count = 0;
+        const total = 5;
+
+        if (profile?.full_name && profile?.city && profile?.phone) count++; // Basic Info
+        if (talentProfile && talentProfile.portfolio.length > 0) count++; // Headshots
+        if (talentProfile && talentProfile.bio) count++; // Bio
+        if (profile?.avatar_url) count++; // Profile Picture
+        if (talentProfile && talentProfile.skills.length > 0) count++; // Skills
+
+        setCompletionStats({
+            completed: count,
+            total,
+            percentage: Math.round((count / total) * 100)
+        });
+    }, [profile, talentProfile]);
 
     const categories = [
         { id: '1', name: 'Actors', icon: 'people' as const, color: '#4A90E2' },
@@ -51,7 +78,7 @@ export default function HomeScreen({ navigation }: Props) {
         setLoading(true);
         try {
             let data;
-            if (agencyMode) {
+            if (profile?.role === 'production_house') {
                 data = await talentService.getMyRoster();
             } else {
                 data = await talentService.getAll();
@@ -63,7 +90,7 @@ export default function HomeScreen({ navigation }: Props) {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [agencyMode]);
+    }, [profile?.role]);
 
     useEffect(() => {
         fetchFeaturedTalent();
@@ -72,6 +99,9 @@ export default function HomeScreen({ navigation }: Props) {
     const onRefresh = () => {
         setRefreshing(true);
         fetchFeaturedTalent();
+        if (user && profile?.role === 'talent') {
+            fetchTalentProfile(user.id);
+        }
     };
 
     const handleAddTalent = () => {
@@ -81,34 +111,41 @@ export default function HomeScreen({ navigation }: Props) {
     const renderOnboardingChecklist = () => (
         <View style={styles.section}>
             <Typography variant="label" style={styles.sectionLabel}>RISING STAR CHECKLIST</Typography>
-            <Card variant="glass" style={styles.checklistCard}>
+            <Card variant="brutal" style={styles.checklistCard}>
                 <View style={styles.checklistHeader}>
                     <View>
                         <Typography variant="h3" bold>Complete Your Studio</Typography>
-                        <Typography variant="caption" color={theme.colors.gray[500]}>3/5 steps finished</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]}>{completionStats.completed}/{completionStats.total} steps finished</Typography>
                     </View>
                     <View style={styles.progressCircle}>
-                        <Typography variant="caption" bold color={theme.colors.brand.gold}>60%</Typography>
+                        <Typography variant="caption" bold color={theme.colors.brand.gold}>{completionStats.percentage}%</Typography>
                     </View>
                 </View>
 
                 <View style={styles.checklistItems}>
                     <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('EditProfile')}>
-                        <Ionicons name="checkmark-circle" size={scale(20)} color={theme.colors.accent.greenText} />
-                        <Typography variant="body" color={theme.colors.gray[500]} style={styles.checkText}>Basic Professional Info</Typography>
+                        <Ionicons
+                            name={(profile?.full_name && profile?.city) ? "checkmark-circle" : "ellipse-outline"}
+                            size={scale(20)}
+                            color={(profile?.full_name && profile?.city) ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                        />
+                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Basic Professional Info</Typography>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('PortfolioManagement')}>
-                        <Ionicons name="checkmark-circle" size={scale(20)} color={theme.colors.accent.greenText} />
-                        <Typography variant="body" color={theme.colors.gray[500]} style={styles.checkText}>Upload Headshots</Typography>
+                        <Ionicons
+                            name={talentProfile && talentProfile.portfolio.length > 0 ? "checkmark-circle" : "ellipse-outline"}
+                            size={scale(20)}
+                            color={talentProfile && talentProfile.portfolio.length > 0 ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                        />
+                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Upload Headshots</Typography>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('IdentityVerification')}>
-                        <Ionicons name="ellipse-outline" size={scale(20)} color={theme.colors.gray[300]} />
-                        <Typography variant="body" bold style={styles.checkText}>Verify Identity</Typography>
-                    </TouchableOpacity>
-                    { /* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('SocialConnections' as any)}>
-                        <Ionicons name="ellipse-outline" size={scale(20)} color={theme.colors.gray[300]} />
-                        <Typography variant="body" bold style={styles.checkText}>Connect Instagram</Typography>
+                    <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('EditProfile')}>
+                        <Ionicons
+                            name={talentProfile?.bio ? "checkmark-circle" : "ellipse-outline"}
+                            size={scale(20)}
+                            color={talentProfile?.bio ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                        />
+                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Tell Your Story (Bio)</Typography>
                     </TouchableOpacity>
                 </View>
             </Card>
@@ -300,9 +337,12 @@ export default function HomeScreen({ navigation }: Props) {
 
                         {/* Professional Castings */}
                         <View style={styles.section}>
-                            <Card variant="glass" style={styles.ctaCard} onPress={() => navigation.navigate('Opportunities')}>
+                            <Card variant="brutal" style={styles.ctaCard} onPress={() => navigation.navigate('Opportunities')}>
                                 <View style={styles.ctaInfo}>
-                                    <Typography variant="h3" bold color={theme.colors.white}>Upcoming Castings</Typography>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                        <Typography variant="h3" bold color={theme.colors.white}>Upcoming Castings</Typography>
+                                        <Badge label="HOT" variant="solid" color={theme.colors.accent.red} />
+                                    </View>
                                     <Typography variant="body" color={theme.colors.gray[400]}>Browse 50+ new projects hiring this week across Karachi and Lahore.</Typography>
                                 </View>
                                 <View style={styles.ctaArrow}>

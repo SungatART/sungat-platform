@@ -69,9 +69,9 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
   return (
     <header
       ref={menuRef}
-      className={`sticky top-0 z-50 transition-all duration-300 font-montserrat ${isScrolled
-        ? 'bg-black/95 shadow-lg backdrop-blur-md border-b border-white/10'
-        : 'bg-black/90 backdrop-blur-sm border-b border-white/5'
+      className={`sticky top-0 z-50 font-montserrat transition-all duration-300 border-b ${isScrolled
+          ? 'bg-[#030305]/95 backdrop-blur-md border-white/10 shadow-2xl py-0'
+          : 'bg-[#030305] border-transparent shadow-lg'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -92,9 +92,9 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
               <button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
+                className={`px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
                   ? 'bg-white/10 text-white'
-                  : 'text-gray-300 hover:bg-white/5 hover:text-white'
+                  : 'text-gray-100 hover:bg-white/5 hover:text-white'
                   } focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50`}
               >
                 {item.label}
@@ -176,54 +176,56 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
         </div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu - Cinematic Theme */}
       <div
-        className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden ${isMobileMenuOpen ? 'max-h-screen' : 'max-h-0'
+        className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden bg-[#030305] border-t border-white/10 ${isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
           }`}
       >
-        <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3 border-t border-white/10 max-h-[calc(100vh-5rem)] overflow-y-auto">
+        <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3 max-h-[calc(100vh-5rem)] overflow-y-auto">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => onViewChange(item.id)}
-              className={`block w-full px-4 py-3 text-left rounded-lg transition-colors min-h-[48px] touch-manipulation ${currentView === item.id
-                ? 'bg-white/10 text-white'
-                : 'text-gray-300 hover:bg-white/5 hover:text-white'
+              className={`block w-full px-4 py-3 text-left rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation font-medium ${currentView === item.id
+                ? 'bg-white/10 text-white border border-white/10 shadow-glow-white'
+                : 'text-gray-300 hover:bg-white/5 hover:text-white hover:translate-x-1'
                 }`}
             >
               {item.label}
             </button>
           ))}
 
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-4 mt-2 border-t border-white/10">
             {user ? (
               <>
                 <button
                   onClick={() => onViewChange('profiles')}
-                  className="flex items-center w-full px-4 py-3 text-left text-gray-300 hover:bg-white/5 hover:text-white rounded-lg transition-colors min-h-[48px] touch-manipulation"
+                  className="flex items-center w-full px-4 py-3 text-left text-gray-300 hover:bg-white/5 hover:text-white rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation group"
                 >
-                  <User className="h-5 w-5 mr-3 text-gray-400" />
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-electric-blue/20 to-talent-purple/20 flex items-center justify-center mr-3 group-hover:scale-110 transition-transform border border-white/10">
+                    <User className="h-4 w-4 text-white" />
+                  </div>
                   <span>Profile</span>
                 </button>
                 <button
                   onClick={signOut}
-                  className="flex items-center w-full px-4 py-3 text-left text-red-400 hover:bg-white/5 rounded-lg transition-colors min-h-[48px] touch-manipulation"
+                  className="flex items-center w-full px-4 py-3 text-left text-record-red hover:bg-record-red/10 rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation mt-1"
                 >
                   <LogOut className="h-5 w-5 mr-3" />
                   <span>Sign Out</span>
                 </button>
               </>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3 px-2">
                 <button
                   onClick={onAuthClick}
-                  className="w-full px-4 py-3 text-center text-white border border-white/20 rounded-lg hover:bg-white/10 transition-colors min-h-[48px] touch-manipulation font-semibold"
+                  className="w-full px-4 py-3 text-center text-white border border-white/20 rounded-xl hover:bg-white/10 transition-all duration-300 min-h-[48px] touch-manipulation font-semibold backdrop-blur-sm"
                 >
                   Sign In
                 </button>
                 <button
                   onClick={onAuthClick}
-                  className="w-full px-4 py-3 text-center text-black bg-white rounded-lg hover:bg-gray-100 transition-colors min-h-[48px] touch-manipulation font-semibold"
+                  className="w-full px-4 py-3 text-center text-black bg-white rounded-xl hover:bg-gray-200 transition-all duration-300 min-h-[48px] touch-manipulation font-bold shadow-glow-white hover:scale-[1.02]"
                 >
                   Sign Up
                 </button>

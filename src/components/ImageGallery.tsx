@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, Download, Share2, ZoomIn, ZoomOut } from 'lucide-react';
 
 interface ImageGalleryProps {
@@ -12,26 +12,26 @@ export function ImageGallery({ images, initialIndex = 0, onClose, title }: Image
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [zoom, setZoom] = useState(1);
 
-    const goToPrevious = () => {
+    const goToPrevious = useCallback(() => {
         setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1));
         setZoom(1);
-    };
+    }, [images.length]);
 
-    const goToNext = () => {
+    const goToNext = useCallback(() => {
         setCurrentIndex(prev => (prev === images.length - 1 ? 0 : prev + 1));
         setZoom(1);
-    };
+    }, [images.length]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'ArrowLeft') goToPrevious();
-        if (e.key === 'ArrowRight') goToNext();
-        if (e.key === 'Escape') onClose();
-    };
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'ArrowLeft') goToPrevious();
+            if (e.key === 'ArrowRight') goToNext();
+            if (e.key === 'Escape') onClose();
+        };
 
-    useState(() => {
-        window.addEventListener('keydown', handleKeyDown as any);
-        return () => window.removeEventListener('keydown', handleKeyDown as any);
-    });
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClose, goToNext, goToPrevious]);
 
     const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.25, 3));
     const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.25, 0.5));
@@ -43,7 +43,7 @@ export function ImageGallery({ images, initialIndex = 0, onClose, title }: Image
                     title: title || 'Portfolio Image',
                     url: images[currentIndex],
                 });
-            } catch (err) {
+            } catch {
                 console.log('Share cancelled');
             }
         }
@@ -144,8 +144,8 @@ export function ImageGallery({ images, initialIndex = 0, onClose, title }: Image
                                     setZoom(1);
                                 }}
                                 className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${index === currentIndex
-                                        ? 'border-white scale-110'
-                                        : 'border-white/30 hover:border-white/60 opacity-60 hover:opacity-100'
+                                    ? 'border-white scale-110'
+                                    : 'border-white/30 hover:border-white/60 opacity-60 hover:opacity-100'
                                     }`}
                             >
                                 <img

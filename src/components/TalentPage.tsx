@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Filter, Star, MapPin, User, Calendar, TrendingUp, Image as ImageIcon } from 'lucide-react';
+import { Filter, Star, MapPin, User, Calendar, TrendingUp, Search, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { mockTalents } from '../data/mockData';
 import { NoTalent, NoResultsFound } from './EmptyState';
 import { ImageGallery } from './ImageGallery';
+import { SkeletonTalentCard } from './Skeleton';
 
 interface TalentProfile {
   id: string;
@@ -31,6 +32,7 @@ export function TalentPage() {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTalent, setSelectedTalent] = useState<TalentProfile | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [showGallery, setShowGallery] = useState(false);
   const { user } = useAuth();
@@ -50,12 +52,25 @@ export function TalentPage() {
   }, []);
 
   useEffect(() => {
-    if (selectedCategory === 'all') {
-      setFilteredTalents(talents);
-    } else {
-      setFilteredTalents(talents.filter(t => t.category === selectedCategory));
+    let filtered = talents;
+
+    // Filter by Category
+    if (selectedCategory !== 'all') {
+      filtered = filtered.filter(t => t.category === selectedCategory);
     }
-  }, [selectedCategory, talents]);
+
+    // Filter by Search Query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(t =>
+        t.profiles.full_name.toLowerCase().includes(query) ||
+        t.profiles.city?.toLowerCase().includes(query) ||
+        t.skills.some(skill => skill.toLowerCase().includes(query))
+      );
+    }
+
+    setFilteredTalents(filtered);
+  }, [selectedCategory, searchQuery, talents]);
 
   const fetchTalents = async () => {
     try {
@@ -130,10 +145,25 @@ export function TalentPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center min-h-[50vh]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Loading talent...</p>
+      <div className="flex-1 bg-white font-montserrat">
+        <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
+          <div className="relative z-10 max-w-7xl mx-auto text-center">
+            <div className="h-4 w-24 bg-gray-800 rounded mx-auto mb-4 animate-pulse"></div>
+            <div className="h-12 sm:h-16 w-64 sm:w-96 bg-gray-800 rounded mx-auto mb-6 animate-pulse"></div>
+            <div className="h-6 w-48 sm:w-64 bg-gray-800 rounded mx-auto animate-pulse"></div>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
+          <div className="mb-10">
+            <div className="h-8 w-48 bg-gray-100 rounded mb-4 animate-pulse"></div>
+            <div className="h-4 w-64 bg-gray-100 rounded mb-6 animate-pulse"></div>
+            <div className="h-14 w-full bg-gray-100 rounded-2xl animate-pulse"></div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 lg:gap-8">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <SkeletonTalentCard key={i} />
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -163,22 +193,53 @@ export function TalentPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
-        <div className="mb-10 flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide">
-          <div className="bg-gray-100 p-2 rounded-full mr-2">
-            <Filter className="w-5 h-5 text-gray-600 flex-shrink-0" />
+        {/* Search and Header Info */}
+        <div className="mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-3xl sm:text-4xl font-black text-black mb-2">
+                Available Talent
+              </h2>
+              <p className="text-gray-600">
+                Browse through our curated list of professionals
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-sm sm:text-base">
+              <TrendingUp className="w-5 h-5 text-black" />
+              <span className="font-semibold text-black">{filteredTalents.length} Active Profiles</span>
+            </div>
           </div>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`px-6 py-2 rounded-full font-semibold text-sm transition-all duration-300 whitespace-nowrap border-2 ${selectedCategory === category.id
-                ? 'bg-black text-white border-black shadow-lg translate-y-[-1px]'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-black hover:text-black'
-                }`}
-            >
-              {category.label}
-            </button>
-          ))}
+
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search talent by name, skills, or location..."
+              className="w-full pl-12 pr-4 py-3 sm:py-4 border-2 border-gray-100 rounded-xl sm:rounded-2xl focus:border-black focus:outline-none transition-all text-sm sm:text-base bg-gray-50/50"
+            />
+          </div>
+        </div>
+
+        <div className="mb-10 relative -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide snap-x luxury-scroll">
+            <div className="bg-gray-100 p-2 rounded-full mr-2 flex-shrink-0 snap-start">
+              <Filter className="w-5 h-5 text-gray-600" />
+            </div>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                onClick={() => setSelectedCategory(category.id)}
+                className={`px-6 py-2.5 rounded-full font-bold text-xs sm:text-sm transition-all duration-300 whitespace-nowrap snap-start border-2 ${selectedCategory === category.id
+                  ? 'bg-black text-white border-black shadow-brutal translate-y-[-2px]'
+                  : 'bg-white text-gray-600 border-gray-100 hover:border-black hover:text-black'
+                  }`}
+              >
+                {category.label}
+              </button>
+            ))}
+          </div>
         </div>
 
 
@@ -281,14 +342,19 @@ export function TalentPage() {
 
       {selectedTalent && (
         <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 transition-all"
           onClick={() => setSelectedTalent(null)}
         >
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden animate-scale-in"
+            className="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden animate-slide-up sm:animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="aspect-video bg-gray-100 relative">
+            {/* Mobile Pull Bar */}
+            <div className="sm:hidden flex justify-center py-4 absolute top-0 inset-x-0 z-10">
+              <div className="w-12 h-1.5 bg-white/40 rounded-full" />
+            </div>
+
+            <div className="aspect-[4/5] sm:aspect-video bg-gray-100 relative">
               {selectedTalent.portfolio_images[0] ? (
                 <img
                   src={selectedTalent.portfolio_images[0]}
@@ -300,54 +366,70 @@ export function TalentPage() {
                   <User className="w-32 h-32 text-gray-300" />
                 </div>
               )}
-              <div className="absolute top-4 right-4 cursor-pointer bg-white/20 backdrop-blur-md p-2 rounded-full hover:bg-white/40 transition-colors" onClick={() => setSelectedTalent(null)}>
+              <button
+                className="absolute top-4 right-4 z-20 bg-black/20 backdrop-blur-md p-2 rounded-full hover:bg-black/40 transition-colors"
+                onClick={() => setSelectedTalent(null)}
+                aria-label="Close"
+              >
                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </div>
+              </button>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent sm:hidden" />
             </div>
 
-            <div className="p-6 sm:p-8">
+            <div className="p-6 sm:p-8 relative -mt-12 sm:mt-0 bg-white rounded-t-[2.5rem] sm:rounded-none">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
                 <div>
-                  <h3 className="text-3xl font-black text-black mb-2">
+                  <h3 className="text-3xl sm:text-4xl font-black text-black mb-2 tracking-tighter">
                     {selectedTalent.profiles.full_name}
                   </h3>
-                  <div className="inline-block bg-black text-white px-3 py-1 rounded-lg text-sm font-bold uppercase tracking-wide">
-                    {selectedTalent.category.replace('_', ' ')}
+                  <div className="inline-flex items-center gap-2">
+                    <span className="bg-black text-white px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-widest">
+                      {selectedTalent.category.replace('_', ' ')}
+                    </span>
+                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">
+                      ID: #{selectedTalent.id.slice(0, 5)}
+                    </span>
                   </div>
                 </div>
                 {selectedTalent.daily_rate && (
-                  <div className="text-left sm:text-right">
-                    <p className="text-3xl font-black text-black">
+                  <div className="text-left sm:text-right border-t sm:border-t-0 border-gray-100 pt-4 sm:pt-0 w-full sm:w-auto">
+                    <p className="text-3xl font-black text-black leading-none">
                       PKR {selectedTalent.daily_rate.toLocaleString()}
                     </p>
-                    <p className="text-sm text-gray-500 font-semibold uppercase tracking-wider">per day</p>
+                    <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Daily Rate</p>
                   </div>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
                 <div className="space-y-6">
                   <div>
-                    <h4 className="font-bold text-gray-900 mb-2 uppercase text-sm tracking-wider">Experience</h4>
-                    <p className="text-gray-700 text-lg">{selectedTalent.experience_years} years</p>
+                    <h4 className="font-black text-black mb-3 uppercase text-xs tracking-[0.2em] border-l-4 border-black pl-3">Experience</h4>
+                    <p className="text-gray-700 text-lg font-medium">{selectedTalent.experience_years} years in the industry</p>
                   </div>
 
-                  {selectedTalent.languages.length > 0 && (
+                  {selectedTalent.languages && selectedTalent.languages.length > 0 && (
                     <div>
-                      <h4 className="font-bold text-gray-900 mb-2 uppercase text-sm tracking-wider">Languages</h4>
-                      <p className="text-gray-700">{selectedTalent.languages.join(', ')}</p>
+                      <h4 className="font-black text-black mb-3 uppercase text-xs tracking-[0.2em] border-l-4 border-black pl-3">Languages</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedTalent.languages.map((lang, idx) => (
+                          <span key={idx} className="text-sm font-bold text-gray-600 bg-gray-50 px-3 py-1 rounded-md border border-gray-100">
+                            {lang}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {selectedTalent.skills.length > 0 && (
+                {selectedTalent.skills && selectedTalent.skills.length > 0 && (
                   <div>
-                    <h4 className="font-bold text-gray-900 mb-2 uppercase text-sm tracking-wider">Skills</h4>
+                    <h4 className="font-black text-black mb-3 uppercase text-xs tracking-[0.2em] border-l-4 border-black pl-3">Expertise</h4>
                     <div className="flex flex-wrap gap-2">
                       {selectedTalent.skills.map((skill, idx) => (
                         <span
                           key={idx}
-                          className="px-3 py-1 bg-gray-100 text-black border border-gray-200 text-sm font-semibold rounded-lg"
+                          className="px-3 py-1.5 bg-black text-white text-[10px] font-black uppercase tracking-widest rounded-lg"
                         >
                           {skill}
                         </span>
@@ -357,25 +439,26 @@ export function TalentPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                {selectedTalent.portfolio_images.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-8 sm:pb-0">
+                {selectedTalent.portfolio_images && selectedTalent.portfolio_images.length > 0 && (
                   <button
                     onClick={() => {
                       setGalleryImages(selectedTalent.portfolio_images);
                       setShowGallery(true);
                     }}
-                    className="bg-gray-100 text-black py-4 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg border-2 border-gray-200"
+                    className="group relative bg-white text-black py-4 rounded-xl font-black transition-all duration-300 hover:shadow-brutal border-2 border-black flex items-center justify-center space-x-3 text-lg overflow-hidden"
                   >
-                    <ImageIcon className="w-5 h-5" />
-                    <span>View Portfolio</span>
+                    <span className="absolute inset-0 bg-black translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                    <ImageIcon className="w-5 h-5 relative z-10 group-hover:text-white transition-colors" />
+                    <span className="relative z-10 group-hover:text-white transition-colors">Portfolio</span>
                   </button>
                 )}
                 <button
                   onClick={() => handleBooking(selectedTalent.id)}
-                  className={`bg-black text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg ${selectedTalent.portfolio_images.length === 0 ? 'col-span-2' : ''}`}
+                  className="bg-black text-white py-4 rounded-xl font-black hover:bg-gray-900 transition-all duration-300 hover:shadow-brutal flex items-center justify-center space-x-3 text-lg border-2 border-black"
                 >
                   <Calendar className="w-5 h-5" />
-                  <span>Book Talent</span>
+                  <span>Instant Book</span>
                 </button>
               </div>
             </div>

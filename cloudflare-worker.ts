@@ -198,11 +198,7 @@ async function logSecurityEvent(
 
 // Main worker handler
 export default {
-  async fetch(
-    request: Request,
-    env: Env,
-    _ctx: ExecutionContext
-  ): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const userAgent = request.headers.get("User-Agent") || "";

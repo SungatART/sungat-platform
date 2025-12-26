@@ -9,11 +9,6 @@ interface PortfolioImage {
     featured?: boolean;
 }
 
-interface PortfolioLayoutProps {
-    images: PortfolioImage[];
-    onImageClick?: (index: number) => void;
-    layout?: 'grid' | 'masonry' | 'carousel' | 'magazine';
-}
 
 // Grid Layout Component
 export function GridLayout({ images, onImageClick }: { images: PortfolioImage[]; onImageClick?: (index: number) => void }) {

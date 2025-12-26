@@ -221,90 +221,127 @@ export function EventEditorModal({ onClose, onSave, initialDate = new Date(), in
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-md w-full shadow-2xl animate-scale-in">
-                <div className="p-6 border-b border-gray-100 flex justify-between items-center">
-                    <h3 className="text-xl font-bold">{initialEvent ? 'Edit Event' : 'Add New Event'}</h3>
-                    <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg" title="Close">
+        <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all"
+            onClick={onClose}
+        >
+            <div
+                className="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-md w-full shadow-2xl max-h-[95vh] sm:max-h-none overflow-hidden flex flex-col animate-slide-up sm:animate-scale-in border-t-2 sm:border-2 border-black"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Mobile Pull Bar */}
+                <div className="sm:hidden flex justify-center py-4 bg-gray-50 border-b border-gray-100">
+                    <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
+                </div>
+
+                <div className="p-6 sm:p-8 flex justify-between items-center bg-gray-50 border-b border-gray-200">
+                    <div>
+                        <h3 className="text-2xl font-black text-black tracking-tight uppercase">
+                            {initialEvent ? 'Modify Entry' : 'New Schedule'}
+                        </h3>
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Calendar System v1.0</p>
+                    </div>
+                    <button
+                        onClick={onClose}
+                        className="p-2 hover:bg-black hover:text-white transition-all rounded-full border-2 border-black hidden sm:flex"
+                        aria-label="Close"
+                    >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
-                <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Event Title</label>
-                        <input
-                            type="text"
-                            required
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-black focus:outline-none transition-colors"
-                            placeholder="e.g. Audition for Label"
-                            aria-label="Event Title"
-                        />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+
+                <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6 overflow-y-auto">
+                    <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Type</label>
-                            <select
-                                value={type}
-                                onChange={(e) => setType(e.target.value as CalendarEvent['type'])}
-                                className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-black focus:outline-none transition-colors"
-                                aria-label="Event Type"
-                            >
-                                <option value="audition">Audition</option>
-                                <option value="shoot">Shoot</option>
-                                <option value="meeting">Meeting</option>
-                                <option value="availability">Availability</option>
-                            </select>
+                            <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Event Designation</label>
+                            <input
+                                type="text"
+                                required
+                                value={title}
+                                onChange={(e) => setTitle(e.target.value)}
+                                className="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-black focus:outline-none transition-all font-bold text-lg bg-gray-50 focus:bg-white"
+                                placeholder="e.g. Lead Audition"
+                                aria-label="Event Title"
+                            />
                         </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Category</label>
+                                <select
+                                    value={type}
+                                    onChange={(e) => setType(e.target.value as CalendarEvent['type'])}
+                                    className="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-black focus:outline-none transition-all font-bold bg-gray-50 focus:bg-white"
+                                    aria-label="Event Type"
+                                >
+                                    <option value="audition">Audition</option>
+                                    <option value="shoot">Shoot</option>
+                                    <option value="meeting">Meeting</option>
+                                    <option value="availability">Availability</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Set Date</label>
+                                <div className="px-5 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl font-bold text-gray-400">
+                                    {(initialEvent?.date || initialDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Commencement</label>
+                                <input
+                                    type="time"
+                                    required
+                                    value={startTime}
+                                    onChange={(e) => setStartTime(e.target.value)}
+                                    className="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-black focus:outline-none transition-all font-bold bg-gray-50 focus:bg-white"
+                                    aria-label="Start Time"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Termination</label>
+                                <input
+                                    type="time"
+                                    required
+                                    value={endTime}
+                                    onChange={(e) => setEndTime(e.target.value)}
+                                    className="w-full px-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-black focus:outline-none transition-all font-bold bg-gray-50 focus:bg-white"
+                                    aria-label="End Time"
+                                />
+                            </div>
+                        </div>
+
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Date</label>
-                            <div className="px-4 py-2 bg-gray-50 border-2 border-gray-100 rounded-xl text-gray-500">
-                                {(initialEvent?.date || initialDate).toLocaleDateString()}
+                            <label className="block text-[10px] font-black text-black mb-2 uppercase tracking-widest">Physical Venue</label>
+                            <div className="relative group">
+                                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300 group-focus-within:text-black transition-colors" />
+                                <input
+                                    type="text"
+                                    value={location}
+                                    onChange={(e) => setLocation(e.target.value)}
+                                    className="w-full pl-12 pr-5 py-4 border-2 border-gray-100 rounded-2xl focus:border-black focus:outline-none transition-all font-bold bg-gray-50 focus:bg-white"
+                                    placeholder="e.g. Studio 5, Karachi"
+                                    aria-label="Location"
+                                />
                             </div>
                         </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Start Time</label>
-                            <input
-                                type="time"
-                                required
-                                value={startTime}
-                                onChange={(e) => setStartTime(e.target.value)}
-                                className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-black focus:outline-none transition-colors"
-                                aria-label="Start Time"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">End Time</label>
-                            <input
-                                type="time"
-                                required
-                                value={endTime}
-                                onChange={(e) => setEndTime(e.target.value)}
-                                className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-black focus:outline-none transition-colors"
-                                aria-label="End Time"
-                            />
-                        </div>
-                    </div>
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Location</label>
-                        <input
-                            type="text"
-                            value={location}
-                            onChange={(e) => setLocation(e.target.value)}
-                            className="w-full px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-black focus:outline-none transition-colors"
-                            placeholder="e.g. Studio 5, Lahore"
-                            aria-label="Location"
-                        />
-                    </div>
-                    <div className="pt-4 flex gap-3">
-                        <button type="button" onClick={onClose} className="flex-1 px-4 py-3 bg-gray-100 font-bold rounded-xl hover:bg-gray-200 transition-colors">
-                            Cancel
+
+                    <div className="pt-4 flex flex-col sm:flex-row gap-4">
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            className="flex-1 py-4 bg-white border-2 border-black text-black font-black uppercase tracking-widest text-xs rounded-xl hover:bg-gray-100 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none order-2 sm:order-1"
+                        >
+                            Discard
                         </button>
-                        <button type="submit" className="flex-1 px-4 py-3 bg-black text-white font-bold rounded-xl hover:bg-gray-800 transition-colors">
-                            {initialEvent ? 'Save Changes' : 'Create Event'}
+                        <button
+                            type="submit"
+                            className="flex-1 py-4 bg-black text-white font-black uppercase tracking-widest text-xs rounded-xl border-2 border-black hover:bg-gray-800 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none order-1 sm:order-2"
+                        >
+                            {initialEvent ? 'Commit Changes' : 'Confirm Event'}
                         </button>
                     </div>
                 </form>
@@ -324,90 +361,118 @@ interface EventDetailProps {
 export function EventDetail({ event, onClose, onEdit, onDelete }: EventDetailProps) {
     const getEventColor = (type: CalendarEvent['type']) => {
         switch (type) {
-            case 'audition': return 'bg-blue-500';
-            case 'shoot': return 'bg-green-500';
-            case 'meeting': return 'bg-purple-500';
-            case 'availability': return 'bg-gray-500';
-            default: return 'bg-gray-500';
+            case 'audition': return 'bg-blue-600';
+            case 'shoot': return 'bg-green-600';
+            case 'meeting': return 'bg-purple-600';
+            case 'availability': return 'bg-gray-600';
+            default: return 'bg-black';
         }
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl animate-scale-in">
-                <div className={`${getEventColor(event.type)} text-white p-6 rounded-t-2xl relative`}>
-                    <button
-                        onClick={onClose}
-                        className="absolute top-4 right-4 p-2 hover:bg-white/20 rounded-lg transition-colors"
-                        title="Close"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                    <h3 className="text-2xl font-black mb-2">{event.title}</h3>
-                    <p className="text-sm opacity-90 capitalize">{event.type}</p>
+        <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all"
+            onClick={onClose}
+        >
+            <div
+                className="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-lg w-full shadow-2xl max-h-[95vh] overflow-hidden flex flex-col animate-slide-up sm:animate-scale-in border-t-2 sm:border-2 border-black"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Mobile Pull Bar */}
+                <div className={`${getEventColor(event.type)} sm:hidden flex justify-center py-4`}>
+                    <div className="w-12 h-1.5 bg-white/40 rounded-full" />
                 </div>
 
-                <div className="p-6 space-y-4">
-                    <div className="flex items-start gap-3">
-                        <CalendarIcon className="w-5 h-5 text-gray-400 mt-0.5" />
-                        <div>
-                            <p className="font-semibold text-gray-900">
-                                {event.date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                            </p>
-                        </div>
+                <div className={`${getEventColor(event.type)} text-white p-8 sm:p-10 relative`}>
+                    <button
+                        onClick={onClose}
+                        className="absolute top-6 right-6 p-2 bg-black/20 hover:bg-black/40 rounded-full transition-all text-white border border-white/20"
+                        title="Close"
+                    >
+                        <X className="w-6 h-6" />
+                    </button>
+                    <div className="inline-block px-3 py-1 bg-black/20 backdrop-blur-md rounded-lg text-[10px] font-black uppercase tracking-[0.2em] mb-4 border border-white/10">
+                        {event.type}
                     </div>
+                    <h3 className="text-3xl sm:text-4xl font-black tracking-tighter uppercase leading-none">{event.title}</h3>
+                </div>
 
-                    <div className="flex items-start gap-3">
-                        <Clock className="w-5 h-5 text-gray-400 mt-0.5" />
-                        <div>
-                            <p className="font-semibold text-gray-900">
-                                {event.startTime} - {event.endTime}
-                            </p>
-                        </div>
-                    </div>
-
-                    {event.location && (
-                        <div className="flex items-start gap-3">
-                            <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                <div className="p-8 sm:p-10 space-y-8 overflow-y-auto flex-1">
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-4 group">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-50 border-2 border-gray-100 flex items-center justify-center group-hover:bg-black group-hover:border-black transition-all">
+                                <CalendarIcon className="w-6 h-6 text-gray-400 group-hover:text-white" />
+                            </div>
                             <div>
-                                <p className="text-gray-900">{event.location}</p>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Schedule Date</p>
+                                <p className="text-lg font-black text-black uppercase">
+                                    {event.date.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric' })}
+                                </p>
                             </div>
                         </div>
-                    )}
 
-                    {event.participants && event.participants.length > 0 && (
-                        <div className="flex items-start gap-3">
-                            <Users className="w-5 h-5 text-gray-400 mt-0.5" />
+                        <div className="flex items-center gap-4 group">
+                            <div className="w-12 h-12 rounded-2xl bg-gray-50 border-2 border-gray-100 flex items-center justify-center group-hover:bg-black group-hover:border-black transition-all">
+                                <Clock className="w-6 h-6 text-gray-400 group-hover:text-white" />
+                            </div>
                             <div>
-                                <p className="text-gray-900">{event.participants.join(', ')}</p>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Time Slot</p>
+                                <p className="text-lg font-black text-black uppercase">
+                                    {event.startTime} — {event.endTime}
+                                </p>
                             </div>
                         </div>
-                    )}
 
-                    <div className="pt-4 border-t border-gray-200">
-                        <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold ${event.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                            event.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                'bg-red-100 text-red-800'
+                        {event.location && (
+                            <div className="flex items-center gap-4 group">
+                                <div className="w-12 h-12 rounded-2xl bg-gray-50 border-2 border-gray-100 flex items-center justify-center group-hover:bg-black group-hover:border-black transition-all">
+                                    <MapPin className="w-6 h-6 text-gray-400 group-hover:text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Location Venue</p>
+                                    <p className="text-lg font-black text-black uppercase">{event.location}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        {event.participants && event.participants.length > 0 && (
+                            <div className="flex items-center gap-4 group">
+                                <div className="w-12 h-12 rounded-2xl bg-gray-50 border-2 border-gray-100 flex items-center justify-center group-hover:bg-black group-hover:border-black transition-all">
+                                    <Users className="w-6 h-6 text-gray-400 group-hover:text-white" />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest leading-none mb-1">Confirmed Guests</p>
+                                    <p className="text-lg font-black text-black uppercase">{event.participants.join(', ')}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="pt-6 border-t border-gray-100 flex items-center justify-between">
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Tracking Status</p>
+                        <span className={`px-4 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest border-2 ${event.status === 'confirmed' ? 'bg-green-50 border-green-500 text-green-700' :
+                            event.status === 'pending' ? 'bg-yellow-50 border-yellow-500 text-yellow-700' :
+                                'bg-red-50 border-red-500 text-red-700'
                             }`}>
-                            {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
+                            {event.status}
                         </span>
                     </div>
                 </div>
 
-                <div className="p-6 bg-gray-50 rounded-b-2xl flex gap-3">
+                <div className="p-8 sm:p-10 bg-gray-50 border-t-2 border-black flex flex-col sm:flex-row gap-4">
                     <button
                         onClick={onDelete}
-                        className="flex-1 px-4 py-3 bg-white border-2 border-gray-300 text-red-600 font-semibold rounded-xl hover:bg-red-50 hover:border-red-200 transition-colors"
+                        className="flex-1 py-4 bg-white border-2 border-red-500 text-red-500 font-black uppercase tracking-widest text-xs rounded-xl hover:bg-red-50 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none order-2 sm:order-1"
                         disabled={!onDelete}
                     >
-                        Delete
+                        Remove Event
                     </button>
                     <button
                         onClick={onEdit}
-                        className="flex-1 px-4 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors"
+                        className="flex-1 py-4 bg-black text-white font-black uppercase tracking-widest text-xs rounded-xl border-2 border-black hover:bg-gray-800 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none order-1 sm:order-2"
                         disabled={!onEdit}
                     >
-                        Edit Event
+                        Edit Details
                     </button>
                 </div>
             </div>

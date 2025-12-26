@@ -53,14 +53,16 @@ export default function EditProfileScreen({ navigation }: Props) {
     const handleSave = async () => {
         setLoading(true);
         try {
+            if (!user) throw new Error("Not authenticated");
             let finalAvatarUrl = avatarUrl;
 
-            if (newAvatarBase64 && user) {
+            if (newAvatarBase64) {
                 const filePath = uploadService.generateFilePath(user.id, 'avatars', 'profile.jpg');
                 finalAvatarUrl = await uploadService.uploadImage('portfolio', filePath, newAvatarBase64);
             }
 
-            const { error } = await supabase.auth.updateUser({
+            // 1. Update Auth Metadata
+            const { error: authError } = await supabase.auth.updateUser({
                 data: {
                     full_name: name,
                     bio: bio,
@@ -69,7 +71,22 @@ export default function EditProfileScreen({ navigation }: Props) {
                 }
             });
 
-            if (error) throw error;
+            if (authError) throw authError;
+
+            // 2. Update Database Profile Table
+            const { error: dbError } = await supabase
+                .from('profiles')
+                .update({
+                    full_name: name,
+                    bio: bio,
+                    city: location,
+                    avatar_url: finalAvatarUrl,
+                    updated_at: new Date().toISOString()
+                })
+                .eq('id', user.id);
+
+            if (dbError) throw dbError;
+
             Alert.alert('Success', 'Profile updated successfully');
             navigation.goBack();
         } catch (error) {

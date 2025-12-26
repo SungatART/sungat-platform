@@ -394,23 +394,31 @@ export function Dashboard({ userType, userName }: DashboardProps) {
             {/* Main Content */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* Tab Navigation */}
-                <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
-                    {filteredNavItems.map(tab => {
-                        const Icon = tab.icon;
-                        return (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts')}
-                                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all whitespace-nowrap ${activeTab === tab.id
-                                    ? 'bg-black text-white shadow-lg'
-                                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                                    }`}
-                            >
-                                <Icon className="w-5 h-5" />
-                                {tab.label}
-                            </button>
-                        );
-                    })}
+                <div className="relative mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
+                    <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-hide snap-x luxury-scroll">
+                        {filteredNavItems.map(tab => {
+                            const Icon = tab.icon;
+                            // Check if it's the active tab to apply different styles
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts')}
+                                    className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-bold transition-all whitespace-nowrap snap-start border-2 ${isActive
+                                        ? 'bg-black text-white border-black shadow-brutal translate-y-[-2px]'
+                                        : 'bg-white text-gray-600 border-gray-100 hover:border-black hover:text-black'
+                                        }`}
+                                >
+                                    <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-black'}`} />
+                                    <span className="text-xs sm:text-sm uppercase tracking-tight">
+                                        {/* Use shorter labels for mobile if needed, or rely on horizontal scroll */}
+                                        {tab.id === 'applications' && userType === 'producer' ? 'Apps' :
+                                            tab.id === 'applications' ? 'My Apps' : tab.label}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
                 </div>
 
                 {/* Tab Content */}
@@ -419,7 +427,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                         {activeTab === 'overview' && (
                             <div className="space-y-6">
                                 {/* Welcome Banner */}
-                                <div className="relative bg-gradient-to-br from-black via-gray-900 to-black p-8 rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
+                                <div className="relative bg-gradient-to-br from-black via-gray-900 to-black p-6 sm:p-8 rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
                                     {/* Background Pattern */}
                                     <div className="absolute inset-0 pattern-grid-white opacity-5"></div>
                                     <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
@@ -430,10 +438,10 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                                 <p className="text-gray-400 text-sm font-semibold mb-2 uppercase tracking-wider">
                                                     {userType === 'producer' ? 'Producer Dashboard' : 'Talent Dashboard'}
                                                 </p>
-                                                <h1 className="text-4xl md:text-5xl font-black text-white mb-3">
+                                                <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-3">
                                                     Welcome back, {userName}!
                                                 </h1>
-                                                <p className="text-gray-300 text-lg max-w-2xl">
+                                                <p className="text-gray-300 text-base sm:text-lg max-w-2xl">
                                                     {userType === 'producer'
                                                         ? 'Manage your productions, review applications, and discover talent.'
                                                         : 'Track your applications, discover opportunities, and grow your career.'}
@@ -466,14 +474,14 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                         <div className="relative z-10">
                                             <div className="flex items-center justify-between mb-6">
                                                 <div>
-                                                    <h3 className="text-xl font-black text-black flex items-center gap-2 uppercase tracking-tight">
+                                                    <h3 className="text-lg sm:text-xl font-black text-black flex items-center gap-2 uppercase tracking-tight">
                                                         Consistency Engine <Flame className="w-5 h-5 text-orange-500 fill-orange-500" />
                                                     </h3>
                                                     <p className="text-gray-500 text-sm font-semibold">Your dedication is your greatest asset.</p>
                                                 </div>
                                                 <div className="text-right">
-                                                    <span className="text-4xl font-black text-black">12</span>
-                                                    <span className="text-sm font-bold text-gray-500 block uppercase tracking-widest">Day Streak</span>
+                                                    <span className="text-3xl sm:text-4xl font-black text-black">12</span>
+                                                    <span className="text-[10px] sm:text-sm font-bold text-gray-500 block uppercase tracking-widest">Day Streak</span>
                                                 </div>
                                             </div>
 
@@ -573,7 +581,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                             <p className="text-gray-600 font-semibold group-hover:text-black">Active Applications</p>
                                             <Briefcase className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                         </div>
-                                        <p className="text-3xl font-black text-gray-900">
+                                        <p className="text-2xl sm:text-3xl font-black text-gray-900">
                                             {displayApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length}
                                         </p>
                                     </button>
@@ -586,7 +594,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                             <p className="text-gray-600 font-semibold group-hover:text-black">Upcoming Events</p>
                                             <CalendarIcon className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                         </div>
-                                        <p className="text-3xl font-black text-gray-900">{displayEvents.length}</p>
+                                        <p className="text-2xl sm:text-3xl font-black text-gray-900">{displayEvents.length}</p>
                                     </button>
 
                                     <button
@@ -597,7 +605,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                             <p className="text-gray-600 font-semibold group-hover:text-black">Unread Messages</p>
                                             <MessageCircle className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                         </div>
-                                        <p className="text-3xl font-black text-gray-900">
+                                        <p className="text-2xl sm:text-3xl font-black text-gray-900">
                                             {mockConversations.reduce((sum, conv) => sum + conv.unreadCount, 0)}
                                         </p>
                                     </button>
@@ -612,7 +620,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                             </p>
                                             <TrendingUp className="w-5 h-5 text-gray-400 group-hover:text-black" />
                                         </div>
-                                        <p className="text-3xl font-black text-gray-900">{displayCastingCalls.length}</p>
+                                        <p className="text-2xl sm:text-3xl font-black text-gray-900">{displayCastingCalls.length}</p>
                                     </button>
                                 </div>
 
@@ -912,59 +920,89 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                 )
             }
             {selectedContract && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
-                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-black animate-slide-up">
-                        <div className="p-8 border-b-2 border-black flex items-center justify-between bg-gray-50 rounded-t-3xl">
+                <div
+                    className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all"
+                    onClick={() => setSelectedContract(null)}
+                >
+                    <div
+                        className="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-2xl w-full shadow-2xl max-h-[95vh] sm:max-h-[85vh] overflow-hidden flex flex-col animate-slide-up sm:animate-scale-in border-t-2 sm:border-2 border-black"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Mobile Pull Bar */}
+                        <div className="sm:hidden flex justify-center py-4 bg-gray-50 border-b border-gray-100">
+                            <div className="w-12 h-1.5 bg-gray-200 rounded-full" />
+                        </div>
+
+                        <div className="p-8 sm:p-10 border-b-2 border-black flex items-center justify-between bg-gray-50">
                             <div>
-                                <h2 className="text-3xl font-black text-black uppercase tracking-tight">{selectedContract.title}</h2>
-                                <p className="text-gray-500 font-bold uppercase tracking-widest text-xs">Agreement Document</p>
+                                <h2 className="text-3xl sm:text-4xl font-black text-black uppercase tracking-tight">{selectedContract.title}</h2>
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-1">Legally Binding Agreement • v2.0</p>
                             </div>
-                            <button onClick={() => setSelectedContract(null)} title="Close" className="p-2 hover:bg-black hover:text-white transition-all rounded-full border-2 border-black">
+                            <button
+                                onClick={() => setSelectedContract(null)}
+                                className="p-2 hover:bg-black hover:text-white transition-all rounded-full border-2 border-black hidden sm:flex"
+                                aria-label="Close"
+                            >
                                 <X className="w-6 h-6" />
                             </button>
                         </div>
-                        <div className="p-8 space-y-6 max-h-[60vh] overflow-y-auto font-medium text-gray-700 leading-relaxed">
-                            <div className="bg-gray-50 p-6 rounded-2xl border-2 border-dashed border-gray-200">
+
+                        <div className="p-8 sm:p-10 space-y-8 overflow-y-auto flex-1 luxury-scroll">
+                            <div className="bg-gray-50 p-8 rounded-3xl border-2 border-dashed border-gray-200 font-serif text-lg leading-relaxed text-gray-700 italic">
                                 {selectedContract.content.split('\n').map((para, i) => (
-                                    <p key={i} className="mb-4">{para}</p>
+                                    <p key={i} className="mb-6 last:mb-0 first-letter:text-4xl first-letter:font-black first-letter:text-black first-letter:mr-1">
+                                        {para}
+                                    </p>
                                 ))}
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-100">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Producer Signature</p>
-                                    <div className="flex items-center gap-2">
-                                        {selectedContract.producer_signed_at ? (
-                                            <>
-                                                <CheckCircle className="w-4 h-4 text-green-500" />
-                                                <span className="text-sm font-black text-black uppercase">{selectedContract.producer_name}</span>
-                                            </>
-                                        ) : (
-                                            <span className="text-sm font-bold text-gray-400 italic">Pending...</span>
-                                        )}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div className={`p-6 rounded-2xl border-2 transition-all ${selectedContract.producer_signed_at ? 'bg-green-50 border-green-500' : 'bg-gray-50 border-gray-100'}`}>
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Producer Signature</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedContract.producer_signed_at ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                                            <CheckCircle className="w-5 h-5" />
+                                        </div>
+                                        <div className="flex flex-col">
+                                            {selectedContract.producer_signed_at ? (
+                                                <>
+                                                    <span className="text-lg font-black text-black uppercase tracking-tighter leading-none">{selectedContract.producer_name}</span>
+                                                    <span className="text-[9px] font-bold text-green-600 uppercase mt-1">Signed via Sungat Auth</span>
+                                                </>
+                                            ) : (
+                                                <span className="text-sm font-black text-gray-300 uppercase italic">Awaiting Signature</span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
-                                <div className="p-4 bg-gray-50 rounded-xl border-2 border-gray-100">
-                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Talent Signature</p>
-                                    <div className="flex items-center gap-2">
-                                        {selectedContract.talent_signed_at ? (
-                                            <>
-                                                <CheckCircle className="w-4 h-4 text-green-500" />
-                                                <span className="text-sm font-black text-black uppercase">{selectedContract.talent_name}</span>
-                                            </>
-                                        ) : (
-                                            <span className="text-sm font-bold text-gray-400 italic">Pending...</span>
-                                        )}
+
+                                <div className={`p-6 rounded-2xl border-2 transition-all ${selectedContract.talent_signed_at ? 'bg-green-50 border-green-500' : 'bg-gray-50 border-gray-100'}`}>
+                                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Talent Signature</p>
+                                    <div className="flex items-center gap-3">
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${selectedContract.talent_signed_at ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                                            <CheckCircle className="w-5 h-5" />
+                                        </div>
+                                        <div className="flex flex-col">
+                                            {selectedContract.talent_signed_at ? (
+                                                <>
+                                                    <span className="text-lg font-black text-black uppercase tracking-tighter leading-none">{selectedContract.talent_name}</span>
+                                                    <span className="text-[9px] font-bold text-green-600 uppercase mt-1">Signed via Sungat Auth</span>
+                                                </>
+                                            ) : (
+                                                <span className="text-sm font-black text-gray-300 uppercase italic">Awaiting Signature</span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div className="p-8 bg-gray-50 rounded-b-3xl border-t-2 border-black flex flex-col sm:flex-row gap-4">
+
+                        <div className="p-8 sm:p-10 bg-gray-50 border-t-2 border-black flex flex-col sm:flex-row gap-4">
                             <button
                                 onClick={() => setSelectedContract(null)}
-                                className="flex-1 py-4 px-6 bg-white border-2 border-black text-black font-black uppercase tracking-widest text-sm rounded-xl hover:bg-gray-100 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none"
+                                className="flex-1 py-4 bg-white border-2 border-black text-black font-black uppercase tracking-widest text-xs rounded-xl hover:bg-gray-100 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none"
                             >
-                                Close View
+                                Dismiss
                             </button>
                             {((userType === 'producer' && !selectedContract.producer_signed_at) ||
                                 (userType === 'talent' && !selectedContract.talent_signed_at)) && (
@@ -972,16 +1010,16 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                         onClick={async () => {
                                             try {
                                                 await dashboardService.signContract(selectedContract.id, userType as 'talent' | 'producer');
-                                                alert('Signed successfully!');
+                                                alert('Contract executed successfully!');
                                                 setSelectedContract(null);
-                                                // Trigger refresh
                                             } catch {
-                                                alert('Failed to sign');
+                                                alert('System error: Signature failed');
                                             }
                                         }}
-                                        className="flex-1 py-4 px-6 bg-black text-white font-black uppercase tracking-widest text-sm rounded-xl hover:bg-green-600 hover:border-green-600 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none border-2 border-black"
+                                        className="flex-[2] py-4 bg-black text-white font-black uppercase tracking-widest text-xs rounded-xl border-2 border-black hover:bg-green-600 hover:border-black transition-all shadow-brutal active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-3"
                                     >
-                                        Digital Signature
+                                        <CheckCircle className="w-5 h-5" />
+                                        Execute Digital Signature
                                     </button>
                                 )}
                         </div>

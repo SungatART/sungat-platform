@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ReactNode, isValidElement, ElementType } from 'react';
 import { Search, Inbox, Users, Calendar, MessageSquare, FileText, AlertCircle } from 'lucide-react';
 
 interface EmptyStateProps {
@@ -9,7 +9,7 @@ interface EmptyStateProps {
         label: string;
         onClick: () => void;
     };
-    icon?: ReactNode;
+    icon?: ReactNode | ElementType;
     className?: string;
 }
 
@@ -36,24 +36,19 @@ export function EmptyState({
     const renderIcon = () => {
         if (!IconSource) return null;
 
-        // If it's a function (component)
-        if (typeof IconSource === 'function') {
-            const IconComp = IconSource as React.ElementType;
-            return <IconComp className="w-8 h-8 text-gray-400" />;
+        // If it's already a React element (e.g. <Search />)
+        if (isValidElement(IconSource)) {
+            return IconSource;
         }
 
-        // If it's an object
-        if (typeof IconSource === 'object') {
-            // Check if it's a React element
-            if ('$$typeof' in IconSource) {
-                return IconSource as ReactNode;
-            }
-            // Otherwise assume it's a component object (Memo/ForwardRef)
-            const IconComp = IconSource as unknown as React.ElementType;
+        // If it's a component (function or object like ForwardRef)
+        try {
+            const IconComp = IconSource as ElementType;
             return <IconComp className="w-8 h-8 text-gray-400" />;
+        } catch (e) {
+            console.error('Error rendering icon:', e);
+            return null;
         }
-
-        return null;
     };
 
     return (

@@ -18,7 +18,7 @@ type Props = CompositeScreenProps<
 >;
 
 export default function ProfileScreen({ navigation }: Props) {
-  const { user, signOut } = useAuth();
+  const { user, profile, signOut } = useAuth();
 
   const menuItems: {
     id: string;
@@ -48,7 +48,10 @@ export default function ProfileScreen({ navigation }: Props) {
             style={StyleSheet.absoluteFill}
           />
           <SafeAreaView edges={['top']} style={styles.header}>
-            <Typography variant="h3" color={theme.colors.white} style={styles.headerTitle}>SUNGAT STUDIO</Typography>
+            <View>
+              <Typography variant="h3" color={theme.colors.white} bold style={styles.headerTitle}>SUNGAT STUDIO</Typography>
+              <Typography variant="caption" color={theme.colors.gray[500]} style={{ letterSpacing: 1 }}>MEMBER SINCE 2025</Typography>
+            </View>
             <TouchableOpacity style={styles.settingsBtn} onPress={() => navigation.navigate('EditProfile')}>
               <Ionicons name="settings-outline" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
@@ -57,7 +60,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <View style={styles.profileInfo}>
             <View style={styles.avatarContainer}>
               <Image
-                source={{ uri: user?.user_metadata?.avatar_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400' }}
+                source={{ uri: profile?.avatar_url || user?.user_metadata?.avatar_url || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400' }}
                 style={styles.avatar}
               />
               <TouchableOpacity style={styles.avatarEdit} activeOpacity={0.8} onPress={() => navigation.navigate('EditProfile')}>
@@ -66,9 +69,12 @@ export default function ProfileScreen({ navigation }: Props) {
                 </LinearGradient>
               </TouchableOpacity>
             </View>
-            <Typography variant="h1" color={theme.colors.white} bold>{user?.user_metadata?.full_name || 'Ayesha Khan'}</Typography>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Typography variant="h1" color={theme.colors.white} bold>{profile?.full_name || user?.user_metadata?.full_name || 'Artiste'}</Typography>
+              <Ionicons name="checkmark-sharp" size={scale(18)} color={theme.colors.brand.gold} />
+            </View>
             <Typography variant="body" color={theme.colors.gray[400]} style={styles.role}>
-              Professional Actor & Digital Artist
+              {profile?.role?.toUpperCase().replace('_', ' ') || 'TALENT'} • {profile?.city?.toUpperCase() || 'PAKISTAN'}
             </Typography>
 
             <View style={styles.statsBar}>
@@ -93,14 +99,15 @@ export default function ProfileScreen({ navigation }: Props) {
         <View style={styles.mainContent}>
           <ConsistencyTracker streak={12} isRisingStar={true} />
 
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-          <Card style={styles.walletPreview} variant="glass" onPress={() => navigation.navigate('Payments' as any)}>
+          <Card style={styles.walletPreview} variant="brutal" onPress={() => navigation.navigate('Payments')}>
             <View>
-              <Typography variant="label" color={theme.colors.gray[400]} bold>TOTAL EARNINGS</Typography>
-              <Typography variant="h2" bold>PKR 45,000</Typography>
+              <Typography variant="label" color={theme.colors.gray[500]} bold>TOTAL EARNINGS</Typography>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                <Typography variant="caption" bold color={theme.colors.black}>PKR</Typography>
+                <Typography variant="h1" bold>45,000</Typography>
+              </View>
             </View>
-            {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            <TouchableOpacity style={styles.withdrawBtn} onPress={() => navigation.navigate('Withdraw' as any, { method: 'easypaisa' })}>
+            <TouchableOpacity style={styles.withdrawBtn} onPress={() => navigation.navigate('Withdraw', { method: 'easypaisa' })}>
               <Typography variant="caption" color={theme.colors.white} bold>WITHDRAW</Typography>
             </TouchableOpacity>
           </Card>
@@ -112,13 +119,13 @@ export default function ProfileScreen({ navigation }: Props) {
                 key={item.id}
                 style={styles.menuCard}
                 activeOpacity={0.7}
-                onPress={() => item.screen && navigation.navigate(item.screen as never)}
+                onPress={() => item.screen && navigation.navigate(item.screen as keyof RootStackParamList)}
               >
                 <View style={[styles.menuIconCircle, { backgroundColor: item.color + '15' }]}>
                   <Ionicons name={item.icon} size={scale(22)} color={item.color} />
                 </View>
                 <Typography variant="body" bold color={theme.colors.black} style={styles.menuText}>{item.title}</Typography>
-                <Ionicons name="chevron-forward" size={scale(16)} color={theme.colors.gray[300]} />
+                <Ionicons name="arrow-forward" size={scale(16)} color={theme.colors.gray[300]} />
               </TouchableOpacity>
             ))}
           </View>
@@ -131,7 +138,7 @@ export default function ProfileScreen({ navigation }: Props) {
           />
 
           <Typography variant="caption" color={theme.colors.gray[300]} style={styles.versionText}>
-            SUNGAT v2.1.0 • LUXURY EDITION
+            SUNGAT v2.5.0 • PREMIUM EDITION
           </Typography>
         </View>
       </ScrollView>

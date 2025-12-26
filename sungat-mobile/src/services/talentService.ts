@@ -106,9 +106,59 @@ export const talentService = {
         .single();
 
       if (error || !data) {
-        // Check mock data if not found in DB
         return MOCK_TALENT.find((t) => t.id === id) || null;
       }
+
+      const profile = Array.isArray(data.profiles)
+        ? data.profiles[0]
+        : data.profiles;
+
+      return {
+        id: data.id,
+        name: profile?.full_name || "Unknown Artist",
+        category: data.category || "Artist",
+        location: profile?.city || "Pakistan",
+        bio: profile?.bio || "",
+        skills: data.skills || [],
+        experience: `${data.experience_years || 0} years experience`,
+        avatar:
+          profile?.avatar_url ||
+          "https://ui-avatars.com/api/?name=" +
+            (profile?.full_name || "Artist"),
+        portfolio: data.portfolio_images || [],
+        verified: true,
+        rating: 4.8,
+        reviewCount: 15,
+      };
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  },
+
+  async getByUserId(userId: string): Promise<TalentProfile | null> {
+    try {
+      const { data, error } = await supabase
+        .from("talent_profiles")
+        .select(
+          `
+          id,
+          category,
+          skills,
+          experience_years,
+          portfolio_images,
+          profiles:user_id (
+            full_name,
+            avatar_url,
+            city,
+            bio
+          )
+        `
+        )
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (error || !data) return null;
 
       const profile = Array.isArray(data.profiles)
         ? data.profiles[0]

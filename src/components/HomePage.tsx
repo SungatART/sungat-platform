@@ -1,12 +1,7 @@
-import { Search, Users, MapPin, Building2, ArrowRight, Star, Loader2, Sparkles as AISparkles, X, MessageSquare, Rocket, Calendar } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../contexts/LanguageContext';
-import { smartSearch } from '../lib/ai';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useScrollReveal, useStaggerCards, useCountUp } from '../hooks/useGSAP';
-
-gsap.registerPlugin(ScrollTrigger);
+import { Search, Users, MapPin, Building2, ArrowRight, Star, Clapperboard, CheckCircle2 } from 'lucide-react';
+import { Spotlight, SpotlightGrid } from './Spotlight';
+import { useRef } from 'react';
+import { useScrollReveal, useStaggerCards } from '../hooks/useGSAP';
 
 interface HomePageProps {
   onViewChange: (view: string) => void;
@@ -15,96 +10,10 @@ interface HomePageProps {
 export function HomePage({ onViewChange }: HomePageProps) {
   const heroRef = useRef<HTMLDivElement>(null);
   const featuresRef = useRef<HTMLDivElement>(null);
-  const valuePropsRef = useRef<HTMLDivElement>(null);
-  const stat1Ref = useRef<HTMLDivElement>(null);
-  const stat2Ref = useRef<HTMLDivElement>(null);
-  const stat3Ref = useRef<HTMLDivElement>(null);
-
-  const [query, setQuery] = useState('');
-  const [isScouting, setIsScouting] = useState(false);
-  const [aiResult, setAiResult] = useState<{ category: string, snippet: string } | null>(null);
-
-  const { t } = useLanguage();
-
-  const handleScout = async () => {
-    if (!query.trim()) return;
-
-    setIsScouting(true);
-    setAiResult(null);
-
-    // Simulate AI thinking time for effect + API call
-    const result = await smartSearch(query);
-
-    setIsScouting(false);
-    setAiResult(result);
-
-    // Auto-redirect after a delay if it's a specific category
-    if (result.category !== 'general') {
-      setTimeout(() => {
-        onViewChange(result.category);
-      }, 2500);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleScout();
-    }
-  };
 
   // Initialize scroll animations
   useScrollReveal();
   useStaggerCards(featuresRef);
-  useStaggerCards(valuePropsRef);
-  useCountUp(stat1Ref, 500, 2.5);
-  useCountUp(stat2Ref, 100, 2.5);
-  useCountUp(stat3Ref, 50, 2.5);
-
-  useEffect(() => {
-    // Hero title animation
-    if (heroRef.current) {
-      const tl = gsap.timeline();
-      tl.fromTo(
-        '.hero-title',
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }
-      )
-        .fromTo(
-          '.hero-subtitle',
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' },
-          '-=0.5'
-        )
-        .fromTo(
-          '.hero-search',
-          { opacity: 0, scale: 0.95 },
-          { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out(1.2)' },
-          '-=0.4'
-        );
-    }
-
-    return () => {
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-    };
-  }, []);
-
-  const valueProps = [
-    {
-      icon: Rocket,
-      title: 'Be Discovered',
-      description: 'Showcase your portfolio, get matched with AI, and increase your visibility to top producers.',
-    },
-    {
-      icon: Calendar,
-      title: 'Stay Organized',
-      description: 'Manage auditions, shoot schedules, and availability all in one synchronized calendar.',
-    },
-    {
-      icon: MessageSquare,
-      title: 'Collaborate Seamlessly',
-      description: 'Connect directly with production teams, share files, and manage contracts in one place.',
-    },
-  ];
 
   const features = [
     {
@@ -141,316 +50,442 @@ export function HomePage({ onViewChange }: HomePageProps) {
     },
   ];
 
-  const testimonials = [
-    {
-      name: 'Zain Ahmed',
-      role: 'Casting Director',
-      content: 'Sungat has revolutionized how we cast for TV serials. The talent pool is diverse, professional, and easily accessible.',
-      rating: 5,
-    },
-    {
-      name: 'Zara Sheikh',
-      role: 'Line Producer',
-      content: 'Finding verified locations used to take weeks. With Sungat, we secured our entire shoot schedule in just two days.',
-      rating: 5,
-    },
-    {
-      name: 'Rafay Mahmood',
-      role: 'Music Video Director',
-      content: 'The most comprehensive database for art directors and crew in Pakistan. Essential for any serious production.',
-      rating: 5,
-    },
-  ];
 
   return (
     <div className="flex-1 overflow-hidden font-montserrat">
-      {/* Hero Section - Black Background */}
-      <section
-        ref={heroRef}
-        className="relative min-h-[90vh] sm:min-h-[95vh] flex items-center justify-center overflow-hidden bg-black"
-      >
-        {/* Background Image with Overlay - Optimized */}
-        <div className="absolute inset-0 z-0 select-none pointer-events-none">
-          <img
-            src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?auto=format&fit=crop&q=60&w=1920"
-            alt="Studio Background"
-            className="w-full h-full object-cover opacity-40 animate-ken-burns will-change-transform"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/40 to-black"></div>
-        </div>
-
-        {/* Cinematic Grain/Pattern */}
-        <div className="absolute inset-0 pattern-grid-white opacity-20 z-0 mix-blend-overlay"></div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 text-center">
-          <div className="space-y-10">
-            {/* Main Content - Mission-Driven */}
-            <div className="flex flex-col items-center justify-center min-h-[25vh] sm:min-h-[30vh]">
-              <div className="mb-4 sm:mb-6 font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 uppercase text-xs sm:text-sm md:text-base animate-fade-in-up">
-                AMPLIFYING VOICES. CONNECTING TALENT. PRODUCING DREAMS.
-              </div>
-              <h1 className="hero-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl text-white max-w-6xl mx-auto font-black leading-[1.1] tracking-tight mb-6 sm:mb-8 px-4">
-                Your Voice. Your Stage. <br className="hidden sm:block" /> Your Story.
-              </h1>
-              <p className="hero-subtitle mt-4 sm:mt-6 lg:mt-8 text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto font-normal leading-relaxed px-4">
-                Sungat connects underrepresented artists with opportunities to shine. Join the platform dedicated to creative excellence.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-8 sm:mt-10 w-full sm:w-auto px-4 justify-center">
-                <button
-                  onClick={() => onViewChange('profile')}
-                  className="px-8 sm:px-10 py-4 sm:py-5 bg-white text-black font-bold rounded-full hover:bg-gray-200 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 text-base sm:text-lg"
-                >
-                  Start Your Journey
-                </button>
-                <button
-                  onClick={() => onViewChange('talent')}
-                  className="px-8 sm:px-10 py-4 sm:py-5 border-2 border-white/30 text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 backdrop-blur-sm hover:border-white/50 text-base sm:text-lg"
-                >
-                  Find Your Team
-                </button>
-              </div>
-            </div>
-
-            {/* Search Bar - ChatGPT-Inspired Clean Design */}
-            <div className="hero-search max-w-2xl mx-auto px-4 w-full pt-8 z-20 relative hidden lg:block animate-fade-in-up delay-300">
-              <div className="relative">
-                <div className="bg-white/10 backdrop-blur-xl rounded-full border border-white/20 hover:border-white/30 focus-within:border-white/40 transition-all duration-300 shadow-2xl">
-                  <div className="flex items-center px-4 py-3">
-                    <Search className={`w-5 h-5 text-gray-400 mr-3 transition-colors ${isScouting ? 'animate-pulse text-blue-400' : 'group-focus-within:text-white'}`} />
-                    <input
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder={t('hero.searchPlaceholder') || "Ask Sungat anything (e.g. 'Find cameraman in Lahore')"}
-                      className="flex-1 bg-transparent text-white placeholder-gray-400 focus:outline-none text-base w-full"
-                      disabled={isScouting}
-                    />
-                    <button
-                      onClick={handleScout}
-                      disabled={isScouting || !query.trim()}
-                      className="ml-3 p-2 bg-white/90 hover:bg-white text-black rounded-full transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 active:scale-95"
-                    >
-                      {isScouting ? (
-                        <Loader2 className="w-5 h-5 animate-spin" />
-                      ) : (
-                        <ArrowRight className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* AI Result Popover */}
-                {aiResult && (
-                  <div className="absolute top-full left-0 right-0 mt-4 animate-slide-up z-50">
-                    <div className="bg-white/95 backdrop-blur-xl border border-gray-200 p-5 rounded-2xl shadow-2xl mx-2">
-                      <div className="flex items-start gap-4">
-                        <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-2 rounded-xl flex-shrink-0">
-                          <AISparkles className="w-5 h-5 text-white" />
-                        </div>
-                        <div className="flex-1 text-left">
-                          <p className="text-gray-900 text-sm font-medium leading-relaxed">
-                            {aiResult.snippet}
-                          </p>
-                          {aiResult.category !== 'general' && (
-                            <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                              <span className="inline-block w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
-                              Redirecting to {aiResult.category}...
-                            </p>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => setAiResult(null)}
-                          className="text-gray-400 hover:text-gray-600 p-1 hover:bg-gray-100 rounded-lg"
-                        >
-                          <X className="w-5 h-5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 md:bottom-12 left-0 right-0 flex justify-center z-30">
-          <div
-            className="animate-bounce cursor-pointer group flex flex-col items-center gap-3"
-            onClick={() => valuePropsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+      <section ref={heroRef} className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
+        {/* Cinematic Background */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-[#030305]/70 z-10" />
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover opacity-60 scale-105"
           >
-            <span className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-white/70 group-hover:text-white transition-colors font-semibold">
-              Discover Why
-            </span>
-            <div className="w-[2px] h-12 md:h-16 bg-gradient-to-b from-white via-white/50 to-transparent rounded-full"></div>
-          </div>
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-set-of-lights-in-a-television-studio-34449-large.mp4" type="video/mp4" />
+          </video>
+          {/* Spotlight Effect Overlay */}
+          <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-b from-void/20 via-transparent to-void" />
         </div>
+
+        <Spotlight className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" size={800} color="rgba(59, 130, 246, 0.15)">
+          <div className="space-y-8 max-w-5xl mx-auto">
+            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60 mb-6 uppercase drop-shadow-2xl">
+              Pakistan's Premier <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Media Hub</span>
+            </h1>
+
+            <p className="text-lg sm:text-2xl text-gray-300 max-w-3xl mx-auto font-light tracking-wide leading-relaxed">
+              Connect with top-tier talent, verified production houses, and legacy-building opportunities.
+            </p>
+
+            {/* Cinematic Search Bar */}
+            <div className="max-w-2xl mx-auto relative group mt-12">
+              <div className="absolute -inset-1 bg-gradient-to-r from-electric-blue to-talent-purple rounded-2xl opacity-20 group-hover:opacity-40 blur transition duration-500" />
+              <div className="relative flex items-center bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-glow-blue">
+                <div className="pl-4">
+                  <Search className="w-6 h-6 text-gray-400 group-hover:text-electric-blue transition-colors" />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search talent, roles, or production houses..."
+                  className="w-full bg-transparent border-none text-white placeholder-gray-400 focus:ring-0 text-lg px-4 py-3"
+                />
+                <button className="bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 hover:scale-105">
+                  Scout
+                </button>
+              </div>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="pt-12 flex flex-wrap justify-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+              {['GEO', 'ARY', 'HUM TV', 'Green'].map((network) => (
+                <span key={network} className="text-xl font-bold text-white/40 hover:text-white transition-colors cursor-default">{network}</span>
+              ))}
+            </div>
+          </div>
+        </Spotlight>
       </section>
 
       {/* 3 Pillars Section - "Why Sungat?" */}
-      <section ref={valuePropsRef} className="py-20 sm:py-32 bg-zinc-900 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section ref={featuresRef} className="py-24 sm:py-32 bg-cinema relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16 sm:mb-24">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-6">Why Sungat?</h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto rounded-full"></div>
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">The <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">3 Pillars</span></h2>
+            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
+              Empowering the industry through connection, creation, and growth.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16">
-            {valueProps.map((prop, index) => (
-              <div key={index} className="text-center group stagger-card">
-                <div className="w-20 h-20 mx-auto bg-white/5 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-white/10 transition-colors duration-300 border border-white/10 group-hover:border-white/20 hover:scale-110 transform transition-transform">
-                  <prop.icon className="w-10 h-10 text-white" />
+          <SpotlightGrid className="w-full max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row gap-6 items-stretch w-full">
+              {[
+                {
+                  title: "For Talent",
+                  icon: Users,
+                  description: "Build your legacy portfolio manually or import socially. Get verified.",
+                  gradient: "from-blue-500 to-cyan-500",
+                  delay: "delay-0"
+                },
+                {
+                  title: "For Production",
+                  icon: Clapperboard,
+                  description: "Post casting calls, scout verified talent, and manage auditions seamlessly.",
+                  gradient: "from-purple-500 to-pink-500",
+                  delay: "delay-100"
+                },
+                {
+                  title: "For Industry",
+                  icon: Building2,
+                  description: "A unified directory of verified resources, locations, and professionals.",
+                  gradient: "from-amber-400 to-orange-500",
+                  delay: "delay-200"
+                }
+              ].map((prop, i) => (
+                <div key={i} className={`card-glass p-8 sm:p-10 text-center group hover:bg-white/5 transition-all duration-500 ease-out ${prop.delay} flex-1 hover:flex-[1.4] min-w-0 flex flex-col items-center justify-center`}>
+                  <div className={`w-20 h-20 sm:w-24 sm:h-24 mb-8 rounded-full bg-gradient-to-br ${prop.gradient} p-[2px] shadow-glow-blue group-hover:scale-110 transition-transform duration-500`}>
+                    <div className="w-full h-full rounded-full bg-black/80 flex items-center justify-center backdrop-blur-xl">
+                      <prop.icon className="w-10 h-10 text-white" />
+                    </div>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 uppercase tracking-wide whitespace-nowrap">{prop.title}</h3>
+                  <p className="text-gray-400 leading-relaxed text-base sm:text-lg line-clamp-3 group-hover:text-gray-200">
+                    {prop.description}
+                  </p>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white mb-4">{prop.title}</h3>
-                <p className="text-gray-400 leading-relaxed text-sm sm:text-base">
-                  {prop.description}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </SpotlightGrid>
         </div>
       </section>
 
       {/* Trusted Partners Marquee - Premium Addition */}
-      <section className="py-8 bg-black border-t border-white/10 overflow-hidden relative z-20">
-        <p className="text-center text-gray-500 text-xs font-bold tracking-[0.3em] uppercase mb-6">Trusted by Industry Leaders</p>
+      <section className="py-6 sm:py-8 bg-black border-t border-white/10 overflow-hidden relative z-20">
+        <p className="text-center text-gray-500 text-[10px] sm:text-xs font-bold tracking-[0.25em] sm:tracking-[0.3em] uppercase mb-4 sm:mb-6">Trusted by Industry Leaders</p>
         <div className="relative w-full max-w-full overflow-hidden">
-          <div className="flex animate-marquee gap-12 sm:gap-20 items-center min-w-full px-4">
+          <div className="flex animate-marquee gap-8 sm:gap-12 lg:gap-20 items-center min-w-full px-4">
             {/* Duplicate logos strictly for the marquee effect. Real logos would be images. Using placeholders. */}
             {[...Array(2)].map((_, i) => (
-              <div key={i} className="flex gap-12 sm:gap-20 items-center flex-shrink-0">
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">ARY Digital</span>
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">HUM TV</span>
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">Geo Entertainment</span>
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">See Prime</span>
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">MD Productions</span>
-                <span className="text-white/40 font-black text-xl sm:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">7th Sky</span>
+              <div key={i} className="flex gap-8 sm:gap-12 lg:gap-20 items-center flex-shrink-0">
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">ARY Digital</span>
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">HUM TV</span>
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">Geo Entertainment</span>
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">See Prime</span>
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">MD Productions</span>
+                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">7th Sky</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section ref={featuresRef} className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-black text-black mb-4">Explore Our Services</h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Everything you need to create your next masterpiece
+      {/* Services Section - Cinematic Showcase */}
+      <section ref={featuresRef} className="py-24 sm:py-32 bg-void relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-16 sm:mb-24">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
+              Discover <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Your Path</span>
+            </h2>
+            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
+              Four powerful portals to transform your creative vision into reality
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="group relative h-[400px] rounded-2xl overflow-hidden cursor-pointer stagger-card"
-                onClick={feature.action}
-              >
-                <div className="absolute inset-0">
-                  <img
-                    src={feature.image}
-                    alt={feature.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-80 group-hover:opacity-90 transition-opacity duration-300"></div>
-                </div>
-
-                <div className="absolute inset-0 p-6 flex flex-col justify-end">
-                  <div className="bg-white/10 backdrop-blur-md w-12 h-12 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                    <feature.icon className="w-6 h-6 text-white" />
+          <SpotlightGrid className="w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="group relative h-[400px] sm:h-[450px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-2"
+                  onClick={feature.action}
+                >
+                  {/* Background Image */}
+                  <div className="absolute inset-0">
+                    <img
+                      src={feature.image}
+                      alt={feature.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-transparent opacity-90 group-hover:opacity-95 transition-opacity duration-300"></div>
                   </div>
 
-                  <h3 className="text-2xl font-bold text-white mb-2">{feature.title}</h3>
-                  <p className="text-gray-300 text-sm mb-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                    {feature.description}
-                  </p>
+                  {/* Glass Border Effect */}
+                  <div className="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-white/20 transition-colors duration-300"></div>
 
-                  <div className="flex items-center justify-between border-t border-white/20 pt-4">
-                    <span className="text-white/80 font-medium text-sm">{feature.stats}</span>
-                    <div className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center transform -rotate-45 group-hover:rotate-0 transition-transform duration-300">
-                      <ArrowRight className="w-4 h-4" />
+                  {/* Content */}
+                  <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end">
+                    {/* Icon */}
+                    <div className="mb-6 transform group-hover:scale-110 transition-transform duration-500">
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-electric-blue/20 to-talent-purple/20 backdrop-blur-xl border border-white/10 flex items-center justify-center shadow-glow-blue">
+                        <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                      </div>
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-2xl sm:text-3xl font-black text-white mb-3 uppercase tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-electric-blue group-hover:to-talent-purple transition-all duration-300">
+                      {feature.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-gray-400 text-sm sm:text-base mb-4 leading-relaxed opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75">
+                      {feature.description}
+                    </p>
+
+                    {/* Stats & Arrow */}
+                    <div className="flex items-center justify-between border-t border-white/10 pt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
+                      <span className="text-electric-blue font-bold text-sm uppercase tracking-wider">{feature.stats}</span>
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-electric-blue to-talent-purple flex items-center justify-center transform -rotate-45 group-hover:rotate-0 transition-transform duration-500 shadow-glow-blue">
+                        <ArrowRight className="w-5 h-5 text-white" />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          </SpotlightGrid>
+        </div>
+      </section>
+
+      {/* Cinematic Milestones - The Film-Strip Journey */}
+      <section className="py-24 sm:py-32 bg-cinema relative overflow-hidden film-grain">
+        {/* Film Strip Borders */}
+        <div className="absolute top-0 left-0 w-full h-12 sprocket-holes opacity-20" />
+        <div className="absolute bottom-0 left-0 w-full h-12 sprocket-holes opacity-20" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-16 sm:mb-24">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
+              Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Cinematic Journey</span>
+            </h2>
+            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto font-light">
+              From a visionary blueprint to Pakistan's biggest creative infrastructure.
+            </p>
+          </div>
+
+          <div className="relative">
+            {/* Horizontal Film Strip */}
+            <div className="flex flex-col lg:flex-row gap-8 items-stretch">
+              {[
+                {
+                  year: '2023',
+                  title: 'The Blueprint',
+                  description: 'Sungat was founded with a singular vision: to bridge the gap between street talent and screen legend.',
+                  image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800',
+                  tag: 'The Genesis'
+                },
+                {
+                  year: '2024',
+                  title: 'Network Alliance',
+                  description: 'Forged historic partnerships with HUM, ARY, and GEO, integrating directly with Pakistan\'s broadcast giants.',
+                  image: 'https://images.unsplash.com/photo-1492691523567-61723429a3d2?auto=format&fit=crop&q=80&w=800',
+                  tag: 'The Network'
+                },
+                {
+                  year: '2025',
+                  title: 'The Digital Screen',
+                  description: 'Launched our AI-driven casting engine, verifying over 500 professionals and 100+ cinematic locations.',
+                  image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&q=80&w=800',
+                  tag: 'Current Era'
+                }
+              ].map((milestone, idx) => (
+                <div key={idx} className="flex-1 group relative">
+                  {/* Frame Container */}
+                  <div className="relative h-[500px] rounded-sm overflow-hidden border-[12px] border-black shadow-2xl transition-all duration-700 group-hover:scale-[1.02] group-hover:border-white/5">
+                    {/* Background Image (Desaturated by default) */}
+                    <div className="absolute inset-0">
+                      <img
+                        src={milestone.image}
+                        alt={milestone.title}
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 ease-in-out scale-110 group-hover:scale-100"
+                      />
+                      <div className="absolute inset-0 bg-black/60 group-hover:bg-black/20 transition-all duration-700" />
+                    </div>
+
+                    {/* Sprocket Holes on Card */}
+                    <div className="absolute left-2 top-0 bottom-0 w-2 flex flex-col justify-around py-4 opacity-40">
+                      {[...Array(8)].map((_, i) => (idx % 2 === 0 ? <div key={i} className="w-1.5 h-3 bg-white/20 rounded-sm" /> : null))}
+                    </div>
+                    <div className="absolute right-2 top-0 bottom-0 w-2 flex flex-col justify-around py-4 opacity-40">
+                      {[...Array(8)].map((_, i) => (idx % 2 === 0 ? <div key={i} className="w-1.5 h-3 bg-white/20 rounded-sm" /> : null))}
+                    </div>
+
+                    {/* Content Overlay */}
+                    <div className="absolute inset-0 p-8 flex flex-col justify-between">
+                      <div className="flex justify-between items-start">
+                        <span className="px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 text-white font-black text-sm tracking-widest uppercase rounded">
+                          0{idx + 1}
+                        </span>
+                        <span className="text-white/40 font-black text-6xl tracking-tighter group-hover:text-white transition-colors duration-700">
+                          {milestone.year}
+                        </span>
+                      </div>
+
+                      <div className="space-y-4">
+                        <p className="text-electric-blue font-bold uppercase tracking-[0.3em] text-[10px]">{milestone.tag}</p>
+                        <h3 className="text-3xl font-black text-white uppercase tracking-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/60 transition-all duration-500">
+                          {milestone.title}
+                        </h3>
+                        <p className="text-gray-400 text-sm leading-relaxed max-w-md group-hover:text-white transition-colors duration-500 line-clamp-3">
+                          {milestone.description}
+                        </p>
+
+                        <div className="pt-4 flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+                          <div className="h-px w-12 bg-white/20" />
+                          <span className="text-[10px] font-black text-white uppercase tracking-widest">View Archive</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Developing Blur Effect */}
+                    <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none backdrop-blur-[2px] group-hover:backdrop-blur-0" />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Visual Continuity Line */}
+            <div className="hidden lg:block absolute top-1/2 left-0 w-full h-[1px] bg-white/5 -z-10" />
           </div>
         </div>
       </section>
 
-      {/* Stats Section with Parallax */}
-      <section className="py-24 bg-zinc-900 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80')] bg-fixed bg-cover bg-center"></div>
-        </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-            <div ref={stat1Ref} className="p-8">
-              <div className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-2 count-up">
-                500+
-              </div>
-              <div className="text-gray-400 font-medium tracking-wide uppercase">Verified Talents</div>
-            </div>
-            <div ref={stat2Ref} className="p-8 border-t md:border-t-0 md:border-l border-white/10">
-              <div className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500 mb-2 count-up">
-                100+
-              </div>
-              <div className="text-gray-400 font-medium tracking-wide uppercase">Production Locations</div>
-            </div>
-            <div ref={stat3Ref} className="p-8 border-t md:border-t-0 md:border-l border-white/10">
-              <div className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-red-500 mb-2 count-up">
-                50+
-              </div>
-              <div className="text-gray-400 font-medium tracking-wide uppercase">Successful Projects</div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Testimonials - Editorial Showcase */}
+      <section className="py-24 sm:py-32 bg-void relative overflow-hidden">
+        {/* Ambient Background Effects */}
+        <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-radial from-talent-purple/10 to-transparent blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-radial from-electric-blue/10 to-transparent blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5" />
 
-      {/* Testimonials */}
-      <section className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-black text-black mb-4">What Prodcucers Say</h2>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Section Header */}
+          <div className="text-center mb-16 sm:mb-24">
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
+              Voices of <span className="text-transparent bg-clip-text bg-gradient-to-r from-talent-purple to-electric-blue">Industry</span>
+            </h2>
+            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
+              Hear from the professionals transforming Pakistan's creative landscape
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <div key={index} className="bg-gray-50 p-8 rounded-2xl border border-gray-100">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+          {/* Testimonials Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+            {[
+              {
+                name: "Sarah Khan",
+                role: "Casting Director",
+                company: "Hum Films",
+                content: "Sungat isn't just a database; it's a curated ecosystem. The verified talent pool saved us weeks of pre-production time.",
+                rating: 5,
+                avatar: "SK"
+              },
+              {
+                name: "Ahmed Ali",
+                role: "Producer",
+                company: "ARY Digital",
+                content: "Finally, a platform that understands the cinematic workflow. Seamless, professional, and absolutely essential for modern production.",
+                rating: 5,
+                avatar: "AA"
+              }
+            ].map((testimonial, i) => (
+              <div
+                key={i}
+                className="card-glass p-8 sm:p-10 relative group hover:bg-white/10 transition-all duration-500 hover:-translate-y-1"
+              >
+                {/* Decorative Quote Mark */}
+                <div className="absolute top-6 left-6 text-7xl font-serif text-white/5 leading-none select-none">"</div>
+
+                {/* Star Rating */}
+                <div className="flex gap-1 mb-6 relative z-10">
+                  {[...Array(testimonial.rating)].map((_, index) => (
+                    <Star
+                      key={index}
+                      className="w-5 h-5 fill-electric-blue text-electric-blue"
+                    />
                   ))}
                 </div>
-                <p className="text-gray-700 italic mb-6">"{testimonial.content}"</p>
-                <div>
-                  <div className="font-bold text-black">{testimonial.name}</div>
-                  <div className="text-sm text-gray-500">{testimonial.role}</div>
+
+                {/* Testimonial Content */}
+                <p className="text-lg sm:text-xl text-gray-200 font-light leading-relaxed mb-8 relative z-10 italic">
+                  {testimonial.content}
+                </p>
+
+                {/* Author Info */}
+                <div className="flex items-center gap-4 relative z-10">
+                  {/* Avatar */}
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-electric-blue to-talent-purple flex items-center justify-center text-white font-black text-lg border-2 border-white/10 shadow-glow-blue">
+                    {testimonial.avatar}
+                  </div>
+
+                  {/* Name & Role */}
+                  <div className="flex-1">
+                    <div className="font-black text-white text-lg sm:text-xl uppercase tracking-wide">
+                      {testimonial.name}
+                    </div>
+                    <div className="text-electric-blue text-sm sm:text-base font-semibold">
+                      {testimonial.role}
+                    </div>
+                    <div className="text-gray-500 text-xs sm:text-sm font-medium">
+                      {testimonial.company}
+                    </div>
+                  </div>
+
+                  {/* Verified Badge */}
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="w-8 h-8 rounded-full bg-electric-blue/20 border border-electric-blue/40 flex items-center justify-center">
+                      <CheckCircle2 className="w-5 h-5 text-electric-blue" />
+                    </div>
+                  </div>
                 </div>
+
+                {/* Gradient Border Effect */}
+                <div className="absolute inset-0 rounded-2xl border border-white/5 group-hover:border-white/10 transition-colors duration-300 pointer-events-none" />
               </div>
             ))}
+          </div>
+
+          {/* Call to Action */}
+          <div className="text-center mt-16">
+            <p className="text-gray-400 text-base sm:text-lg mb-6">
+              Join hundreds of satisfied industry professionals
+            </p>
+            <button className="btn-primary px-8 py-4 text-base sm:text-lg font-bold uppercase tracking-wider">
+              Share Your Story
+            </button>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-black text-white text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
-        <div className="relative z-10 px-4">
-          <h2 className="text-4xl md:text-6xl font-black mb-8">Ready to Start Your Journey?</h2>
-          <p className="text-xl text-gray-300 max-w-2xl mx-auto mb-10">
+      {/* CTA Section - Cinematic Finale */}
+      <section className="py-32 bg-cinema relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-void via-transparent to-void z-10 pointer-events-none"></div>
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-screen grayscale"
+        >
+          <source src="https://assets.mixkit.co/videos/preview/mixkit-curvy-lines-of-colors-moving-in-the-darkness-34448-large.mp4" type="video/mp4" />
+        </video>
+
+        <div className="relative z-20 max-w-5xl mx-auto px-4 text-center">
+          <h2 className="text-4xl sm:text-6xl md:text-7xl font-black mb-8 text-white uppercase tracking-tighter">
+            Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Broadcast</span> Your Vision?
+          </h2>
+          <p className="text-xl sm:text-2xl text-gray-400 max-w-2xl mx-auto mb-12 font-light">
             Join the fastest growing community of creative professionals in Pakistan.
           </p>
           <button
             onClick={() => onViewChange('talent')}
-            className="px-10 py-5 bg-white text-black font-bold rounded-full text-lg hover:bg-gray-200 transition-transform hover:scale-105 shadow-xl"
+            className="btn-primary text-lg px-12 py-5 shadow-glow-blue hover:shadow-glow-purple"
           >
             Get Started Now
           </button>

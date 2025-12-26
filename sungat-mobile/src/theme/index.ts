@@ -85,6 +85,13 @@ export const theme = {
       shadowRadius: 24,
       elevation: 10,
     },
+    brutal: {
+      shadowColor: "#000",
+      shadowOffset: { width: 4, height: 4 },
+      shadowOpacity: 1,
+      shadowRadius: 0,
+      elevation: 4,
+    },
   },
 };
 

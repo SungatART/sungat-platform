@@ -17,10 +17,12 @@ interface FilterGroup {
     step?: number;
 }
 
+type FilterValue = string | number | boolean | string[] | [number, number] | null | undefined;
+
 interface AdvancedFilterPanelProps {
     filters: FilterGroup[];
-    selectedFilters: Record<string, any>;
-    onFilterChange: (filterId: string, value: any) => void;
+    selectedFilters: Record<string, FilterValue>;
+    onFilterChange: (filterId: string, value: FilterValue) => void;
     onReset: () => void;
     onApply: () => void;
     resultCount?: number;
@@ -41,7 +43,7 @@ export function AdvancedFilterPanel({
         v => v !== null && v !== undefined && (Array.isArray(v) ? v.length > 0 : true)
     ).length;
 
-    const handleLocalChange = (filterId: string, value: any) => {
+    const handleLocalChange = (filterId: string, value: FilterValue) => {
         setLocalFilters(prev => ({ ...prev, [filterId]: value }));
     };
 
@@ -84,9 +86,14 @@ export function AdvancedFilterPanel({
                     />
 
                     {/* Panel */}
-                    <div className="absolute right-0 top-12 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border-2 border-black z-50 animate-slide-down">
+                    <div className="fixed inset-x-0 bottom-0 z-50 sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:w-96 w-full max-h-[90vh] sm:max-h-none bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border-t-2 sm:border-2 border-black animate-slide-up sm:animate-slide-down flex flex-col">
+                        {/* Mobile Pull Bar */}
+                        <div className="sm:hidden flex justify-center py-3">
+                            <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
+                        </div>
+
                         {/* Header */}
-                        <div className="p-4 border-b-2 border-gray-200 flex items-center justify-between bg-gray-50">
+                        <div className="p-4 border-b-2 border-gray-200 flex items-center justify-between bg-gray-50 rounded-t-3xl sm:rounded-t-2xl">
                             <h3 className="text-lg font-black text-gray-900">Advanced Filters</h3>
                             <button
                                 onClick={() => setIsOpen(false)}
@@ -97,7 +104,7 @@ export function AdvancedFilterPanel({
                         </div>
 
                         {/* Filter Groups */}
-                        <div className="max-h-96 overflow-y-auto custom-scrollbar p-4 space-y-6">
+                        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
                             {filters.map(filter => (
                                 <div key={filter.id} className="space-y-3">
                                     <h4 className="font-bold text-gray-900 text-sm uppercase tracking-wider">
@@ -108,18 +115,21 @@ export function AdvancedFilterPanel({
                                     {filter.type === 'checkbox' && filter.options && (
                                         <div className="space-y-2">
                                             {filter.options.map(option => {
-                                                const isChecked = (localFilters[filter.id] || []).includes(option.value);
+                                                const currentValues = localFilters[filter.id] as string[];
+                                                const isChecked = Array.isArray(currentValues) && currentValues.includes(option.value);
                                                 return (
                                                     <label
                                                         key={option.value}
-                                                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
+                                                        className="flex items-center gap-3 p-3 sm:p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
                                                     >
                                                         <div className="relative">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={isChecked}
                                                                 onChange={e => {
-                                                                    const current = localFilters[filter.id] || [];
+                                                                    const current = Array.isArray(localFilters[filter.id])
+                                                                        ? (localFilters[filter.id] as string[])
+                                                                        : [];
                                                                     const updated = e.target.checked
                                                                         ? [...current, option.value]
                                                                         : current.filter((v: string) => v !== option.value);
@@ -128,15 +138,15 @@ export function AdvancedFilterPanel({
                                                                 className="sr-only"
                                                             />
                                                             <div
-                                                                className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${isChecked
-                                                                        ? 'bg-black border-black'
-                                                                        : 'border-gray-300 group-hover:border-gray-400'
+                                                                className={`w-6 h-6 sm:w-5 sm:h-5 rounded border-2 flex items-center justify-center transition-all ${isChecked
+                                                                    ? 'bg-black border-black'
+                                                                    : 'border-gray-300 group-hover:border-gray-400'
                                                                     }`}
                                                             >
                                                                 {isChecked && <Check className="w-3 h-3 text-white" />}
                                                             </div>
                                                         </div>
-                                                        <span className="flex-1 text-sm font-medium text-gray-700 group-hover:text-black">
+                                                        <span className="flex-1 text-base sm:text-sm font-medium text-gray-700 group-hover:text-black">
                                                             {option.label}
                                                         </span>
                                                         {option.count !== undefined && (
@@ -158,7 +168,7 @@ export function AdvancedFilterPanel({
                                                 return (
                                                     <label
                                                         key={option.value}
-                                                        className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
+                                                        className="flex items-center gap-3 p-3 sm:p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
                                                     >
                                                         <div className="relative">
                                                             <input
@@ -168,17 +178,17 @@ export function AdvancedFilterPanel({
                                                                 className="sr-only"
                                                             />
                                                             <div
-                                                                className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${isSelected
-                                                                        ? 'border-black'
-                                                                        : 'border-gray-300 group-hover:border-gray-400'
+                                                                className={`w-6 h-6 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center transition-all ${isSelected
+                                                                    ? 'border-black'
+                                                                    : 'border-gray-300 group-hover:border-gray-400'
                                                                     }`}
                                                             >
                                                                 {isSelected && (
-                                                                    <div className="w-2.5 h-2.5 rounded-full bg-black" />
+                                                                    <div className="w-3 h-3 sm:w-2.5 sm:h-2.5 rounded-full bg-black" />
                                                                 )}
                                                             </div>
                                                         </div>
-                                                        <span className="flex-1 text-sm font-medium text-gray-700 group-hover:text-black">
+                                                        <span className="flex-1 text-base sm:text-sm font-medium text-gray-700 group-hover:text-black">
                                                             {option.label}
                                                         </span>
                                                     </label>
@@ -189,14 +199,14 @@ export function AdvancedFilterPanel({
 
                                     {/* Range Slider */}
                                     {filter.type === 'range' && (
-                                        <div className="space-y-3">
-                                            <div className="flex items-center justify-between text-sm">
+                                        <div className="space-y-4 sm:space-y-3">
+                                            <div className="flex items-center justify-between text-base sm:text-sm">
                                                 <span className="font-semibold text-gray-600">
-                                                    {localFilters[filter.id]?.[0] || filter.min || 0}
+                                                    {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[0] : filter.min || 0}
                                                 </span>
                                                 <span className="text-gray-400">to</span>
                                                 <span className="font-semibold text-gray-600">
-                                                    {localFilters[filter.id]?.[1] || filter.max || 100}
+                                                    {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
                                                 </span>
                                             </div>
                                             <input
@@ -204,12 +214,12 @@ export function AdvancedFilterPanel({
                                                 min={filter.min || 0}
                                                 max={filter.max || 100}
                                                 step={filter.step || 1}
-                                                value={localFilters[filter.id]?.[1] || filter.max || 100}
+                                                value={Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
                                                 onChange={e => {
                                                     const value = parseInt(e.target.value);
                                                     handleLocalChange(filter.id, [filter.min || 0, value]);
                                                 }}
-                                                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black"
+                                                className="w-full h-3 sm:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black"
                                             />
                                         </div>
                                     )}
@@ -217,9 +227,9 @@ export function AdvancedFilterPanel({
                                     {/* Select Dropdown */}
                                     {filter.type === 'select' && filter.options && (
                                         <select
-                                            value={localFilters[filter.id] || ''}
+                                            value={(localFilters[filter.id] as string | number) || ''}
                                             onChange={e => handleLocalChange(filter.id, e.target.value)}
-                                            className="w-full px-3 py-2 bg-white border-2 border-gray-200 rounded-lg font-medium text-gray-700 focus:border-black focus:outline-none transition-colors"
+                                            className="w-full px-4 py-3 sm:px-3 sm:py-2 bg-white border-2 border-gray-200 rounded-lg font-medium text-gray-700 focus:border-black focus:outline-none transition-colors text-base sm:text-sm"
                                         >
                                             <option value="">All</option>
                                             {filter.options.map(option => (
@@ -234,16 +244,16 @@ export function AdvancedFilterPanel({
                         </div>
 
                         {/* Footer */}
-                        <div className="p-4 border-t-2 border-gray-200 bg-gray-50 flex gap-3">
+                        <div className="p-4 pb-8 sm:pb-4 border-t-2 border-gray-200 bg-gray-50 flex gap-3">
                             <button
                                 onClick={handleReset}
-                                className="flex-1 px-4 py-2 bg-white border-2 border-gray-200 rounded-lg font-bold text-gray-700 hover:border-black hover:text-black transition-all"
+                                className="flex-1 px-4 py-3 sm:py-2 bg-white border-2 border-gray-200 rounded-lg font-bold text-gray-700 hover:border-black hover:text-black transition-all text-base sm:text-sm"
                             >
                                 Reset
                             </button>
                             <button
                                 onClick={handleApply}
-                                className="flex-1 px-4 py-2 bg-black text-white rounded-lg font-bold hover:bg-gray-900 transition-all"
+                                className="flex-1 px-4 py-3 sm:py-2 bg-black text-white rounded-lg font-bold hover:bg-gray-900 transition-all text-base sm:text-sm"
                             >
                                 Apply {resultCount !== undefined && `(${resultCount})`}
                             </button>

@@ -82,7 +82,7 @@ export function AgencyRoster({ onMessage }: AgencyRosterProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {roster.map((member) => (
-                    <div key={member.id} className="card group hover:border-black transition-all duration-300">
+                    <div key={member.id} className="glass-card group hover:border-black/20 transition-all duration-500">
                         {/* Header */}
                         <div className="p-4 flex items-start gap-4">
                             <img
@@ -106,7 +106,7 @@ export function AgencyRoster({ onMessage }: AgencyRosterProps) {
                         </div>
 
                         {/* Status Bar */}
-                        <div className="px-4 py-2 bg-gray-50 border-y border-gray-100 flex items-center justify-between">
+                        <div className="px-4 py-2 border-y border-gray-100/10 bg-white/5 flex items-center justify-between">
                             <div className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wide
                 ${member.status === 'booked' ? 'text-blue-600' :
                                     member.status === 'available' ? 'text-green-600' : 'text-gray-500'}`}>

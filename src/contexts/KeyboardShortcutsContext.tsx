@@ -1,4 +1,4 @@
-import { useEffect, useCallback, createContext, useContext, ReactNode } from 'react';
+import { useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
 
 type KeyboardShortcut = {
     key: string;
@@ -97,11 +97,22 @@ export function KeyboardShortcutsProvider({ children }: KeyboardShortcutsProvide
  */
 export function useKeyboardShortcut(shortcut: KeyboardShortcut) {
     const { registerShortcut } = useKeyboardShortcuts();
+    const actionRef = useRef(shortcut.action);
+
+    // Update ref when action changes
+    useEffect(() => {
+        actionRef.current = shortcut.action;
+    }, [shortcut.action]);
 
     useEffect(() => {
-        const unregister = registerShortcut(shortcut);
+        const stableShortcut = {
+            ...shortcut,
+            action: () => actionRef.current(),
+        };
+        const unregister = registerShortcut(stableShortcut);
         return unregister;
-    }, [shortcut.key, shortcut.action, registerShortcut]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [shortcut.key, shortcut.ctrlKey, shortcut.metaKey, shortcut.shiftKey, shortcut.altKey, registerShortcut]);
 }
 
 /**

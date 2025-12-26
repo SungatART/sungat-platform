@@ -257,111 +257,122 @@ export function ApplicationDetail({ application, onClose, onWithdraw, isProducer
     };
 
     return (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] overflow-y-auto">
-                <div className={`${getStatusColor(application.status)} text-white p-6 rounded-t-2xl`}>
-                    <h3 className="text-2xl font-black mb-2">{application.projectTitle}</h3>
-                    <p className="text-lg font-semibold opacity-90">{application.role}</p>
-                    <p className="text-sm opacity-75">{application.company}</p>
+        <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all"
+            onClick={onClose}
+        >
+            <div
+                className="bg-white rounded-t-[2.5rem] sm:rounded-3xl max-w-2xl w-full shadow-2xl max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col animate-slide-up sm:animate-scale-in border-t-2 sm:border-2 border-black"
+                onClick={(e) => e.stopPropagation()}
+            >
+                {/* Mobile Pull Bar */}
+                <div className={`${getStatusColor(application.status)} sm:hidden flex justify-center py-4`}>
+                    <div className="w-12 h-1.5 bg-white/40 rounded-full" />
                 </div>
 
-                <div className="p-6 space-y-6">
-                    <div className="grid grid-cols-2 gap-4">
+                <div className={`${getStatusColor(application.status)} text-white p-6 sm:p-8 relative`}>
+                    <button
+                        onClick={onClose}
+                        className="absolute top-4 right-4 p-2 bg-black/20 hover:bg-black/40 rounded-full transition-all text-white"
+                        aria-label="Close"
+                    >
+                        <XCircle className="w-6 h-6" />
+                    </button>
+                    <div className="inline-block px-3 py-1 bg-black/20 backdrop-blur-md rounded-lg text-[10px] font-black uppercase tracking-[0.2em] mb-3">
+                        {application.status}
+                    </div>
+                    <h3 className="text-3xl sm:text-4xl font-black mb-2 tracking-tighter uppercase leading-none">{application.projectTitle}</h3>
+                    <p className="text-lg font-bold opacity-90 italic">Role: {application.role}</p>
+                    <p className="text-sm font-black uppercase tracking-widest opacity-75">{application.company}</p>
+                </div>
+
+                <div className="p-6 sm:p-8 space-y-8 overflow-y-auto flex-1">
+                    <div className="grid grid-cols-2 gap-6 pb-6 border-b border-gray-100">
                         <div>
-                            <p className="text-sm text-gray-500 mb-1">Applied Date</p>
-                            <p className="font-semibold text-gray-900">
-                                {application.appliedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Applied Date</p>
+                            <p className="text-lg font-black text-black">
+                                {application.appliedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </p>
                         </div>
                         {application.deadline && (
                             <div>
-                                <p className="text-sm text-gray-500 mb-1">Deadline</p>
-                                <p className="font-semibold text-gray-900">
-                                    {application.deadline.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Decision Deadline</p>
+                                <p className="text-lg font-black text-black">
+                                    {application.deadline.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                 </p>
                             </div>
                         )}
                     </div>
 
                     {application.nextStep && (
-                        <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
-                            <p className="text-sm font-semibold text-blue-900 mb-1">Next Step</p>
-                            <p className="text-blue-800">{application.nextStep}</p>
+                        <div className="bg-yellow-50 border-2 border-black p-5 rounded-2xl shadow-brutal active:shadow-none transition-all">
+                            <p className="text-[10px] font-black text-yellow-800 uppercase tracking-widest mb-1">Action Required / Next Step</p>
+                            <p className="font-bold text-black text-lg">{application.nextStep}</p>
                         </div>
                     )}
 
-                    {application.contactPerson && (
-                        <div>
-                            <p className="text-sm text-gray-500 mb-1">Contact Person</p>
-                            <p className="font-semibold text-gray-900">{application.contactPerson}</p>
-                        </div>
-                    )}
-
-                    {application.notes && (
-                        <div>
-                            <p className="text-sm text-gray-500 mb-2">Notes</p>
-                            <div className="bg-gray-50 p-4 rounded-lg">
-                                <p className="text-gray-700">{application.notes}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                        {application.contactPerson && (
+                            <div>
+                                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Primary Contact</h4>
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center font-black text-black">
+                                        {application.contactPerson.charAt(0)}
+                                    </div>
+                                    <p className="font-black text-black leading-tight uppercase">{application.contactPerson}</p>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        )}
 
-                    <div className="pt-4 border-t border-gray-200">
-                        <p className="text-sm text-gray-500 mb-2">Status</p>
-                        <span className={`inline-block px-4 py-2 rounded-full text-sm font-bold ${application.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                            application.status === 'rejected' ? 'bg-red-100 text-red-800' :
-                                application.status === 'shortlisted' ? 'bg-purple-100 text-purple-800' :
-                                    application.status === 'reviewing' ? 'bg-blue-100 text-blue-800' :
-                                        'bg-yellow-100 text-yellow-800'
-                            }`}>
-                            {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
-                        </span>
+                        {application.notes && (
+                            <div className="sm:col-span-2">
+                                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Submission Notes</h4>
+                                <div className="bg-gray-50 p-5 rounded-2xl border-2 border-gray-100 italic font-medium text-gray-600 leading-relaxed shadow-inner">
+                                    "{application.notes}"
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                <div className="p-6 bg-gray-50 rounded-b-2xl flex gap-3">
-                    <button
-                        onClick={onClose}
-                        className="px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
-                    >
-                        Close
-                    </button>
-                    {!isProducer && ['pending', 'reviewing'].includes(application.status) && (
+                <div className="p-6 sm:p-8 bg-gray-50 border-t-2 border-black flex flex-col sm:flex-row gap-4">
+                    {!isProducer && ['pending', 'reviewing', 'shortlisted'].includes(application.status) && (
                         <button
                             onClick={onWithdraw}
-                            className="px-4 py-3 bg-red-500 text-white font-semibold rounded-xl hover:bg-red-600 transition-colors"
+                            className="flex-1 py-4 bg-white border-2 border-red-500 text-red-500 font-black uppercase tracking-widest text-xs rounded-xl hover:bg-red-50 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none"
                         >
                             Withdraw
                         </button>
                     )}
                     {isProducer && onUpdateStatus && (
-                        <>
+                        <div className="flex flex-1 gap-2">
                             <button
                                 onClick={() => onUpdateStatus('rejected')}
-                                className="px-4 py-3 bg-red-100 text-red-700 font-semibold rounded-xl hover:bg-red-200 transition-colors"
+                                className="flex-1 py-4 bg-white border-2 border-black text-black font-black uppercase tracking-widest text-[10px] rounded-xl hover:bg-gray-100 transition-all shadow-brutal active:translate-y-0.5"
                             >
                                 Reject
                             </button>
                             <button
                                 onClick={() => onUpdateStatus('shortlisted')}
-                                className="px-4 py-3 bg-purple-100 text-purple-700 font-semibold rounded-xl hover:bg-purple-200 transition-colors"
+                                className="flex-1 py-4 bg-purple-600 text-white font-black uppercase tracking-widest text-[10px] rounded-xl border-2 border-black transition-all shadow-brutal active:translate-y-0.5"
                             >
                                 Shortlist
                             </button>
                             <button
                                 onClick={() => onUpdateStatus('accepted')}
-                                className="px-4 py-3 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors"
+                                className="flex-2 py-4 bg-green-500 text-white font-black uppercase tracking-widest text-[10px] rounded-xl border-2 border-black transition-all shadow-brutal active:translate-y-0.5"
                             >
-                                Accept
+                                Hire / Accept
                             </button>
-                        </>
+                        </div>
                     )}
                     {application.contactPerson && (
                         <button
                             onClick={() => onMessage?.(application.company, application.projectTitle)}
-                            className="flex-1 px-4 py-3 bg-black text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors"
+                            className="flex-1 py-4 bg-black text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-gray-800 transition-all shadow-brutal active:translate-y-0.5 active:shadow-none border-2 border-black flex items-center justify-center gap-2"
                         >
-                            Send Message
+                            <MessageCircle className="w-5 h-5" />
+                            Send Direct Message
                         </button>
                     )}
                 </div>
