@@ -34,6 +34,7 @@ export default function HomeScreen({ navigation }: Props) {
     const [refreshing, setRefreshing] = useState(false);
     const [talentProfile, setTalentProfile] = useState<TalentProfile | null>(null);
     const [completionStats, setCompletionStats] = useState({ completed: 0, total: 5, percentage: 0 });
+    const [agencyMode, setAgencyMode] = useState(false);
 
     useEffect(() => {
         if (profile?.role === 'production_house') {
@@ -184,6 +185,13 @@ export default function HomeScreen({ navigation }: Props) {
                                 <Typography variant="h1" color={theme.colors.white} bold style={styles.welcomeText}>
                                     Welcome, {profile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'Artist'}
                                 </Typography>
+                                <View style={styles.heroTaglineContainer}>
+                                    <Typography variant="body" color="rgba(255,255,255,0.9)" style={styles.heroTaglineText}>
+                                        "The stories we tell define us.{"\n"}
+                                        The lessons we learn inspire us.{"\n"}
+                                        The ideas that we share ignite us."
+                                    </Typography>
+                                </View>
                             </View>
 
                             <View style={styles.headerActions}>
@@ -352,6 +360,21 @@ export default function HomeScreen({ navigation }: Props) {
                         </View>
                     </View>
                 )}
+
+                {/* Mobile Footer */}
+                <View style={styles.footer}>
+                    <Logo variant="gold" size={scale(100)} showText={false} style={styles.footerLogo} />
+                    <View style={styles.footerTaglineBorder}>
+                        <Typography variant="caption" color={theme.colors.gray[400]} style={styles.footerTagline}>
+                            "The stories we tell define us.{"\n"}
+                            The lessons we learn inspire us.{"\n"}
+                            The ideas that we share ignite us."
+                        </Typography>
+                    </View>
+                    <Typography variant="label" color={theme.colors.gray[500]} style={styles.copyright}>
+                        © 2024 SUNGAT. ALL RIGHTS RESERVED.
+                    </Typography>
+                </View>
             </ScrollView>
         </Layout>
     );
@@ -608,5 +631,44 @@ const styles = StyleSheet.create({
     },
     publicContent: {
         flex: 1,
-    }
+    },
+    heroTaglineContainer: {
+        borderLeftWidth: 2,
+        borderLeftColor: '#3B82F6',
+        paddingLeft: scale(16),
+        marginTop: verticalScale(12),
+        maxWidth: '90%',
+    },
+    heroTaglineText: {
+        fontSize: scale(14),
+        fontStyle: 'italic',
+        lineHeight: scale(22),
+        fontWeight: '300',
+        letterSpacing: 0.5,
+    },
+    footer: {
+        marginTop: verticalScale(60),
+        paddingHorizontal: scale(25),
+        paddingBottom: verticalScale(40),
+        alignItems: 'flex-start',
+    },
+    footerLogo: {
+        opacity: 0.6,
+        marginBottom: verticalScale(15),
+    },
+    footerTaglineBorder: {
+        borderLeftWidth: 1,
+        borderLeftColor: 'rgba(59, 130, 246, 0.3)',
+        paddingLeft: scale(12),
+        marginBottom: verticalScale(20),
+    },
+    footerTagline: {
+        fontStyle: 'italic',
+        lineHeight: scale(18),
+        fontWeight: '300',
+    },
+    copyright: {
+        fontSize: scale(9),
+        opacity: 0.5,
+    },
 });
