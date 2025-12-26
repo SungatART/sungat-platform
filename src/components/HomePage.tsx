@@ -70,7 +70,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
           <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-b from-void/20 via-transparent to-void" />
         </div>
 
-        <Spotlight className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" size={800} color="rgba(59, 130, 246, 0.15)">
+        <Spotlight className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" size={800} color="rgba(59, 130, 246, 0.2)">
           <div className="space-y-8 max-w-5xl mx-auto">
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60 mb-6 uppercase drop-shadow-2xl">
               Pakistan's Premier <br />
