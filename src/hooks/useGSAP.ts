@@ -308,3 +308,43 @@ export function useHorizontalScroll(
     });
   }, [containerRef, itemsRef]);
 }
+
+/**
+ * Reveal text word by word with a smooth slide and fade
+ */
+export function useWordReveal(ref: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    if (!ref.current) return;
+
+    const element = ref.current;
+    const text = element.textContent || "";
+    const words = text.split(" ");
+
+    element.innerHTML = words
+      .map(
+        (word) =>
+          `<span class="word-wrapper inline-block overflow-hidden"><span class="word inline-block">${word}&nbsp;</span></span>`
+      )
+      .join("");
+
+    gsap.fromTo(
+      element.querySelectorAll(".word"),
+      {
+        y: "100%",
+        opacity: 0,
+      },
+      {
+        y: "0%",
+        opacity: 1,
+        duration: 0.8,
+        ease: "power4.out",
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: element,
+          start: "top 90%",
+          toggleActions: "play none none reverse",
+        },
+      }
+    );
+  }, [ref]);
+}

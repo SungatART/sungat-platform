@@ -769,6 +769,16 @@ body {
   animation: grain-slow 3s steps(3) infinite;
 }
 
+@keyframes border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.animate-border-beam {
+  animation: border-beam var(--duration) linear infinite;
+}
+
 .shadow-glow-blue {
   box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
 }

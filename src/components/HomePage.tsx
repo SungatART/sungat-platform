@@ -1,7 +1,8 @@
-import { Search, Users, MapPin, Building2, ArrowRight, Star, Clapperboard, CheckCircle2 } from 'lucide-react';
+import { Search, Users, MapPin, Building2, Star, Clapperboard, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Spotlight, SpotlightGrid } from './Spotlight';
+import { BorderBeam } from './BorderBeam';
 import { useRef } from 'react';
-import { useScrollReveal, useStaggerCards } from '../hooks/useGSAP';
+import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton } from '../hooks/useGSAP';
 
 interface HomePageProps {
   onViewChange: (view: string) => void;
@@ -9,11 +10,17 @@ interface HomePageProps {
 
 export function HomePage({ onViewChange }: HomePageProps) {
   const heroRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const taglineRef = useRef<HTMLParagraphElement>(null);
+  const scoutBtnRef = useRef<HTMLButtonElement>(null);
   const featuresRef = useRef<HTMLDivElement>(null);
 
-  // Initialize scroll animations
+  // Initialize animations
   useScrollReveal();
   useStaggerCards(featuresRef);
+  useWordReveal(titleRef);
+  useWordReveal(taglineRef);
+  useMagneticButton(scoutBtnRef);
 
   const features = [
     {
@@ -68,36 +75,57 @@ export function HomePage({ onViewChange }: HomePageProps) {
           </video>
           {/* Spotlight Effect Overlay */}
           <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-b from-void/20 via-transparent to-void" />
+
+          {/* Cinematic Overlay UI */}
+          <div className="absolute top-10 left-10 z-30 hidden lg:block">
+            <div className="flex items-center gap-3 text-white/20 font-bold tracking-[0.2em] text-xs uppercase">
+              <div className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
+              REC: LIVE SCENE 01
+            </div>
+          </div>
+          <div className="absolute bottom-10 right-10 z-30 hidden lg:block">
+            <div className="text-white/20 font-bold tracking-[0.2em] text-xs uppercase">
+              SNGT_PLTFRM_V2.0.4
+            </div>
+          </div>
         </div>
 
         <Spotlight className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" size={800} color="rgba(59, 130, 246, 0.2)">
           <div className="space-y-8 max-w-5xl mx-auto">
-            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60 mb-6 uppercase drop-shadow-2xl">
+            <h1 ref={titleRef} className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-white mb-6 uppercase drop-shadow-2xl">
               Pakistan's Premier <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Media Hub</span>
             </h1>
 
-            <div className="space-y-2 mb-8">
-              <p className="text-xl sm:text-2xl text-white/90 font-light tracking-wider leading-relaxed italic border-l-2 border-electric-blue pl-6 py-2 max-w-2xl mx-auto text-left lg:text-center lg:border-l-0 lg:pl-0">
-                "The stories we tell define us.<br />
-                The lessons we learn inspire us.<br />
-                The ideas that we share ignite us."
+            <div className="space-y-4 mb-8">
+              <p ref={taglineRef} className="text-xl sm:text-2xl text-white/90 font-light tracking-wider leading-relaxed italic border-l-2 border-electric-blue pl-6 py-2 max-w-2xl mx-auto text-left lg:text-center lg:border-l-0 lg:pl-0">
+                The stories we tell define us. The lessons we learn inspire us. The ideas that we share ignite us.
               </p>
             </div>
 
             {/* Cinematic Search Bar */}
             <div className="max-w-2xl mx-auto relative group mt-12">
-              <div className="absolute -inset-1 bg-gradient-to-r from-electric-blue to-talent-purple rounded-2xl opacity-20 group-hover:opacity-40 blur transition duration-500" />
-              <div className="relative flex items-center bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-2 transition-all duration-300 hover:bg-white/10 hover:border-white/20 hover:shadow-glow-blue">
-                <div className="pl-4">
-                  <Search className="w-6 h-6 text-gray-400 group-hover:text-electric-blue transition-colors" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-electric-blue to-talent-purple rounded-2xl opacity-10 group-hover:opacity-30 blur transition duration-700" />
+              <BorderBeam size={200} duration={12} delay={0} />
+
+              <div className="relative flex items-center bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-2 transition-all duration-500 hover:border-white/30 hover:shadow-2xl">
+                <div className="pl-4 flex items-center gap-2">
+                  <Search className="w-5 h-5 text-gray-400 group-focus-within:text-electric-blue transition-colors" />
                 </div>
                 <input
                   type="text"
-                  placeholder="Search talent, roles, or production houses..."
-                  className="w-full bg-transparent border-none text-white placeholder-gray-400 focus:ring-0 text-lg px-4 py-3"
+                  placeholder="Seach talent, roles, production houses..."
+                  className="w-full bg-transparent border-none text-white placeholder-gray-500 focus:ring-0 text-lg px-4 py-3"
                 />
-                <button className="bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 hover:scale-105">
+
+                <div className="hidden sm:flex items-center gap-2 mr-2 px-2 py-1 bg-white/5 rounded-md border border-white/10">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">⌘ K</span>
+                </div>
+
+                <button
+                  ref={scoutBtnRef}
+                  className="bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                >
                   Scout
                 </button>
               </div>
@@ -150,14 +178,15 @@ export function HomePage({ onViewChange }: HomePageProps) {
                   delay: "delay-200"
                 }
               ].map((prop, i) => (
-                <div key={i} className={`card-glass p-8 sm:p-10 text-center group hover:bg-white/5 transition-all duration-500 ease-out ${prop.delay} flex-1 hover:flex-[1.4] min-w-0 flex flex-col items-center justify-center`}>
-                  <div className={`w-20 h-20 sm:w-24 sm:h-24 mb-8 rounded-full bg-gradient-to-br ${prop.gradient} p-[2px] shadow-glow-blue group-hover:scale-110 transition-transform duration-500`}>
+                <div key={i} className={`card-glass p-8 sm:p-10 text-center group relative overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${prop.delay} flex-1 hover:flex-[1.6] min-w-0 flex flex-col items-center justify-center`}>
+                  {i === 1 && <BorderBeam size={250} duration={10} colorFrom="#8b5cf6" colorTo="#3b82f6" />}
+                  <div className={`w-20 h-20 sm:w-24 sm:h-24 mb-8 rounded-full bg-gradient-to-br ${prop.gradient} p-[2px] shadow-glow-blue group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
                     <div className="w-full h-full rounded-full bg-black/80 flex items-center justify-center backdrop-blur-xl">
                       <prop.icon className="w-10 h-10 text-white" />
                     </div>
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 uppercase tracking-wide whitespace-nowrap">{prop.title}</h3>
-                  <p className="text-gray-400 leading-relaxed text-base sm:text-lg line-clamp-3 group-hover:text-gray-200">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 uppercase tracking-wide whitespace-nowrap group-hover:text-electric-blue transition-colors">{prop.title}</h3>
+                  <p className="text-gray-400 leading-relaxed text-base sm:text-lg line-clamp-3 group-hover:text-gray-200 transition-colors">
                     {prop.description}
                   </p>
                 </div>
@@ -221,7 +250,9 @@ export function HomePage({ onViewChange }: HomePageProps) {
                   </div>
 
                   {/* Glass Border Effect */}
-                  <div className="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-white/20 transition-colors duration-300"></div>
+                  <div className="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-white/40 transition-colors duration-500"></div>
+                  <div className="absolute inset-0 bg-gradient-to-tr from-electric-blue/5 to-talent-purple/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                  <BorderBeam className="opacity-0 group-hover:opacity-100 transition-opacity duration-500" size={150} duration={8} />
 
                   {/* Content */}
                   <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end">
