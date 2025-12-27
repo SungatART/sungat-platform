@@ -5,6 +5,7 @@ import { TalentProfileEditor } from './TalentProfileEditor';
 import { LocationProfileEditor } from './LocationProfileEditor';
 import { ProductionProfileEditor } from './ProductionProfileEditor';
 import { SkeletonProfileLoader } from './Skeleton';
+import { ProfileCompletionWidget } from './ProfileCompletion';
 
 type ProfileType = 'talent' | 'location' | 'production' | null;
 
@@ -52,7 +53,6 @@ export function ProfileDashboard() {
   }
 
   if (!user) {
-    // ... rest of the code
     return (
       <div className="flex-1 flex items-center justify-center p-8 bg-white font-montserrat">
         <div className="text-center max-w-md">
@@ -88,6 +88,13 @@ export function ProfileDashboard() {
           </p>
         </div>
 
+        {/* Profile Completion Widget */}
+        {profile && (
+          <div className="mb-12 animate-fade-in-up">
+            <ProfileCompletionWidget profile={profile} userType={profile.role} />
+          </div>
+        )}
+
         {/* Profile Type Cards */}
         {visibleProfileTypes.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16 justify-center">
@@ -105,6 +112,7 @@ export function ProfileDashboard() {
                     <button
                       onClick={() => setActiveEditor(profileType.type)}
                       className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      aria-label={`Edit ${profileType.title}`}
                     >
                       <Edit className="w-5 h-5 text-gray-700" />
                     </button>

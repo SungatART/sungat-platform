@@ -217,13 +217,21 @@ export type Database = {
           id: string;
           user_id: string;
           title: string;
-          content: string;
+          message: string;
           type: string;
-          is_read: boolean;
+          read: boolean;
           link: string | null;
           created_at: string;
         };
+        Insert: Omit<
+          Database["public"]["Tables"]["notifications"]["Row"],
+          "id" | "created_at"
+        >;
+        Update: Partial<
+          Database["public"]["Tables"]["notifications"]["Insert"]
+        >;
       };
+
       conversations: {
         Row: {
           id: string;

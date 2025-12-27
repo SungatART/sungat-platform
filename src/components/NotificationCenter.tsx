@@ -1,191 +1,113 @@
-import { useState } from 'react';
-import { Bell, X, Check, MessageSquare, Calendar, Briefcase, Star, Clock } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
-
-interface Notification {
-    id: string;
-    type: 'message' | 'application' | 'event' | 'system';
-    title: string;
-    message: string;
-    timestamp: Date;
-    read: boolean;
-    actionUrl?: string;
-}
+import { useState, useRef, useEffect } from 'react';
+import { Bell, MessageSquare, Heart, Info, Calendar, Check, Briefcase } from 'lucide-react';
+import { useNotifications } from '../contexts/NotificationContext';
+import { formatDistanceToNow } from 'date-fns';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export function NotificationCenter() {
-    const { user } = useAuth();
+    const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
     const [isOpen, setIsOpen] = useState(false);
-    const [notifications, setNotifications] = useState<Notification[]>([
-        {
-            id: '1',
-            type: 'application',
-            title: 'Application Update',
-            message: 'Your application for "Midnight Dreams" has been shortlisted!',
-            timestamp: new Date(Date.now() - 3600000),
-            read: false,
-        },
-        {
-            id: '2',
-            type: 'message',
-            title: 'New Message',
-            message: 'Farooq Mannan sent you a message',
-            timestamp: new Date(Date.now() - 7200000),
-            read: false,
-        },
-        {
-            id: '3',
-            type: 'event',
-            title: 'Upcoming Audition',
-            message: 'Your audition for "Urban Tales" is tomorrow at 2 PM',
-            timestamp: new Date(Date.now() - 86400000),
-            read: true,
-        },
-    ]);
+    const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const unreadCount = notifications.filter(n => !n.read).length;
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setIsOpen(false);
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
-    const markAsRead = (id: string) => {
-        setNotifications(prev =>
-            prev.map(n => (n.id === id ? { ...n, read: true } : n))
-        );
-    };
-
-    const markAllAsRead = () => {
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    };
-
-    const deleteNotification = (id: string) => {
-        setNotifications(prev => prev.filter(n => n.id !== id));
-    };
-
-    const getIcon = (type: Notification['type']) => {
-        switch (type) {
-            case 'message':
-                return <MessageSquare className="w-5 h-5 text-blue-600" />;
-            case 'application':
-                return <Briefcase className="w-5 h-5 text-purple-600" />;
-            case 'event':
-                return <Calendar className="w-5 h-5 text-green-600" />;
-            case 'system':
-                return <Star className="w-5 h-5 text-yellow-600" />;
+    const handleNotificationClick = async (id: string, link: string | null) => {
+        await markAsRead(id);
+        setIsOpen(false);
+        if (link) {
+            window.location.href = link;
         }
     };
 
-    const formatTimestamp = (date: Date) => {
-        const now = new Date();
-        const diff = now.getTime() - date.getTime();
-        const minutes = Math.floor(diff / 60000);
-        const hours = Math.floor(diff / 3600000);
-        const days = Math.floor(diff / 86400000);
-
-        if (minutes < 60) return `${minutes}m ago`;
-        if (hours < 24) return `${hours}h ago`;
-        return `${days}d ago`;
+    const getIcon = (type: string) => {
+        switch (type) {
+            case 'like': return <Heart className="w-4 h-4 text-red-500" />;
+            case 'comment': return <MessageSquare className="w-4 h-4 text-blue-500" />;
+            case 'booking': return <Calendar className="w-4 h-4 text-green-500" />;
+            case 'application': return <Briefcase className="w-4 h-4 text-purple-500" />;
+            case 'system': return <Info className="w-4 h-4 text-gray-500" />;
+            default: return <Info className="w-4 h-4 text-gray-500" />;
+        }
     };
 
-    if (!user) return null;
-
     return (
-        <div className="relative">
-            {/* Notification Bell */}
+        <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative p-2 text-gray-700 hover:text-black transition-colors rounded-lg hover:bg-gray-100"
+                className="relative p-2 text-gray-400 hover:text-white transition-colors rounded-full hover:bg-white/10"
                 aria-label="Notifications"
             >
-                <Bell className="w-6 h-6" />
+                <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
-                        {unreadCount > 9 ? '9+' : unreadCount}
+                    <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-black">
+                        {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                 )}
             </button>
 
-            {/* Notification Panel */}
-            {isOpen && (
-                <>
-                    {/* Backdrop */}
-                    <div
-                        className="fixed inset-0 z-40"
-                        onClick={() => setIsOpen(false)}
-                    />
-
-                    {/* Panel */}
-                    <div className="absolute right-0 top-12 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border-2 border-black z-50 animate-slide-down overflow-hidden">
-                        {/* Header */}
-                        <div className="p-4 border-b-2 border-gray-200 bg-gray-50">
-                            <div className="flex items-center justify-between mb-2">
-                                <h3 className="text-lg font-black text-gray-900">Notifications</h3>
-                                <button
-                                    onClick={() => setIsOpen(false)}
-                                    className="p-1 hover:bg-gray-200 rounded-lg transition-colors"
-                                >
-                                    <X className="w-5 h-5" />
-                                </button>
-                            </div>
+            <AnimatePresence>
+                {isOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.2 }}
+                        className="absolute right-0 mt-2 w-80 md:w-96 bg-gray-900 border border-gray-800 rounded-xl shadow-xl overflow-hidden z-50 origin-top-right backdrop-blur-xl"
+                    >
+                        <div className="p-4 border-b border-gray-800 flex items-center justify-between bg-black/50">
+                            <h3 className="font-semibold text-white">Notifications</h3>
                             {unreadCount > 0 && (
                                 <button
                                     onClick={markAllAsRead}
-                                    className="text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors"
+                                    className="text-xs text-tv-green hover:text-green-400 flex items-center gap-1 font-medium transition-colors"
                                 >
-                                    Mark all as read
+                                    <Check className="w-3 h-3" />
+                                    Mark all read
                                 </button>
                             )}
                         </div>
 
-                        {/* Notifications List */}
-                        <div className="max-h-96 overflow-y-auto custom-scrollbar">
+                        <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
                             {notifications.length === 0 ? (
-                                <div className="p-8 text-center">
-                                    <Bell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                                    <p className="text-gray-500 font-semibold">No notifications</p>
-                                    <p className="text-sm text-gray-400 mt-1">You're all caught up!</p>
+                                <div className="p-8 text-center text-gray-500">
+                                    <Bell className="w-8 h-8 mx-auto mb-3 opacity-20" />
+                                    <p className="text-sm">No notifications yet</p>
                                 </div>
                             ) : (
-                                <div className="divide-y divide-gray-100">
-                                    {notifications.map(notification => (
+                                <div className="divide-y divide-gray-800/50">
+                                    {notifications.map((notification) => (
                                         <div
                                             key={notification.id}
-                                            className={`p-4 transition-all hover:bg-gray-50 group ${!notification.read ? 'bg-blue-50/50' : ''
+                                            onClick={() => handleNotificationClick(notification.id, notification.link)}
+                                            className={`p-4 hover:bg-white/5 transition-colors cursor-pointer relative group ${!notification.read ? 'bg-white/[0.02]' : ''
                                                 }`}
                                         >
+                                            {!notification.read && (
+                                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-tv-green" />
+                                            )}
+
                                             <div className="flex gap-3">
-                                                {/* Icon */}
-                                                <div className="flex-shrink-0 mt-1">
+                                                <div className="mt-1 p-2 bg-gray-800 rounded-lg h-fit">
                                                     {getIcon(notification.type)}
                                                 </div>
-
-                                                {/* Content */}
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <h4 className="font-bold text-gray-900 text-sm">
-                                                            {notification.title}
-                                                        </h4>
-                                                        <button
-                                                            onClick={() => deleteNotification(notification.id)}
-                                                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-gray-200 rounded"
-                                                        >
-                                                            <X className="w-4 h-4 text-gray-500" />
-                                                        </button>
-                                                    </div>
-                                                    <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+                                                <div className="flex-1">
+                                                    <p className="text-sm font-medium text-white mb-1 group-hover:text-tv-green transition-colors">
+                                                        {notification.title}
+                                                    </p>
+                                                    <p className="text-xs text-gray-400 mb-2 line-clamp-2">
                                                         {notification.message}
                                                     </p>
-                                                    <div className="flex items-center gap-3 mt-2">
-                                                        <span className="text-xs text-gray-500 flex items-center gap-1">
-                                                            <Clock className="w-3 h-3" />
-                                                            {formatTimestamp(notification.timestamp)}
-                                                        </span>
-                                                        {!notification.read && (
-                                                            <button
-                                                                onClick={() => markAsRead(notification.id)}
-                                                                className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors flex items-center gap-1"
-                                                            >
-                                                                <Check className="w-3 h-3" />
-                                                                Mark as read
-                                                            </button>
-                                                        )}
-                                                    </div>
+                                                    <p className="text-[10px] text-gray-600 font-medium uppercase tracking-wider">
+                                                        {notification.created_at ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true }) : 'Just now'}
+                                                    </p>
                                                 </div>
                                             </div>
                                         </div>
@@ -193,18 +115,9 @@ export function NotificationCenter() {
                                 </div>
                             )}
                         </div>
-
-                        {/* Footer */}
-                        {notifications.length > 0 && (
-                            <div className="p-3 border-t-2 border-gray-200 bg-gray-50">
-                                <button className="w-full text-sm font-bold text-gray-700 hover:text-black transition-colors text-center">
-                                    View all notifications
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </>
-            )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

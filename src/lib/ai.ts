@@ -1,19 +1,181 @@
-// OpenAI integration removed for security - API keys should not be in client-side code
-// All functions now use intelligent fallback logic
-// For production, implement a backend API proxy to handle OpenAI calls securely
+// OpenAI integration removed for security - client-side heuristics used instead
+// These functions provide "magical" experience without backend API costs
+
+interface ParsedProfile {
+  bio: string;
+  email?: string;
+  phone?: string;
+  skills: string[];
+  experience_years: number;
+  languages: string[];
+}
 
 export async function enhanceBio(
   currentBio: string,
   category: string,
   skills: string[]
 ): Promise<string> {
-  // Intelligent bio enhancement using template-based logic
-  const skillsList = skills.slice(0, 3).join(", ");
-  const enhancedBio = currentBio.trim()
-    ? `${currentBio} | Professional ${category} specializing in ${skillsList}.`
-    : `Experienced ${category} with expertise in ${skillsList}. Passionate about delivering exceptional results and bringing creative visions to life.`;
+  // Simulate AI thinking time
+  await new Promise((resolve) => setTimeout(resolve, 1500));
 
-  return enhancedBio;
+  const skillsList = skills.slice(0, 5).join(", ");
+  const intro = currentBio.trim()
+    ? currentBio
+    : `I am a passionate ${category} dedicated to my craft.`;
+
+  const templates = [
+    `${intro} With expertise in ${skillsList}, I bring a unique creative vision to every project.`,
+    `Professional ${category} specialized in ${skillsList}. ${intro} Committed to delivering excellence and pushing creative boundaries.`,
+    `${intro} My work focuses on ${skillsList}, ensuring high-quality results for clients who value professionalism and creativity.`,
+  ];
+
+  return templates[Math.floor(Math.random() * templates.length)];
+}
+
+export async function parseResumeText(text: string): Promise<ParsedProfile> {
+  // Simulate processing time
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+
+  const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/gi;
+  const phoneRegex = /(?:\+92|0)?3\d{2}[-\s]?\d{7}/g;
+  const experienceRegex = /(\d+)[\s+]?(?:year|yr)s?/i;
+
+  const emails = text.match(emailRegex);
+  const phones = text.match(phoneRegex);
+  const expMatch = text.match(experienceRegex);
+
+  // Common skills dictionary for extraction
+  const commonSkills = [
+    "Acting",
+    "Modeling",
+    "Dancing",
+    "Singing",
+    "Voice Over",
+    "Comedy",
+    "Drama",
+    "Action",
+    "Method Acting",
+    "Improvisation",
+    "Directing",
+    "Editing",
+    "Cinematography",
+    "Photography",
+    "Makeup",
+    "Styling",
+    "Writing",
+    "Scriptwriting",
+    "Production",
+  ];
+
+  const foundSkills = commonSkills.filter((skill) =>
+    text.toLowerCase().includes(skill.toLowerCase())
+  );
+
+  const commonLanguages = [
+    "English",
+    "Urdu",
+    "Punjabi",
+    "Sindhi",
+    "Pashto",
+    "Balochi",
+  ];
+  const foundLanguages = commonLanguages.filter((lang) =>
+    text.toLowerCase().includes(lang.toLowerCase())
+  );
+
+  // Auto-generate a bio summary from the text
+  const sentences = text
+    .split(/[.\n]+/)
+    .filter((s) => s.length > 20)
+    .slice(0, 3);
+  const bioSummary = sentences.join(". ") + ".";
+
+  return {
+    bio: bioSummary.length > 50 ? bioSummary : "",
+    email: emails ? emails[0] : undefined,
+    phone: phones ? phones[0] : undefined,
+    skills: foundSkills,
+    experience_years: expMatch ? parseInt(expMatch[1]) : 0,
+    languages: foundLanguages,
+  };
+}
+
+export async function suggestSkills(role: string): Promise<string[]> {
+  const skillsMap: Record<string, string[]> = {
+    actor: [
+      "Method Acting",
+      "Improvisation",
+      "Voice Modulation",
+      "Action Stunts",
+      "Drama",
+      "Comedy",
+      "Memorization",
+    ],
+    model: [
+      "Runway Walk",
+      "Posing",
+      "Commercial Modeling",
+      "High Fashion",
+      "Fitness",
+      "Editorial",
+    ],
+    musician: [
+      "Vocals",
+      "Guitar",
+      "Piano",
+      "Drumming",
+      "Music Theory",
+      "Composition",
+      "Audio Engineering",
+    ],
+    dancer: [
+      "Contemporary",
+      "Ballet",
+      "Hip Hop",
+      "Classical (Kathak)",
+      "Salsa",
+      "Choreography",
+    ],
+    voice_artist: [
+      "Voice Acting",
+      "Dubbing",
+      "Narration",
+      "Character Voices",
+      "Audiobook Reading",
+    ],
+    editor: [
+      "Adobe Premiere",
+      "DaVinci Resolve",
+      "Color Grading",
+      "Sound Design",
+      "Motion Graphics",
+    ],
+    director: [
+      "Storyboarding",
+      "Team Leadership",
+      "Cinematography",
+      "Script Breakdown",
+      "Visual Storytelling",
+    ],
+    default: [
+      "Communication",
+      "Teamwork",
+      "Punctuality",
+      "Professionalism",
+      "Creative Problem Solving",
+    ],
+  };
+
+  const normalizedRole = role.toLowerCase().split(" ")[0]; // simple match
+  const specificSkills = Object.keys(skillsMap).find((k) =>
+    normalizedRole.includes(k)
+  )
+    ? skillsMap[
+        Object.keys(skillsMap).find((k) => normalizedRole.includes(k)) as string
+      ]
+    : skillsMap.default;
+
+  return specificSkills;
 }
 
 export async function generateCreativeIdeas(role: string): Promise<string[]> {

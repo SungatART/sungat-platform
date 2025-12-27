@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
+import { ProfileBuilderWizard } from './ProfileBuilderWizard';
+import { PortfolioMediaCenter } from './PortfolioMediaCenter';
 import {
-  User, Camera, Plus, X, Save, Image as ImageIcon,
-  Award, Briefcase, Languages, Globe, Sparkles, Shield, Play
+  User, Plus, X, Save,
+  Award, Briefcase, Languages, Globe, Sparkles, Shield, Play, Wand2
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -49,6 +51,7 @@ const COMMON_LANGUAGES = [
 export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
   const [profile, setProfile] = useState<TalentProfile>({
     category: '',
     skills: [],
@@ -66,8 +69,30 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   const [newSkill, setNewSkill] = useState('');
   const [newLanguage, setNewLanguage] = useState('');
   const [newVideoLink, setNewVideoLink] = useState('');
-  const [imageUploadProgress, setImageUploadProgress] = useState(0);
   const [isEnhancing, setIsEnhancing] = useState(false);
+
+  // Remove old image upload state logic if unused now, or keep for safety until PortfolioMediaCenter is fully verified to replace it.
+  // We'll trust PortfolioMediaCenter handles its own upload logic via the callback.
+
+  interface WizardData {
+    bio?: string;
+    skills: string[];
+    experience_years?: number;
+    languages: string[];
+  }
+
+  const handleWizardComplete = (data: WizardData) => {
+    setProfile(prev => ({
+      ...prev,
+      bio: data.bio || prev.bio,
+      skills: [...new Set([...prev.skills, ...data.skills])],
+      experience_years: data.experience_years || prev.experience_years,
+      languages: [...new Set([...prev.languages, ...data.languages])],
+      // If category was selected in wizard and not set in profile, set it
+      // But wizard usually uses initialCategory if provided.
+    }));
+    setShowWizard(false);
+  };
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -115,55 +140,9 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     }
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || !user) return;
-
-    setLoading(true);
-    const uploadedUrls: string[] = [];
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${user.id}/${Math.random()}.${fileExt}`;
-
-      setImageUploadProgress(((i + 1) / files.length) * 100);
-
-      const { error } = await supabase.storage
-        .from('portfolio')
-        .upload(fileName, file);
-
-      if (error) {
-        console.error('Upload error:', error);
-        alert(`Upload failed: ${error.message}`);
-        continue;
-      }
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('portfolio')
-        .getPublicUrl(fileName);
-
-      uploadedUrls.push(publicUrl);
-    }
-
-    setProfile(prev => ({
-      ...prev,
-      portfolio_images: [...prev.portfolio_images, ...uploadedUrls]
-    }));
-    setImageUploadProgress(0);
-    setLoading(false);
-  };
-
-  const removeImage = (index: number) => {
-    setProfile(prev => ({
-      ...prev,
-      portfolio_images: prev.portfolio_images.filter((_, i) => i !== index)
-    }));
-  };
-
   const addVideoLink = () => {
     if (newVideoLink && (newVideoLink.includes('youtube.com') || newVideoLink.includes('vimeo.com') || newVideoLink.includes('youtu.be'))) {
-      setProfile(prev => ({
+      setProfile((prev: TalentProfile) => ({
         ...prev,
         video_links: [...(prev.video_links || []), newVideoLink]
       }));
@@ -172,7 +151,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   };
 
   const removeVideoLink = (index: number) => {
-    setProfile(prev => ({
+    setProfile((prev: TalentProfile) => ({
       ...prev,
       video_links: prev.video_links?.filter((_, i) => i !== index)
     }));
@@ -180,7 +159,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
 
   const addSkill = () => {
     if (newSkill && !profile.skills.includes(newSkill)) {
-      setProfile(prev => ({
+      setProfile((prev: TalentProfile) => ({
         ...prev,
         skills: [...prev.skills, newSkill]
       }));
@@ -189,15 +168,15 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   };
 
   const removeSkill = (skill: string) => {
-    setProfile(prev => ({
+    setProfile((prev: TalentProfile) => ({
       ...prev,
-      skills: prev.skills.filter(s => s !== skill)
+      skills: prev.skills.filter((s: string) => s !== skill)
     }));
   };
 
   const addLanguage = () => {
     if (newLanguage && !profile.languages.includes(newLanguage)) {
-      setProfile(prev => ({
+      setProfile((prev: TalentProfile) => ({
         ...prev,
         languages: [...prev.languages, newLanguage]
       }));
@@ -206,9 +185,9 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   };
 
   const removeLanguage = (lang: string) => {
-    setProfile(prev => ({
+    setProfile((prev: TalentProfile) => ({
       ...prev,
-      languages: prev.languages.filter(l => l !== lang)
+      languages: prev.languages.filter((l: string) => l !== lang)
     }));
   };
 
@@ -345,14 +324,23 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
               <section>
                 <div className="flex justify-between items-center mb-3 sm:mb-4">
                   <h3 className="text-lg sm:text-xl font-black text-black">Professional Bio</h3>
-                  <button
-                    onClick={handleAIEnhance}
-                    disabled={isEnhancing || !profile.category}
-                    className="flex items-center gap-2 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full transition-all hover:bg-purple-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    <Sparkles className={`w-3 h-3 sm:w-4 sm:h-4 ${isEnhancing ? 'animate-spin' : ''}`} />
-                    {isEnhancing ? 'Writing...' : 'Auto-Enhance w/ AI'}
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setShowWizard(true)}
+                      className="flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 px-3 py-1.5 rounded-full transition-all hover:shadow-lg hover:scale-105"
+                    >
+                      <Wand2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                      Magic Build
+                    </button>
+                    <button
+                      onClick={handleAIEnhance}
+                      disabled={isEnhancing || !profile.category}
+                      className="flex items-center gap-2 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full transition-all hover:bg-purple-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      <Sparkles className={`w-3 h-3 sm:w-4 sm:h-4 ${isEnhancing ? 'animate-spin' : ''}`} />
+                      {isEnhancing ? 'Writing...' : 'Auto-Enhance'}
+                    </button>
+                  </div>
                 </div>
                 <textarea
                   value={profile.bio}
@@ -454,57 +442,12 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                 </div>
               </section>
 
-              {/* Portfolio Images */}
+              {/* Portfolio Images (Replaced with PortfolioMediaCenter) */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Portfolio Gallery</span>
-                </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-center hover:border-black transition-colors">
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="hidden"
-                      id="portfolio-upload"
-                    />
-                    <label htmlFor="portfolio-upload" className="cursor-pointer">
-                      <Camera className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-gray-400 mb-3 sm:mb-4" />
-                      <p className="text-gray-900 font-semibold text-sm sm:text-base">Click to upload images</p>
-                      <p className="text-xs sm:text-sm text-gray-500 mt-1">PNG, JPG up to 10MB each</p>
-                    </label>
-                    {imageUploadProgress > 0 && (
-                      <div className="mt-4">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className="bg-black h-2 rounded-full transition-all"
-                            style={{ width: `${imageUploadProgress}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
-                    {profile.portfolio_images.map((url, index) => (
-                      <div key={index} className="relative group aspect-square">
-                        <img
-                          src={url}
-                          alt={`Portfolio ${index + 1}`}
-                          className="w-full h-full object-cover rounded-lg sm:rounded-xl border-2 border-gray-200 group-hover:border-black transition-colors"
-                        />
-                        <button
-                          onClick={() => removeImage(index)}
-                          className="absolute top-1 right-1 sm:top-2 sm:right-2 p-1 sm:p-1.5 bg-black text-white rounded-md sm:rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
-                          aria-label="Remove image"
-                        >
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <PortfolioMediaCenter
+                  images={profile.portfolio_images}
+                  onImagesChange={(newImages) => setProfile(prev => ({ ...prev, portfolio_images: newImages }))}
+                />
               </section>
 
               {/* Showreel / Videos */}
@@ -644,6 +587,14 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
           </div>
         </div>
       </div>
+
+      {showWizard && (
+        <ProfileBuilderWizard
+          onClose={() => setShowWizard(false)}
+          onComplete={handleWizardComplete}
+          initialCategory={profile.category}
+        />
+      )}
     </div>
   );
 }

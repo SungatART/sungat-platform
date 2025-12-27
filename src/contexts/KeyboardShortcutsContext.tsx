@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
 
 type KeyboardShortcut = {

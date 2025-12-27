@@ -1,26 +1,30 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useMemo } from 'react';
 import { CheckCircle, Circle, TrendingUp } from 'lucide-react';
 
 interface ProfileData {
-    full_name?: string;
-    avatar_url?: string;
-    bio?: string;
-    location?: string;
-    phone?: string;
-    skills?: string[];
-    experience?: string;
-    portfolio_items?: unknown[];
+    full_name?: string | null;
+    avatar_url?: string | null;
+    bio?: string | null;
+    location?: string | null;
+    city?: string | null; // Added alias for location
+    phone?: string | null;
+    skills?: string[] | null;
+    experience?: string | null;
+    portfolio_items?: unknown[] | null;
+    portfolio_images?: string[] | null; // Added support for portfolio_images
     social_links?: {
-        instagram?: string;
-        twitter?: string;
-        linkedin?: string;
-    };
-    email_verified?: boolean;
+        instagram?: string | null;
+        twitter?: string | null;
+        linkedin?: string | null;
+    } | null;
+    email_verified?: boolean | null;
+    role?: string | null; // Added role
 }
 
 interface ProfileCompletionProps {
     profile: ProfileData;
-    userType?: 'talent' | 'client' | 'production_house' | 'location_provider';
+    userType?: 'talent' | 'client' | 'production_house' | 'location_provider' | 'admin';
 }
 
 export function ProfileCompletion({ profile, userType = 'talent' }: ProfileCompletionProps) {
@@ -250,6 +254,9 @@ function getCompletionItems(profile: ProfileData, userType: string) {
 
     // Talent-specific items
     if (userType === 'talent') {
+        const hasPortfolio = (profile.portfolio_items && profile.portfolio_items.length >= 3) ||
+            (profile.portfolio_images && profile.portfolio_images.length >= 3);
+
         return [
             ...baseItems,
             {
@@ -267,7 +274,7 @@ function getCompletionItems(profile: ProfileData, userType: string) {
             {
                 label: 'Portfolio',
                 description: 'Add at least 3 portfolio items',
-                completed: !!profile.portfolio_items && profile.portfolio_items.length >= 3,
+                completed: !!hasPortfolio,
                 action: () => console.log('Add portfolio'),
             },
             {

@@ -55,11 +55,12 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
     { id: 'locations', label: t('nav.locations') },
   ];
 
-  // Add dashboard and profile items if user is logged in
+  // Add dashboard, profile and messages items if user is logged in
   if (user) {
     navItems.push(
       { id: 'dashboard', label: t('nav.dashboard') },
-      { id: 'profiles', label: t('nav.profile') }
+      { id: 'profiles', label: t('nav.profile') },
+      { id: 'messages', label: 'Messages' }
     );
   }
 

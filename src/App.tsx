@@ -3,6 +3,8 @@ import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { KeyboardShortcutsProvider, useCommonShortcuts } from './contexts/KeyboardShortcutsContext';
 import { ToastProvider } from './contexts/ToastContext';
+import { NotificationProvider } from './contexts/NotificationContext';
+import { MessagingProvider } from './contexts/MessagingContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
@@ -24,13 +26,13 @@ const ProductionsPage = lazy(() => import('./components/ProductionsPage').then(m
 const OpportunitiesPage = lazy(() => import('./components/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })));
 const ProfileDashboard = lazy(() => import('./components/ProfileDashboard').then(m => ({ default: m.ProfileDashboard })));
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
+const MessagingLayout = lazy(() => import('./components/messages/MessagingLayout').then(m => ({ default: m.MessagingLayout })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
 const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ default: m.CareersPage })));
 const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
-// Import the component directly to avoid lazy loading issues with critical auth flow or keep it lazy if preferred
 const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 
 import { VerificationBanner } from './components/VerificationBanner';
@@ -48,6 +50,10 @@ function AppContent() {
     if (window.location.pathname === '/reset-password') {
       setCurrentView('reset-password');
     }
+    // Check for messages URL
+    if (window.location.pathname.startsWith('/messages')) {
+      setCurrentView('messages');
+    }
 
   }, []);
 
@@ -55,6 +61,11 @@ function AppContent() {
     // Only track if not resetting password, or track it specifically
     if (currentView !== 'reset-password') {
       trackPageView(currentView);
+    }
+
+    // Update URL for messages
+    if (currentView === 'messages') {
+      window.history.pushState({}, '', '/messages');
     }
 
     // Protected Route Check
@@ -122,6 +133,8 @@ function AppContent() {
           />
         ) : <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       }
+      case 'messages':
+        return <MessagingLayout />;
       case '404':
         return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
       default:
@@ -187,7 +200,11 @@ function App() {
         <LanguageProvider>
           <KeyboardShortcutsProvider>
             <ToastProvider>
-              <AppContent />
+              <NotificationProvider>
+                <MessagingProvider>
+                  <AppContent />
+                </MessagingProvider>
+              </NotificationProvider>
             </ToastProvider>
           </KeyboardShortcutsProvider>
         </LanguageProvider>
