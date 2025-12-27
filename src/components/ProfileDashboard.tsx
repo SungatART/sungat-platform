@@ -91,7 +91,11 @@ export function ProfileDashboard() {
         {/* Profile Completion Widget */}
         {profile && (
           <div className="mb-12 animate-fade-in-up">
-            <ProfileCompletionWidget profile={profile} userType={profile.role} />
+            <ProfileCompletionWidget
+              profile={profile}
+              userType={profile.role}
+              onEdit={() => setActiveEditor(profile.role as ProfileType)}
+            />
           </div>
         )}
 

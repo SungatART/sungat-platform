@@ -25,10 +25,11 @@ interface ProfileData {
 interface ProfileCompletionProps {
     profile: ProfileData;
     userType?: 'talent' | 'client' | 'production_house' | 'location_provider' | 'admin';
+    onEdit?: () => void;
 }
 
-export function ProfileCompletion({ profile, userType = 'talent' }: ProfileCompletionProps) {
-    const completion = useProfileCompletion(profile, userType);
+export function ProfileCompletion({ profile, userType = 'talent', onEdit }: ProfileCompletionProps) {
+    const completion = useProfileCompletion(profile, userType, onEdit);
 
     return (
         <div className="bg-white rounded-2xl border-2 border-gray-200 p-6">
@@ -134,8 +135,8 @@ export function ProfileCompletion({ profile, userType = 'talent' }: ProfileCompl
 /**
  * Compact Profile Completion Widget
  */
-export function ProfileCompletionWidget({ profile, userType = 'talent' }: ProfileCompletionProps) {
-    const completion = useProfileCompletion(profile, userType);
+export function ProfileCompletionWidget({ profile, userType = 'talent', onEdit }: ProfileCompletionProps) {
+    const completion = useProfileCompletion(profile, userType, onEdit);
 
     return (
         <div className="bg-white rounded-lg border border-gray-200 p-4">
@@ -193,9 +194,9 @@ export function ProfileCompletionBar({ profile, userType = 'talent' }: ProfileCo
 /**
  * Hook to calculate profile completion
  */
-export function useProfileCompletion(profile: ProfileData, userType: string = 'talent') {
+export function useProfileCompletion(profile: ProfileData, userType: string = 'talent', onEdit?: () => void) {
     return useMemo(() => {
-        const items = getCompletionItems(profile, userType);
+        const items = getCompletionItems(profile, userType, onEdit);
         const completedCount = items.filter((item) => item.completed).length;
         const totalCount = items.length;
         const percentage = Math.round((completedCount / totalCount) * 100);
@@ -206,49 +207,54 @@ export function useProfileCompletion(profile: ProfileData, userType: string = 't
             totalCount,
             percentage,
         };
-    }, [profile, userType]);
+    }, [profile, userType, onEdit]);
 }
 
 /**
  * Get completion items based on user type
  */
-function getCompletionItems(profile: ProfileData, userType: string) {
+function getCompletionItems(profile: ProfileData, userType: string, onEdit?: () => void) {
+    const handleAction = () => {
+        if (onEdit) onEdit();
+        else console.log('Edit action triggered, but no handler provided');
+    };
+
     const baseItems = [
         {
             label: 'Profile Photo',
             description: 'Add a professional photo',
             completed: !!profile.avatar_url,
-            action: () => console.log('Open photo upload'),
+            action: handleAction,
         },
         {
             label: 'Full Name',
             description: 'Add your full name',
             completed: !!profile.full_name,
-            action: () => console.log('Edit name'),
+            action: handleAction,
         },
         {
             label: 'Bio',
             description: 'Tell us about yourself',
             completed: !!profile.bio && profile.bio.length > 20,
-            action: () => console.log('Edit bio'),
+            action: handleAction,
         },
         {
             label: 'Location',
             description: 'Add your city/region',
             completed: !!profile.location,
-            action: () => console.log('Edit location'),
+            action: handleAction,
         },
         {
             label: 'Contact Number',
             description: 'Add your phone number',
             completed: !!profile.phone,
-            action: () => console.log('Edit phone'),
+            action: handleAction,
         },
         {
             label: 'Email Verified',
             description: 'Verify your email address',
             completed: !!profile.email_verified,
-            action: () => console.log('Verify email'),
+            action: handleAction,
         },
     ];
 
@@ -263,19 +269,19 @@ function getCompletionItems(profile: ProfileData, userType: string) {
                 label: 'Skills',
                 description: 'Add at least 3 skills',
                 completed: !!profile.skills && profile.skills.length >= 3,
-                action: () => console.log('Add skills'),
+                action: handleAction,
             },
             {
                 label: 'Experience',
                 description: 'Add your experience level',
                 completed: !!profile.experience,
-                action: () => console.log('Add experience'),
+                action: handleAction,
             },
             {
                 label: 'Portfolio',
                 description: 'Add at least 3 portfolio items',
                 completed: !!hasPortfolio,
-                action: () => console.log('Add portfolio'),
+                action: handleAction,
             },
             {
                 label: 'Social Links',
@@ -285,7 +291,7 @@ function getCompletionItems(profile: ProfileData, userType: string) {
                     profile.social_links?.twitter ||
                     profile.social_links?.linkedin
                 ),
-                action: () => console.log('Add social links'),
+                action: handleAction,
             },
         ];
     }
@@ -298,13 +304,13 @@ function getCompletionItems(profile: ProfileData, userType: string) {
                 label: 'Company Info',
                 description: 'Add company details',
                 completed: !!profile.bio && profile.bio.length > 50,
-                action: () => console.log('Add company info'),
+                action: handleAction,
             },
             {
                 label: 'Website',
                 description: 'Add your website URL',
                 completed: !!profile.social_links?.linkedin,
-                action: () => console.log('Add website'),
+                action: handleAction,
             },
         ];
     }
