@@ -34,24 +34,37 @@ const shakeAnimation = {
 
 export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('client');
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, resetPassword } = useAuth();
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSuccessMessage('');
     setFieldErrors({});
     setLoading(true);
 
     try {
+      if (isForgotPassword) {
+        if (!z.string().email().safeParse(email).success) {
+          throw new Error('Please enter a valid email address');
+        }
+        await resetPassword(email);
+        setSuccessMessage('Password reset email sent! Check your inbox.');
+        setLoading(false);
+        return; // Don't close modal immediately so user sees message
+      }
+
       // Validate Input
       if (isLogin) {
         loginSchema.parse({ email, password });
@@ -79,7 +92,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         setError(err instanceof Error ? err.message : 'An error occurred');
       }
     } finally {
-      setLoading(false);
+      if (!isForgotPassword) setLoading(false);
     }
   };
 
@@ -111,10 +124,10 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Secure Access</span>
             </div>
             <h2 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase italic">
-              {isLogin ? 'Welcome Back' : 'Join Sungat'}
+              {isForgotPassword ? 'Reset Password' : (isLogin ? 'Welcome Back' : 'Join Sungat')}
             </h2>
             <p className="text-gray-400 font-medium">
-              {isLogin ? 'Enter the arena.' : 'Create your legacy profile.'}
+              {isForgotPassword ? 'Enter your email to receive recovery instructions.' : (isLogin ? 'Enter the arena.' : 'Create your legacy profile.')}
             </p>
           </div>
 
@@ -130,10 +143,21 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                 {error}
               </motion.div>
             )}
+            {successMessage && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="bg-tv-green/10 border-2 border-tv-green/20 text-tv-green p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
+              >
+                <span className="w-2 h-2 rounded-full bg-tv-green animate-pulse" />
+                {successMessage}
+              </motion.div>
+            )}
           </AnimatePresence>
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {!isLogin && (
+            {!isLogin && !isForgotPassword && (
               <>
                 <div className="space-y-2">
                   <label htmlFor="fullName" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
@@ -200,27 +224,44 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               )}
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="password" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                Password
-              </label>
-              <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
-                  placeholder="••••••••"
-                  required
-                  minLength={6}
-                />
+            {!isForgotPassword && (
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label htmlFor="password" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
+                    Password
+                  </label>
+                  {isLogin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsForgotPassword(true);
+                        setError('');
+                        setSuccessMessage('');
+                      }}
+                      className="text-[10px] font-bold text-electric-blue hover:text-white transition-colors uppercase tracking-widest"
+                    >
+                      Forgot Password?
+                    </button>
+                  )}
+                </div>
+                <div className="relative group">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
+                  <input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                    placeholder="••••••••"
+                    required={!isForgotPassword}
+                    minLength={6}
+                  />
+                </div>
+                {!isLogin && (
+                  <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mt-2">6+ Characters required</p>
+                )}
               </div>
-              {!isLogin && (
-                <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mt-2">6+ Characters required</p>
-              )}
-            </div>
+            )}
 
             <motion.button
               type="submit"
@@ -243,19 +284,26 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   Processing...
                 </span>
               ) : (
-                isLogin ? 'Sign In' : 'Create Account'
+                isForgotPassword ? 'Send Reset Link' : (isLogin ? 'Sign In' : 'Create Account')
               )}
             </motion.button>
           </form>
           <div className="mt-8 text-center pt-6 border-t border-white/5">
             <button
               onClick={() => {
-                setIsLogin(!isLogin);
-                setError('');
+                if (isForgotPassword) {
+                  setIsForgotPassword(false);
+                  setError('');
+                  setSuccessMessage('');
+                } else {
+                  setIsLogin(!isLogin);
+                  setError('');
+                  setSuccessMessage('');
+                }
               }}
               className="text-xs font-black text-gray-500 hover:text-white uppercase tracking-widest transition-colors duration-200"
             >
-              {isLogin ? "Don't have an account? Create one" : 'Already have an account? Sign in'}
+              {isForgotPassword ? 'Back to Sign In' : (isLogin ? "Don't have an account? Create one" : 'Already have an account? Sign in')}
             </button>
           </div>
         </div>

@@ -30,6 +30,10 @@ const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ d
 const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+// Import the component directly to avoid lazy loading issues with critical auth flow or keep it lazy if preferred
+const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+
+import { VerificationBanner } from './components/VerificationBanner';
 
 function AppContent() {
   const { user, profile } = useAuth();
@@ -39,17 +43,24 @@ function AppContent() {
 
   useEffect(() => {
     initGA();
+
+    // Check for reset password URL
+    if (window.location.pathname === '/reset-password') {
+      setCurrentView('reset-password');
+    }
+
   }, []);
 
   useEffect(() => {
-    trackPageView(currentView);
+    // Only track if not resetting password, or track it specifically
+    if (currentView !== 'reset-password') {
+      trackPageView(currentView);
+    }
 
     // Protected Route Check
     const protectedViews = ['dashboard', 'profiles', 'messages'];
     if (protectedViews.includes(currentView) && !user) {
       setShowAuthModal(true);
-      // We don't necessarily need to reset view here if renderView handles the fallback, 
-      // but it's cleaner to keep them on Home visually or just pop the modal.
     }
   }, [currentView, user]);
 
@@ -61,14 +72,15 @@ function AppContent() {
   });
 
   const renderView = () => {
+    // Reset Password View (No header/footer typically, but we'll see)
+    if (currentView === 'reset-password') {
+      return <ResetPasswordPage />;
+    }
+
     // Protected Routes Logic
     const protectedViews = ['dashboard', 'profiles', 'messages'];
     if (protectedViews.includes(currentView)) {
       if (!user) {
-        // If trying to access protected route without user, redirect to home and show auth
-        // We use useEffect side-effect pattern or just return Home with a trigger?
-        // Since this is render logic, we shouldn't trigger state updates here directly to avoid loops.
-        // But we can return a "Restricted" component that does the redirect on mount.
         return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       }
     }
@@ -120,6 +132,10 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
       <Snowfall />
+
+      {/* Verification Banner shows above header if user needs verification */}
+      <VerificationBanner />
+
       <Header
         currentView={currentView}
         onViewChange={setCurrentView}
