@@ -1,14 +1,17 @@
-import { useState, useRef } from 'react';
-import { Heart, MessageCircle, Share2, MoreVertical, MapPin, CheckCircle, Clock, Send } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Heart, MessageCircle, Share2, MoreVertical, MapPin, CheckCircle, Clock, Send, Image as ImageIcon } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useGSAP';
+import { communityService, CommunityComment } from '../services/communityService';
+import { useAuth } from '../contexts/AuthContext';
 
-interface Post {
+interface PostDisplay {
     id: string;
     author: {
         name: string;
         avatar: string;
         role: string;
         verified?: boolean;
+        id: string;
     };
     content: string;
     image?: string;
@@ -17,119 +20,195 @@ interface Post {
     comments: number;
     type: 'update' | 'urgent' | 'workshop' | 'showcase';
     location?: string;
+    userHasLiked: boolean;
+}
+
+function formatTimeAgo(dateString: string) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + " years ago";
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + " months ago";
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + " days ago";
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + " hours ago";
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + " minutes ago";
+    return Math.floor(seconds) + " seconds ago";
 }
 
 export function SungatCircle() {
     const feedRef = useRef<HTMLDivElement>(null);
     useScrollReveal();
+    const { profile } = useAuth();
 
-    const [posts, setPosts] = useState<Post[]>([
-        {
-            id: '1',
-            author: {
-                name: 'Farooq Mannan',
-                avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100',
-                role: 'Director @ Indus Vision',
-                verified: true
-            },
-            content: 'URGENT: Looking for a replacement lead actor for a TVC shoot in Lahore tomorrow! Must be fluent in Punjabi. DM me immediately!',
-            timestamp: '2 hours ago',
-            likes: 45,
-            comments: 12,
-            type: 'urgent',
-            location: 'Lahore, PK'
-        },
-        {
-            id: '2',
-            author: {
-                name: 'Arts Council Karachi',
-                avatar: 'https://images.unsplash.com/photo-1595759792622-d7b61a33a598?auto=format&fit=crop&q=80&w=100',
-                role: 'Institution',
-                verified: true
-            },
-            content: 'Registration open for our "Method Acting 101" workshop with veteran actor Talat Hussain. Limited seats available! #Acting #Workshop #Karachi',
-            image: 'https://images.unsplash.com/photo-1595759792622-d7b61a33a598?auto=format&fit=crop&q=80&w=600',
-            timestamp: '5 hours ago',
-            likes: 128,
-            comments: 34,
-            type: 'workshop',
-            location: 'Karachi, PK'
-        },
-        {
-            id: '3',
-            author: {
-                name: 'Sana Javed',
-                avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100',
-                role: 'Make-up Artist',
-                verified: false
-            },
-            content: 'Just wrapped up an amazing shoot for HSY! The energy on set was incredible. Can\'t wait to share the portfolio shots. 💄✨',
-            image: 'https://images.unsplash.com/photo-1487412947132-75d5543be04e?auto=format&fit=crop&q=80&w=600',
-            timestamp: '1 day ago',
-            likes: 89,
-            comments: 8,
-            type: 'showcase'
-        }
-    ]);
-
-    const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+    const [posts, setPosts] = useState<PostDisplay[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [newPostContent, setNewPostContent] = useState('');
     const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
+    const [postComments, setPostComments] = useState<Record<string, CommunityComment[]>>({});
+    const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
-    const toggleLike = (id: string) => {
-        setLikedPosts(prev => {
-            const next = new Set(prev);
-            if (next.has(id)) {
-                next.delete(id);
-                setPosts(posts.map(p => p.id === id ? { ...p, likes: p.likes - 1 } : p));
-            } else {
-                next.add(id);
-                setPosts(posts.map(p => p.id === id ? { ...p, likes: p.likes + 1 } : p));
+    useEffect(() => {
+        loadPosts();
+    }, []);
+
+    const loadPosts = async () => {
+        try {
+            setLoading(true);
+            const { data, error } = await communityService.getPosts();
+            if (error) throw error;
+            if (data) {
+                const formatted: PostDisplay[] = data.map(p => ({
+                    id: p.id,
+                    author: {
+                        name: p.profiles?.full_name || 'Unknown',
+                        avatar: p.profiles?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100', // Fallback
+                        role: p.profiles?.role || 'User',
+                        verified: p.profiles?.is_verified,
+                        id: p.author_id
+                    },
+                    content: p.content,
+                    image: p.image_url || undefined,
+                    timestamp: formatTimeAgo(p.created_at),
+                    likes: p.likes_count,
+                    comments: p.comments_count,
+                    type: p.type as PostDisplay['type'],
+                    location: p.location || undefined,
+                    userHasLiked: p.user_has_liked
+                }));
+                setPosts(formatted);
             }
-            return next;
-        });
+        } catch (err) {
+            console.error('Failed to load posts', err);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const toggleComments = (id: string) => {
+    const handleCreatePost = async () => {
+        if (!newPostContent.trim()) return;
+        try {
+            // Defaulting type to update for now in this simple UI
+            await communityService.createPost(newPostContent, 'update');
+            setNewPostContent('');
+            loadPosts(); // Reload to see new post
+        } catch (err) {
+            console.error('Failed to create post', err);
+        }
+    };
+
+    const toggleLike = async (id: string, currentLiked: boolean) => {
+        // Optimistic update
+        setPosts(prev => prev.map(p => {
+            if (p.id === id) {
+                return {
+                    ...p,
+                    likes: currentLiked ? p.likes - 1 : p.likes + 1,
+                    userHasLiked: !currentLiked
+                };
+            }
+            return p;
+        }));
+
+        try {
+            await communityService.toggleLike(id);
+        } catch (err) {
+            console.error('Failed to toggle like', err);
+            // Revert on error? For now, we'll let next load fix it or ignore
+        }
+    };
+
+    const toggleComments = async (id: string) => {
+        const isExpanded = expandedComments.has(id);
         setExpandedComments(prev => {
             const next = new Set(prev);
-            if (next.has(id)) {
+            if (isExpanded) {
                 next.delete(id);
             } else {
                 next.add(id);
             }
             return next;
         });
+
+        if (!isExpanded && !postComments[id]) {
+            // Load comments if opening and not loaded
+            try {
+                const { data } = await communityService.getComments(id);
+                if (data) {
+                    setPostComments(prev => ({ ...prev, [id]: data as CommunityComment[] }));
+                }
+            } catch (err) {
+                console.error('Failed to load comments', err);
+            }
+        }
+    };
+
+    const handleSendComment = async (postId: string) => {
+        const content = commentInputs[postId];
+        if (!content?.trim()) return;
+
+        try {
+            const { data } = await communityService.addComment(postId, content);
+            if (data) {
+                // Refresh comments
+                const { data: comments } = await communityService.getComments(postId);
+                if (comments) {
+                    setPostComments(prev => ({ ...prev, [postId]: comments as CommunityComment[] }));
+                }
+                setCommentInputs(prev => ({ ...prev, [postId]: '' }));
+
+                // Update comment count
+                setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments: p.comments + 1 } : p));
+            }
+        } catch (err) {
+            console.error('Failed to add comment', err);
+        }
     };
 
     return (
-        <div ref={feedRef} className="max-w-2xl mx-auto space-y-6 font-montserrat pb-20">
+        <div ref={feedRef} className="max-w-2xl mx-auto space-y-8 font-body pb-20">
             {/* Create Post Input */}
-            <div className="bg-white border-2 border-gray-200 rounded-2xl p-4 shadow-sm animate-fade-in-up">
+            <div className="card-glass p-6 rounded-3xl border-white/5 animate-fade-in-up relative overflow-hidden group">
+                <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+
                 <div className="flex gap-4">
-                    <div className="w-10 h-10 bg-gray-200 rounded-full flex-shrink-0 overflow-hidden">
+                    <div className="w-12 h-12 bg-white/10 rounded-full flex-shrink-0 overflow-hidden border border-white/10">
                         <img
-                            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100"
+                            src={profile?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100"}
                             alt="Your Avatar"
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
                         />
                     </div>
                     <div className="flex-1">
-                        <input
-                            type="text"
+                        <textarea
                             placeholder="Share an update, opportunity, or showcase your work..."
-                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                            value={newPostContent}
+                            onChange={(e) => setNewPostContent(e.target.value)}
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-tv-green/50 focus:ring-1 focus:ring-tv-green/50 transition-all min-h-[100px] resize-none"
                         />
-                        <div className="flex items-center justify-between mt-3">
-                            <div className="flex gap-2 text-gray-500">
-                                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Select time">
+                        <div className="flex items-center justify-between mt-4">
+                            <div className="flex gap-2 text-gray-400">
+                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors text-tv-green hover:text-white" title="Add Media">
+                                    <ImageIcon className="w-5 h-5" />
+                                </button>
+                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors hover:text-white" title="Select time">
                                     <Clock className="w-5 h-5" />
                                 </button>
-                                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Add location">
+                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors hover:text-white" title="Add location">
                                     <MapPin className="w-5 h-5" />
                                 </button>
                             </div>
-                            <button className="bg-black text-white px-6 py-2 rounded-lg font-bold hover:bg-gray-900 transition-colors">
-                                Post
+                            <button
+                                onClick={handleCreatePost}
+                                disabled={!newPostContent.trim()}
+                                className="bg-white text-black px-6 py-2 rounded-xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-all shadow-glow-white hover:bg-tv-green hover:text-black hover:shadow-glow-tv-green disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
+                            >
+                                Post Update
                             </button>
                         </div>
                     </div>
@@ -137,111 +216,135 @@ export function SungatCircle() {
             </div>
 
             {/* Feed */}
-            {posts.map((post, index) => (
+            {loading ? (
+                <div className="text-center text-gray-500 py-10">Loading community updates...</div>
+            ) : posts.length === 0 ? (
+                <div className="text-center text-gray-500 py-10">
+                    <p>No posts yet. Be the first to share an update!</p>
+                </div>
+            ) : posts.map((post, index) => (
                 <div
                     key={post.id}
-                    className="bg-white border-2 border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300 animate-fade-in-up"
+                    className="card-glass p-0 rounded-3xl border-white/5 hover:border-white/20 transition-all duration-500 animate-fade-in-up group overflow-hidden"
                     style={{ animationDelay: `${index * 150}ms` }}
                 >
-                    {/* Header */}
-                    <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <img
-                                src={post.author.avatar}
-                                alt={post.author.name}
-                                className="w-12 h-12 rounded-full object-cover border-2 border-gray-100"
-                            />
-                            <div>
-                                <div className="flex items-center gap-2">
-                                    <h3 className="font-bold text-black">{post.author.name}</h3>
-                                    {post.author.verified && (
-                                        <CheckCircle className="w-4 h-4 text-blue-500 fill-blue-50" />
-                                    )}
+                    <div className="p-6">
+                        {/* Header */}
+                        <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                                <img
+                                    src={post.author.avatar}
+                                    alt={post.author.name}
+                                    className="w-10 h-10 rounded-full object-cover border border-white/10"
+                                />
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h3 className="font-bold text-white text-sm">{post.author.name}</h3>
+                                        {post.author.verified && (
+                                            <CheckCircle className="w-3.5 h-3.5 text-tv-green fill-tv-green/10" />
+                                        )}
+                                    </div>
+                                    <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">{post.author.role}</p>
                                 </div>
-                                <p className="text-xs text-gray-500 font-medium">{post.author.role}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-gray-600 font-medium">{post.timestamp}</span>
+                                <button className="text-gray-500 hover:text-white transition-colors" title="More options">
+                                    <MoreVertical className="w-4 h-4" />
+                                </button>
                             </div>
                         </div>
-                        <button className="text-gray-400 hover:text-black" title="More options">
-                            <MoreVertical className="w-5 h-5" />
-                        </button>
-                    </div>
 
-                    {/* Content */}
-                    <div className="mb-4">
-                        {post.type === 'urgent' && (
-                            <span className="inline-block px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded mb-2 uppercase tracking-wide">
-                                Urgent
-                            </span>
-                        )}
-                        {post.type === 'workshop' && (
-                            <span className="inline-block px-2 py-1 bg-purple-100 text-purple-700 text-xs font-bold rounded mb-2 uppercase tracking-wide">
-                                Workshop
-                            </span>
-                        )}
-                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap">{post.content}</p>
-                    </div>
-
-                    {/* Image Attachment */}
-                    {post.image && (
-                        <div className="mb-4 rounded-xl overflow-hidden border border-gray-200">
-                            <img src={post.image} alt="Post content" className="w-full h-auto object-cover" />
+                        {/* Content */}
+                        <div className="mb-4">
+                            {post.type === 'urgent' && (
+                                <span className="inline-block px-2 py-1 bg-red-500/20 text-red-500 border border-red-500/30 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-red-500/10">
+                                    Urgent Casting
+                                </span>
+                            )}
+                            {post.type === 'workshop' && (
+                                <span className="inline-block px-2 py-1 bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-purple-500/10">
+                                    Workshop
+                                </span>
+                            )}
+                            {post.type === 'showcase' && (
+                                <span className="inline-block px-2 py-1 bg-tv-green/10 text-tv-green border border-tv-green/20 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-tv-green/10">
+                                    Showcase
+                                </span>
+                            )}
+                            <p className="text-gray-300 leading-relaxed whitespace-pre-wrap text-sm">{post.content}</p>
                         </div>
-                    )}
 
-                    {/* Meta */}
-                    <div className="flex items-center gap-4 text-xs text-gray-500 mb-4 font-medium">
-                        <span>{post.timestamp}</span>
-                        {post.location && (
-                            <span className="flex items-center gap-1">
-                                <MapPin className="w-3 h-3" />
-                                {post.location}
-                            </span>
+                        {/* Image Attachment */}
+                        {post.image && (
+                            <div className="mb-4 rounded-2xl overflow-hidden border border-white/5 relative group/image">
+                                <img src={post.image} alt="Post content" className="w-full h-auto object-cover opacity-90 group-hover/image:opacity-100 transition-opacity duration-500" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover/image:opacity-100 transition-opacity"></div>
+                            </div>
                         )}
-                    </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <button
-                            onClick={() => toggleLike(post.id)}
-                            className={`flex items-center gap-2 text-sm font-semibold transition-all active:scale-95 ${likedPosts.has(post.id) ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
-                        >
-                            <Heart className={`w-5 h-5 ${likedPosts.has(post.id) ? 'fill-current animate-bounce-short' : ''}`} />
-                            <span>{post.likes}</span>
-                        </button>
-                        <button
-                            onClick={() => toggleComments(post.id)}
-                            className={`flex items-center gap-2 text-sm font-semibold transition-colors ${expandedComments.has(post.id) ? 'text-black' : 'text-gray-500 hover:text-black'}`}
-                        >
-                            <MessageCircle className="w-5 h-5" />
-                            <span>{post.comments}</span>
-                        </button>
-                        <button className="flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-black transition-colors">
-                            <Share2 className="w-5 h-5" />
-                            <span>Share</span>
-                        </button>
+                        {/* Actions */}
+                        <div className="flex items-center gap-6 pt-4 border-t border-white/5">
+                            <button
+                                onClick={() => toggleLike(post.id, post.userHasLiked)}
+                                className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-all active:scale-95 ${post.userHasLiked ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
+                            >
+                                <Heart className={`w-4 h-4 ${post.userHasLiked ? 'fill-current animate-bounce-short' : ''}`} />
+                                <span>{post.likes}</span>
+                            </button>
+                            <button
+                                onClick={() => toggleComments(post.id)}
+                                className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors ${expandedComments.has(post.id) ? 'text-white' : 'text-gray-500 hover:text-white'}`}
+                            >
+                                <MessageCircle className="w-4 h-4" />
+                                <span>{post.comments}</span>
+                            </button>
+                            <button className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-tv-green transition-colors ml-auto">
+                                <Share2 className="w-4 h-4" />
+                                <span>Share</span>
+                            </button>
+                        </div>
                     </div>
 
                     {/* Native Comment Section */}
                     {expandedComments.has(post.id) && (
-                        <div className="mt-4 pt-4 border-t border-gray-100 animate-slide-down">
-                            <div className="flex gap-3 mb-4">
+                        <div className="bg-white/5 p-6 border-t border-white/5 animate-slide-down">
+                            <div className="space-y-4 mb-6 max-h-60 overflow-y-auto custom-scrollbar">
+                                {(postComments[post.id] || []).map(comment => (
+                                    <div key={comment.id} className="flex gap-3 group/comment">
+                                        <div className="w-8 h-8 bg-white/10 rounded-full flex-shrink-0 border border-white/10 overflow-hidden">
+                                            <img src={comment.profiles.avatar_url || 'https://via.placeholder.com/32'} alt="User" className="w-full h-full object-cover" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="bg-white/5 p-3 rounded-2xl rounded-tl-none border border-white/5">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <p className="text-xs font-bold text-white">{comment.profiles.full_name}</p>
+                                                    <span className="text-[10px] text-gray-600">• {formatTimeAgo(comment.created_at)}</span>
+                                                </div>
+                                                <p className="text-xs text-gray-400 leading-relaxed">{comment.content}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                                {(!postComments[post.id] || postComments[post.id].length === 0) && (
+                                    <p className="text-center text-xs text-gray-500">No comments yet. Be the first!</p>
+                                )}
+                            </div>
+
+                            <div className="flex gap-3">
                                 <input
                                     type="text"
                                     placeholder="Write a comment..."
-                                    className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-black transition-colors"
+                                    value={commentInputs[post.id] || ''}
+                                    onChange={(e) => setCommentInputs(prev => ({ ...prev, [post.id]: e.target.value }))}
+                                    onKeyPress={(e) => e.key === 'Enter' && handleSendComment(post.id)}
+                                    className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-2 text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-white/30 transition-colors"
                                 />
-                                <button className="p-2 bg-black text-white rounded-xl hover:bg-gray-800 transition-colors" title="Send Comment" aria-label="Send Comment">
+                                <button
+                                    onClick={() => handleSendComment(post.id)}
+                                    className="p-2 bg-white text-black rounded-xl hover:bg-tv-green hover:scale-105 transition-all shadow-glow-white" title="Send Comment" aria-label="Send Comment">
                                     <Send className="w-4 h-4" />
                                 </button>
-                            </div>
-                            <div className="space-y-4">
-                                <div className="flex gap-3">
-                                    <div className="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0"></div>
-                                    <div className="bg-gray-50 p-3 rounded-2xl rounded-tl-none">
-                                        <p className="text-xs font-bold text-black mb-1">Ali Raza</p>
-                                        <p className="text-sm text-gray-700">Is this opportunity still available? I have the required experience.</p>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     )}

@@ -253,6 +253,48 @@ export type Database = {
           created_at: string;
         };
       };
+      community_posts: {
+        Row: {
+          id: string;
+          author_id: string;
+          content: string;
+          image_url: string | null;
+          type: "update" | "urgent" | "workshop" | "showcase";
+          location: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["community_posts"]["Row"],
+          "id" | "created_at" | "updated_at"
+        >;
+      };
+      community_post_likes: {
+        Row: {
+          id: string;
+          post_id: string;
+          user_id: string;
+          created_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["community_post_likes"]["Row"],
+          "id" | "created_at"
+        >;
+      };
+      community_post_comments: {
+        Row: {
+          id: string;
+          post_id: string;
+          author_id: string;
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["community_post_comments"]["Row"],
+          "id" | "created_at" | "updated_at"
+        >;
+      };
     };
   };
 };
