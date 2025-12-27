@@ -15,6 +15,7 @@ import { ProductionsPage } from './components/ProductionsPage';
 import { OpportunitiesPage } from './components/OpportunitiesPage';
 import { ProfileDashboard } from './components/ProfileDashboard';
 import { Dashboard } from './components/Dashboard';
+import { CommandPalette } from './components/CommandPalette';
 import { AboutPage } from './components/AboutPage';
 import { ContactPage } from './components/ContactPage';
 import { CareersPage } from './components/CareersPage';
@@ -32,6 +33,7 @@ function AppContent() {
   const { user, profile } = useAuth();
   const [currentView, setCurrentView] = useState('home');
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   useEffect(() => {
     initGA();
@@ -43,7 +45,7 @@ function AppContent() {
 
   // Register common keyboard shortcuts
   useCommonShortcuts({
-    onSearch: () => setCurrentView('opportunities'),
+    onSearch: () => setIsCommandPaletteOpen(true),
     onHome: () => setCurrentView('home'),
     onProfile: () => setCurrentView('profiles'),
   });
@@ -51,7 +53,7 @@ function AppContent() {
   const renderView = () => {
     switch (currentView) {
       case 'home':
-        return <HomePage onViewChange={setCurrentView} />;
+        return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       case 'how-it-works':
         return <HowItWorksPage />;
       case 'success-stories':
@@ -94,7 +96,7 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
       <Snowfall />
       <Header
         currentView={currentView}
@@ -113,6 +115,12 @@ function AppContent() {
         }}
       />
       <Footer onViewChange={setCurrentView} />
+
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onNavigate={(view) => setCurrentView(view)}
+      />
 
       {/* Keyboard Shortcuts Help Button */}
       <KeyboardShortcutsHelp />

@@ -10,6 +10,9 @@ interface Profile {
   city: string | null;
   bio: string | null;
   avatar_url: string | null;
+  is_verified?: boolean;
+  streak_count?: number;
+  last_activity_date?: string | null;
 }
 
 interface AuthContextType {

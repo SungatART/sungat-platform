@@ -7,7 +7,7 @@ import { Typography } from './Typography';
 interface BadgeProps {
     label: string;
     color?: string;
-    variant?: 'solid' | 'soft' | 'outline';
+    variant?: 'solid' | 'soft' | 'outline' | 'glass';
     style?: ViewStyle;
 }
 
@@ -30,7 +30,16 @@ export const Badge: React.FC<BadgeProps> = ({
         if (variant === 'soft') {
             return {
                 ...base,
-                backgroundColor: color + '20', // 20 is approx 12% opacity in hex
+                backgroundColor: color + '20',
+            };
+        }
+
+        if (variant === 'glass') {
+            return {
+                ...base,
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                borderWidth: 1,
+                borderColor: color + '30',
             };
         }
 

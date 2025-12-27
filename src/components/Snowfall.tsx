@@ -1,58 +1,63 @@
-import React, { useEffect, useState } from 'react';
-
-interface Flake {
-    id: number;
-    x: number;
-    y: number;
-    size: number;
-    speed: number;
-    opacity: number;
-}
+import React, { useEffect, useRef } from 'react';
 
 export const Snowfall: React.FC = () => {
-    const [flakes, setFlakes] = useState<Flake[]>([]);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
-        const flakeCount = 50;
-        const initialFlakes: Flake[] = Array.from({ length: flakeCount }).map((_, i) => ({
-            id: i,
-            x: Math.random() * 100,
-            y: Math.random() * 100,
-            size: Math.random() * 3 + 2,
-            speed: Math.random() * 0.5 + 0.2,
-            opacity: Math.random() * 0.5 + 0.3,
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const flakes = Array.from({ length: 120 }).map(() => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            size: Math.random() * 2 + 1,
+            speed: Math.random() * 1 + 0.5,
+            opacity: Math.random() * 0.5 + 0.2,
+            wind: Math.random() * 0.5 - 0.25
         }));
-        setFlakes(initialFlakes);
 
-        const interval = setInterval(() => {
-            setFlakes((prev) =>
-                prev.map((flake) => ({
-                    ...flake,
-                    y: flake.y + flake.speed > 105 ? -5 : flake.y + flake.speed,
-                    x: flake.x + Math.sin(flake.y / 10) * 0.1,
-                }))
-            );
-        }, 30);
+        const handleResize = () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        };
 
-        return () => clearInterval(interval);
+        window.addEventListener('resize', handleResize);
+
+        let animationFrame: number;
+        const render = () => {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = 'white';
+
+            flakes.forEach(flake => {
+                flake.y += flake.speed;
+                flake.x += flake.wind;
+
+                if (flake.y > height) {
+                    flake.y = -10;
+                    flake.x = Math.random() * width;
+                }
+
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+                ctx.globalAlpha = flake.opacity;
+                ctx.fill();
+            });
+
+            animationFrame = requestAnimationFrame(render);
+        };
+
+        render();
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            cancelAnimationFrame(animationFrame);
+        };
     }, []);
 
-    return (
-        <div className="fixed inset-0 pointer-events-none z-[9999] overflow-hidden">
-            {flakes.map((flake) => (
-                <div
-                    key={flake.id}
-                    className="absolute bg-white rounded-full blur-[1px]"
-                    style={{
-                        left: `${flake.x}%`,
-                        top: `${flake.y}%`,
-                        width: `${flake.size}px`,
-                        height: `${flake.size}px`,
-                        opacity: flake.opacity,
-                        boxShadow: '0 0 5px rgba(255, 255, 255, 0.8)',
-                    }}
-                />
-            ))}
-        </div>
-    );
+    return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-[9999]" />;
 };

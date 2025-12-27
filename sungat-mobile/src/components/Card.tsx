@@ -6,7 +6,7 @@ interface CardProps {
     children: React.ReactNode;
     style?: ViewStyle;
     onPress?: () => void;
-    variant?: 'elevated' | 'flat' | 'outline' | 'glass' | 'brutal';
+    variant?: 'elevated' | 'flat' | 'outline' | 'glass' | 'void';
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -38,26 +38,28 @@ const styles = StyleSheet.create({
         overflow: 'visible',
     },
     elevated: {
-        backgroundColor: theme.colors.white,
+        backgroundColor: 'rgba(255,255,255,0.03)',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
         ...theme.elevation.sm,
     },
     flat: {
-        backgroundColor: theme.colors.gray[50],
+        backgroundColor: 'rgba(255,255,255,0.02)',
     },
     outline: {
         backgroundColor: 'transparent',
-        borderWidth: 1.5,
-        borderColor: theme.colors.gray[100],
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     glass: {
-        backgroundColor: 'rgba(255, 255, 255, 0.7)',
+        backgroundColor: 'rgba(255, 255, 255, 0.04)',
         borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.3)',
+        borderColor: 'rgba(255, 255, 255, 0.08)',
     },
-    brutal: {
-        backgroundColor: theme.colors.white,
-        borderWidth: 2,
-        borderColor: theme.colors.black,
-        ...theme.elevation.brutal,
+    void: {
+        backgroundColor: '#050505',
+        borderWidth: 1,
+        borderColor: 'rgba(22, 197, 94, 0.1)',
+        ...theme.elevation.glow,
     }
 });

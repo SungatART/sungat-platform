@@ -69,10 +69,10 @@ export default function HomeScreen({ navigation }: Props) {
     }, [profile, talentProfile]);
 
     const categories = [
-        { id: '1', name: 'Actors', icon: 'people' as const, color: '#4A90E2' },
-        { id: '2', name: 'Models', icon: 'camera' as const, color: '#50E3C2' },
-        { id: '3', name: 'Directors', icon: 'film' as const, color: '#F5A623' },
-        { id: '4', name: 'Locations', icon: 'location' as const, color: '#9013FE' },
+        { id: '1', name: 'Actors', icon: 'people' as const, color: theme.colors.tvGreen },
+        { id: '2', name: 'Models', icon: 'camera' as const, color: theme.colors.electricBlue },
+        { id: '3', name: 'Directors', icon: 'film' as const, color: theme.colors.talentPurple },
+        { id: '4', name: 'Locations', icon: 'location' as const, color: theme.colors.recordRed },
     ];
 
     const fetchFeaturedTalent = React.useCallback(async () => {
@@ -111,15 +111,15 @@ export default function HomeScreen({ navigation }: Props) {
 
     const renderOnboardingChecklist = () => (
         <View style={styles.section}>
-            <Typography variant="label" style={styles.sectionLabel}>RISING STAR CHECKLIST</Typography>
-            <Card variant="brutal" style={styles.checklistCard}>
+            <Typography variant="label" style={styles.sectionLabel}>STUDIO READINESS</Typography>
+            <Card variant="elevated" style={styles.checklistCard}>
                 <View style={styles.checklistHeader}>
                     <View>
-                        <Typography variant="h3" bold>Complete Your Studio</Typography>
-                        <Typography variant="caption" color={theme.colors.gray[500]}>{completionStats.completed}/{completionStats.total} steps finished</Typography>
+                        <Typography variant="h3" bold color={theme.colors.white}>Build Your Legacy</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[400]}>{completionStats.completed}/{completionStats.total} steps completed</Typography>
                     </View>
                     <View style={styles.progressCircle}>
-                        <Typography variant="caption" bold color={theme.colors.brand.gold}>{completionStats.percentage}%</Typography>
+                        <Typography variant="caption" bold color={theme.colors.tvGreen}>{completionStats.percentage}%</Typography>
                     </View>
                 </View>
 
@@ -127,26 +127,26 @@ export default function HomeScreen({ navigation }: Props) {
                     <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('EditProfile')}>
                         <Ionicons
                             name={(profile?.full_name && profile?.city) ? "checkmark-circle" : "ellipse-outline"}
-                            size={scale(20)}
-                            color={(profile?.full_name && profile?.city) ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                            size={scale(18)}
+                            color={(profile?.full_name && profile?.city) ? theme.colors.tvGreen : theme.colors.gray[600]}
                         />
-                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Basic Professional Info</Typography>
+                        <Typography variant="body" color={theme.colors.gray[300]} style={styles.checkText}>Basic Professional Identity</Typography>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('PortfolioManagement')}>
                         <Ionicons
                             name={talentProfile && talentProfile.portfolio.length > 0 ? "checkmark-circle" : "ellipse-outline"}
-                            size={scale(20)}
-                            color={talentProfile && talentProfile.portfolio.length > 0 ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                            size={scale(18)}
+                            color={talentProfile && talentProfile.portfolio.length > 0 ? theme.colors.tvGreen : theme.colors.gray[600]}
                         />
-                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Upload Headshots</Typography>
+                        <Typography variant="body" color={theme.colors.gray[300]} style={styles.checkText}>Set Gallery (Headshots)</Typography>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.checkItem} onPress={() => navigation.navigate('EditProfile')}>
                         <Ionicons
                             name={talentProfile?.bio ? "checkmark-circle" : "ellipse-outline"}
-                            size={scale(20)}
-                            color={talentProfile?.bio ? theme.colors.accent.greenText : theme.colors.gray[300]}
+                            size={scale(18)}
+                            color={talentProfile?.bio ? theme.colors.tvGreen : theme.colors.gray[600]}
                         />
-                        <Typography variant="body" color={theme.colors.gray[700]} style={styles.checkText}>Tell Your Story (Bio)</Typography>
+                        <Typography variant="body" color={theme.colors.gray[300]} style={styles.checkText}>Director's Notes (Bio)</Typography>
                     </TouchableOpacity>
                 </View>
             </Card>
@@ -160,36 +160,34 @@ export default function HomeScreen({ navigation }: Props) {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
                 refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.white} />
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.tvGreen} />
                 }
             >
                 {/* Cinematic Hero */}
-                <View style={[styles.heroSection, agencyMode && styles.agencyHero]}>
+                <View style={styles.heroSection}>
                     <Image
                         source={{
                             uri: agencyMode
                                 ? 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200'
-                                : 'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1200'
+                                : 'https://images.unsplash.com/photo-1485600149774-4aa52382f5fe?w=1200'
                         }}
                         style={StyleSheet.absoluteFill}
                         resizeMode="cover"
                     />
                     <LinearGradient
-                        colors={['rgba(0,0,0,0.95)', 'rgba(0,0,0,0.5)', 'rgba(0,0,0,0.95)']}
+                        colors={['rgba(2,2,2,0.6)', 'rgba(2,2,2,0.9)', '#020202']}
                         style={StyleSheet.absoluteFill}
                     />
                     <SafeAreaView edges={['top']}>
                         <View style={styles.header}>
                             <View>
-                                <Logo variant="gold" size={scale(120)} style={styles.studioLogo} showText={false} />
+                                <Logo size={scale(100)} style={styles.studioLogo} showText={false} />
                                 <Typography variant="h1" color={theme.colors.white} bold style={styles.welcomeText}>
-                                    Welcome, {profile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'Artist'}
+                                    Peace, {profile?.full_name?.split(' ')[0] || user?.user_metadata?.full_name?.split(' ')[0] || 'Artist'}
                                 </Typography>
                                 <View style={styles.heroTaglineContainer}>
-                                    <Typography variant="body" color="rgba(255,255,255,0.9)" style={styles.heroTaglineText}>
-                                        "The stories we tell define us.{"\n"}
-                                        The lessons we learn inspire us.{"\n"}
-                                        The ideas that we share ignite us."
+                                    <Typography variant="body" color={theme.colors.gray[400]} style={styles.heroTaglineText}>
+                                        The spotlight is waiting for you.
                                     </Typography>
                                 </View>
                             </View>
@@ -199,7 +197,7 @@ export default function HomeScreen({ navigation }: Props) {
                                     style={[styles.modeToggle, agencyMode && styles.modeToggleActive]}
                                     onPress={() => setAgencyMode(!agencyMode)}
                                 >
-                                    <Ionicons name={agencyMode ? "grid" : "briefcase-outline"} size={scale(20)} color={agencyMode ? theme.colors.black : theme.colors.white} />
+                                    <Ionicons name={agencyMode ? "film" : "briefcase-outline"} size={scale(20)} color={agencyMode ? theme.colors.void : theme.colors.white} />
                                 </TouchableOpacity>
                                 <TouchableOpacity style={styles.notificationBtn} onPress={() => navigation.navigate('Notifications')}>
                                     <Ionicons name="notifications-outline" size={scale(22)} color={theme.colors.white} />
@@ -215,8 +213,8 @@ export default function HomeScreen({ navigation }: Props) {
                             activeOpacity={0.9}
                         >
                             <Ionicons name="search" size={scale(18)} color={theme.colors.gray[400]} />
-                            <Typography variant="body" color={theme.colors.gray[500]} style={styles.searchPlaceholder}>
-                                {agencyMode ? 'Find artist in your roster...' : 'Search actors, models, locations...'}
+                            <Typography variant="body" color={theme.colors.gray[400]} style={styles.searchPlaceholder}>
+                                {agencyMode ? 'Find artist in your roster...' : 'Scout talent, roles, productions...'}
                             </Typography>
                         </TouchableOpacity>
                     </SafeAreaView>
@@ -228,7 +226,7 @@ export default function HomeScreen({ navigation }: Props) {
 
                         {loading ? (
                             <View style={styles.loaderContainer}>
-                                <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+                                <ActivityIndicator size="large" color={theme.colors.tvGreen} />
                             </View>
                         ) : (
                             <AgencyRoster
@@ -239,80 +237,76 @@ export default function HomeScreen({ navigation }: Props) {
                         )}
 
                         <View style={styles.section}>
-                            <Typography variant="label" style={styles.sectionLabel}>AGENCY TOOLS</Typography>
+                            <Typography variant="label" style={styles.sectionLabel}>OPERATIONS CENTER</Typography>
                             <View style={styles.toolGrid}>
                                 <TouchableOpacity style={styles.toolItem} onPress={() => navigation.navigate('Contracts')}>
-                                    <View style={[styles.toolIcon, { backgroundColor: '#4A90E220' }]}>
-                                        <Ionicons name="document-text" size={scale(24)} color="#4A90E2" />
+                                    <View style={[styles.toolIcon, { backgroundColor: 'rgba(59, 130, 246, 0.05)' }]}>
+                                        <Ionicons name="document-text" size={scale(24)} color={theme.colors.electricBlue} />
                                     </View>
-                                    <Typography variant="caption" bold>Contracts</Typography>
+                                    <Typography variant="caption" bold color={theme.colors.gray[300]}>Vault</Typography>
                                 </TouchableOpacity>
                                 <TouchableOpacity style={styles.toolItem} onPress={() => navigation.navigate('Payments')}>
-                                    <View style={[styles.toolIcon, { backgroundColor: '#50E3C220' }]}>
-                                        <Ionicons name="wallet" size={scale(24)} color="#50E3C2" />
+                                    <View style={[styles.toolIcon, { backgroundColor: 'rgba(34, 197, 94, 0.05)' }]}>
+                                        <Ionicons name="wallet" size={scale(24)} color={theme.colors.tvGreen} />
                                     </View>
-                                    <Typography variant="caption" bold>Earnings</Typography>
+                                    <Typography variant="caption" bold color={theme.colors.gray[300]}>Earnings</Typography>
                                 </TouchableOpacity>
                                 <TouchableOpacity style={styles.toolItem} onPress={() => navigation.navigate('Messages')}>
-                                    <View style={[styles.toolIcon, { backgroundColor: '#F5A62320' }]}>
-                                        <Ionicons name="chatbubbles" size={scale(24)} color="#F5A623" />
+                                    <View style={[styles.toolIcon, { backgroundColor: 'rgba(139, 92, 246, 0.05)' }]}>
+                                        <Ionicons name="chatbubbles" size={scale(24)} color={theme.colors.talentPurple} />
                                     </View>
-                                    <Typography variant="caption" bold>Messenger</Typography>
+                                    <Typography variant="caption" bold color={theme.colors.gray[300]}>Comms</Typography>
                                 </TouchableOpacity>
                             </View>
                         </View>
                     </View>
                 ) : (
                     <View style={styles.publicContent}>
-                        {/* Onboarding */}
                         {renderOnboardingChecklist()}
 
-                        {/* Studio Exploration */}
                         <View style={styles.section}>
-                            <Typography variant="label" style={styles.sectionLabel}>STUDIO DEPARTMENTS</Typography>
-                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll} contentContainerStyle={{ paddingRight: 40 }}>
+                            <Typography variant="label" style={styles.sectionLabel}>THE PORTAL</Typography>
+                            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll} contentContainerStyle={{ paddingLeft: 25, paddingRight: 40 }}>
                                 {categories.map((category) => (
                                     <TouchableOpacity
                                         key={category.id}
                                         style={styles.categoryCard}
                                         onPress={() => {
-                                            const tabMap: Record<string, string> = {
+                                            const tabMap: Record<string, "talent" | "locations" | "productions"> = {
                                                 'actors': 'talent',
                                                 'models': 'talent',
                                                 'directors': 'talent',
                                                 'locations': 'locations'
                                             };
-                                            { /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ }
-                                            navigation.navigate('Explore', { tab: (tabMap[category.name.toLowerCase()] || 'talent') as any });
+                                            navigation.navigate('Explore', { tab: tabMap[category.name.toLowerCase()] || 'talent' });
                                         }}
                                     >
                                         <View style={[styles.categoryIcon, { backgroundColor: category.color + '15' }]}>
                                             <Ionicons name={category.icon} size={scale(20)} color={category.color} />
                                         </View>
-                                        <Typography variant="body" bold style={styles.categoryName}>{category.name}</Typography>
+                                        <Typography variant="body" bold style={styles.categoryName} color={theme.colors.white}>{category.name}</Typography>
                                     </TouchableOpacity>
                                 ))}
                             </ScrollView>
                         </View>
 
-                        {/* Marketplace Spotlight */}
                         <View style={styles.section}>
                             <View style={styles.sectionHeader}>
                                 <View>
-                                    <Typography variant="h3" bold>Rising Stars</Typography>
+                                    <Typography variant="h3" bold color={theme.colors.white}>Rising Stars</Typography>
                                     <Typography variant="caption" color={theme.colors.gray[400]}>VETTED TALENT IN PAKISTAN</Typography>
                                 </View>
                                 <TouchableOpacity onPress={() => navigation.navigate('Explore', { tab: 'talent' })}>
-                                    <Typography variant="caption" color={theme.colors.brand.gold} bold>BROWSE ALL</Typography>
+                                    <Typography variant="caption" color={theme.colors.tvGreen} bold>BROWSE ALL</Typography>
                                 </TouchableOpacity>
                             </View>
 
                             {loading && !refreshing ? (
                                 <View style={styles.loaderContainer}>
-                                    <ActivityIndicator size="small" color={theme.colors.brand.gold} />
+                                    <ActivityIndicator size="small" color={theme.colors.tvGreen} />
                                 </View>
                             ) : (
-                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.talentScroll} contentContainerStyle={{ paddingRight: 40 }}>
+                                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.talentScroll} contentContainerStyle={{ paddingLeft: 25, paddingRight: 40 }}>
                                     {featuredTalent.slice(0, 5).map((talent) => (
                                         <TouchableOpacity
                                             key={talent.id}
@@ -322,15 +316,15 @@ export default function HomeScreen({ navigation }: Props) {
                                         >
                                             <Image source={{ uri: talent.avatar }} style={styles.spotlightImage} />
                                             <LinearGradient
-                                                colors={['transparent', 'rgba(0,0,0,0.9)']}
+                                                colors={['transparent', 'rgba(2,2,2,0.95)']}
                                                 style={styles.spotlightGradient}
                                             />
                                             <View style={styles.spotlightMeta}>
                                                 <Typography variant="body" color={theme.colors.white} bold>{talent.name}</Typography>
                                                 <View style={styles.metaRow}>
-                                                    <Typography variant="caption" color={theme.colors.gray[400]} style={{ fontSize: scale(11) }}>{talent.category.toUpperCase()}</Typography>
+                                                    <Typography variant="caption" color={theme.colors.tvGreen} style={{ fontSize: scale(10), fontFamily: theme.fonts.bold }}>{talent.category.toUpperCase()}</Typography>
                                                     <View style={styles.ratingBox}>
-                                                        <Ionicons name="star" size={scale(10)} color={theme.colors.brand.gold} />
+                                                        <Ionicons name="star" size={scale(8)} color={theme.colors.tvGreen} />
                                                         <Typography variant="caption" color={theme.colors.white} bold style={{ marginLeft: 3, fontSize: scale(10) }}>
                                                             {talent.rating}
                                                         </Typography>
@@ -343,18 +337,17 @@ export default function HomeScreen({ navigation }: Props) {
                             )}
                         </View>
 
-                        {/* Professional Castings */}
                         <View style={styles.section}>
-                            <Card variant="brutal" style={styles.ctaCard} onPress={() => navigation.navigate('Opportunities')}>
+                            <Card variant="elevated" style={styles.ctaCard} onPress={() => navigation.navigate('Opportunities')}>
                                 <View style={styles.ctaInfo}>
                                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                        <Typography variant="h3" bold color={theme.colors.white}>Upcoming Castings</Typography>
-                                        <Badge label="HOT" variant="solid" color={theme.colors.accent.red} />
+                                        <Typography variant="h3" bold color={theme.colors.white}>Broadcast Calls</Typography>
+                                        <Badge label="NEW" variant="solid" color={theme.colors.tvGreen} />
                                     </View>
-                                    <Typography variant="body" color={theme.colors.gray[400]}>Browse 50+ new projects hiring this week across Karachi and Lahore.</Typography>
+                                    <Typography variant="body" color={theme.colors.gray[400]}>Browse new projects hiring in Karachi and Lahore.</Typography>
                                 </View>
                                 <View style={styles.ctaArrow}>
-                                    <Ionicons name="arrow-forward" size={scale(20)} color={theme.colors.brand.gold} />
+                                    <Ionicons name="arrow-forward" size={scale(20)} color={theme.colors.tvGreen} />
                                 </View>
                             </Card>
                         </View>
@@ -363,16 +356,17 @@ export default function HomeScreen({ navigation }: Props) {
 
                 {/* Mobile Footer */}
                 <View style={styles.footer}>
-                    <Logo variant="gold" size={scale(100)} showText={false} style={styles.footerLogo} />
+                    <Logo size={scale(80)} showText={false} style={styles.footerLogo} />
                     <View style={styles.footerTaglineBorder}>
-                        <Typography variant="caption" color={theme.colors.gray[400]} style={styles.footerTagline}>
-                            "The stories we tell define us.{"\n"}
+                        <Typography variant="caption" color={theme.colors.gray[600]} style={styles.footerTagline}>
+                            The stories we tell define us.{"\n"}
                             The lessons we learn inspire us.{"\n"}
-                            The ideas that we share ignite us."
+                            The ideas that we share ignite us.{"\n\n"}
+                            For us helping you achieve your goal is our goal.
                         </Typography>
                     </View>
-                    <Typography variant="label" color={theme.colors.gray[500]} style={styles.copyright}>
-                        © 2024 SUNGAT. ALL RIGHTS RESERVED.
+                    <Typography variant="label" color={theme.colors.gray[700]} style={styles.copyright}>
+                        © 2024 SUNGAT // LEGACY_BUILD_V2.0.4
                     </Typography>
                 </View>
             </ScrollView>
@@ -383,40 +377,33 @@ export default function HomeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.white,
+        backgroundColor: '#020202',
     },
     scrollContent: {
-        paddingBottom: verticalScale(100),
+        paddingBottom: verticalScale(60),
     },
     heroSection: {
-        backgroundColor: theme.colors.black,
-        paddingBottom: verticalScale(40),
-        borderBottomLeftRadius: scale(40),
-        borderBottomRightRadius: scale(40),
+        backgroundColor: '#020202',
+        paddingBottom: verticalScale(30),
+        borderBottomLeftRadius: theme.roundness.xl,
+        borderBottomRightRadius: theme.roundness.xl,
         paddingHorizontal: scale(25),
         overflow: 'hidden',
-    },
-    agencyHero: {
-        backgroundColor: '#1A1A1A',
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'flex-start',
         marginTop: verticalScale(10),
-        marginBottom: verticalScale(25),
-    },
-    studioHeader: {
-        letterSpacing: 3,
-        fontSize: scale(11),
-        marginBottom: verticalScale(4),
+        marginBottom: verticalScale(20),
     },
     studioLogo: {
-        marginBottom: verticalScale(10),
+        marginBottom: verticalScale(15),
         alignItems: 'flex-start',
     },
     welcomeText: {
-        fontSize: scale(24),
+        fontSize: scale(28),
+        letterSpacing: -0.5,
     },
     headerActions: {
         flexDirection: 'row',
@@ -425,22 +412,22 @@ const styles = StyleSheet.create({
     modeToggle: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(15),
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     modeToggleActive: {
-        backgroundColor: theme.colors.brand.gold,
-        borderColor: theme.colors.brand.gold,
+        backgroundColor: theme.colors.tvGreen,
+        borderColor: theme.colors.tvGreen,
     },
     notificationBtn: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(15),
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -451,106 +438,110 @@ const styles = StyleSheet.create({
         width: scale(8),
         height: scale(8),
         borderRadius: scale(4),
-        backgroundColor: theme.colors.accent.red,
+        backgroundColor: theme.colors.recordRed,
         borderWidth: 1.5,
-        borderColor: '#000',
+        borderColor: '#020202',
     },
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        paddingHorizontal: scale(18),
-        paddingVertical: verticalScale(14),
-        borderRadius: scale(16),
+        backgroundColor: 'rgba(255,255,255,0.05)',
+        paddingHorizontal: scale(16),
+        paddingVertical: verticalScale(12),
+        borderRadius: theme.roundness.md,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.15)',
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     searchPlaceholder: {
-        marginLeft: scale(12),
+        marginLeft: scale(10),
         fontSize: scale(14),
     },
     section: {
-        marginTop: verticalScale(35),
-        paddingHorizontal: scale(25),
+        marginTop: verticalScale(30),
     },
     sectionLabel: {
         letterSpacing: 2,
-        color: theme.colors.gray[400],
+        color: theme.colors.gray[600],
         marginBottom: verticalScale(15),
-        fontSize: scale(10),
+        paddingHorizontal: scale(25),
+        fontSize: scale(9),
+        fontFamily: theme.fonts.display,
     },
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: verticalScale(20),
+        marginBottom: verticalScale(15),
+        paddingHorizontal: scale(25),
     },
     checklistCard: {
+        marginHorizontal: scale(25),
         padding: scale(20),
-        borderRadius: scale(25),
+        borderRadius: theme.roundness.lg,
+        backgroundColor: 'rgba(255,255,255,0.03)',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     checklistHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: verticalScale(20),
+        marginBottom: verticalScale(18),
     },
     progressCircle: {
-        width: scale(50),
-        height: scale(50),
-        borderRadius: scale(25),
-        borderWidth: 3,
-        borderColor: theme.colors.brand.gold + '20',
+        width: scale(44),
+        height: scale(44),
+        borderRadius: scale(22),
+        borderWidth: 2,
+        borderColor: theme.colors.tvGreen + '30',
         justifyContent: 'center',
         alignItems: 'center',
     },
     checklistItems: {
-        gap: verticalScale(12),
+        gap: verticalScale(10),
     },
     checkItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: scale(12),
+        gap: scale(10),
     },
     checkText: {
-        fontSize: scale(14),
-    },
-    categoryScroll: {
-        marginHorizontal: scale(-25),
-        paddingHorizontal: scale(25),
-    },
-    categoryCard: {
-        width: scale(110),
-        backgroundColor: theme.colors.gray[50],
-        padding: scale(15),
-        borderRadius: scale(20),
-        marginRight: scale(12),
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: theme.colors.gray[100],
-    },
-    categoryIcon: {
-        width: scale(44),
-        height: scale(44),
-        borderRadius: scale(14),
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: verticalScale(10),
-    },
-    categoryName: {
         fontSize: scale(13),
     },
+    categoryScroll: {
+        marginHorizontal: 0,
+    },
+    categoryCard: {
+        width: scale(100),
+        backgroundColor: 'rgba(255,255,255,0.02)',
+        padding: scale(12),
+        borderRadius: theme.roundness.md,
+        marginRight: scale(10),
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
+    },
+    categoryIcon: {
+        width: scale(40),
+        height: scale(40),
+        borderRadius: scale(12),
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: verticalScale(8),
+    },
+    categoryName: {
+        fontSize: scale(12),
+    },
     talentScroll: {
-        marginHorizontal: scale(-25),
-        paddingHorizontal: scale(25),
+        marginHorizontal: 0,
     },
     spotlightCard: {
-        width: scale(180),
-        height: verticalScale(240),
-        borderRadius: scale(25),
+        width: scale(160),
+        height: verticalScale(220),
+        borderRadius: theme.roundness.lg,
         overflow: 'hidden',
-        marginRight: scale(15),
-        backgroundColor: theme.colors.gray[100],
+        marginRight: scale(12),
+        backgroundColor: 'rgba(255,255,255,0.05)',
     },
     spotlightImage: {
         width: '100%',
@@ -562,7 +553,7 @@ const styles = StyleSheet.create({
         bottom: 0,
         left: 0,
         right: 0,
-        height: '60%',
+        height: '70%',
     },
     spotlightMeta: {
         position: 'absolute',
@@ -579,27 +570,30 @@ const styles = StyleSheet.create({
     ratingBox: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.15)',
+        backgroundColor: 'rgba(255,255,255,0.08)',
         paddingHorizontal: scale(6),
         paddingVertical: 2,
-        borderRadius: scale(8),
+        borderRadius: scale(6),
     },
     ctaCard: {
-        backgroundColor: theme.colors.black,
+        marginHorizontal: scale(25),
+        backgroundColor: 'rgba(255,255,255,0.03)',
         flexDirection: 'row',
         alignItems: 'center',
-        padding: scale(22),
-        borderRadius: scale(25),
+        padding: scale(20),
+        borderRadius: theme.roundness.lg,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     ctaInfo: {
         flex: 1,
         gap: 4,
     },
     ctaArrow: {
-        width: scale(44),
-        height: scale(44),
-        borderRadius: scale(15),
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        width: scale(40),
+        height: scale(40),
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(34, 197, 94, 0.1)',
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -608,12 +602,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     agencyContent: {
-        marginTop: verticalScale(30),
+        marginTop: verticalScale(20),
     },
     toolGrid: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         gap: scale(10),
+        paddingHorizontal: scale(25),
     },
     toolItem: {
         flex: 1,
@@ -622,53 +617,45 @@ const styles = StyleSheet.create({
     },
     toolIcon: {
         width: '100%',
-        height: verticalScale(80),
-        borderRadius: scale(20),
+        height: verticalScale(70),
+        borderRadius: theme.roundness.md,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     publicContent: {
         flex: 1,
     },
     heroTaglineContainer: {
-        borderLeftWidth: 2,
-        borderLeftColor: '#3B82F6',
-        paddingLeft: scale(16),
-        marginTop: verticalScale(12),
+        marginTop: verticalScale(10),
         maxWidth: '90%',
     },
     heroTaglineText: {
         fontSize: scale(14),
-        fontStyle: 'italic',
-        lineHeight: scale(22),
-        fontWeight: '300',
-        letterSpacing: 0.5,
+        fontFamily: theme.fonts.medium,
+        opacity: 0.6,
     },
     footer: {
         marginTop: verticalScale(60),
         paddingHorizontal: scale(25),
         paddingBottom: verticalScale(40),
-        alignItems: 'flex-start',
+        alignItems: 'center',
     },
     footerLogo: {
-        opacity: 0.6,
-        marginBottom: verticalScale(15),
+        opacity: 0.4,
+        marginBottom: verticalScale(20),
     },
     footerTaglineBorder: {
-        borderLeftWidth: 1,
-        borderLeftColor: 'rgba(59, 130, 246, 0.3)',
-        paddingLeft: scale(12),
         marginBottom: verticalScale(20),
     },
     footerTagline: {
-        fontStyle: 'italic',
+        textAlign: 'center',
         lineHeight: scale(18),
-        fontWeight: '300',
+        fontFamily: theme.fonts.medium,
     },
     copyright: {
         fontSize: scale(9),
-        opacity: 0.5,
+        letterSpacing: 1,
     },
 });

@@ -56,17 +56,23 @@ function MainTabs() {
                         iconName = 'help-outline';
                     }
 
-                    return <Ionicons name={iconName} size={focused ? size + 2 : size} color={color} />;
+                    return (
+                        <View style={focused ? styles.activeIconWrap : null}>
+                            <Ionicons name={iconName} size={focused ? size + 2 : size} color={color} />
+                        </View>
+                    );
                 },
-                tabBarActiveTintColor: theme.colors.black,
-                tabBarInactiveTintColor: theme.colors.gray[400],
+                tabBarActiveTintColor: theme.colors.tvGreen,
+                tabBarInactiveTintColor: theme.colors.gray[600],
                 tabBarShowLabel: false,
                 tabBarStyle: {
-                    backgroundColor: theme.colors.white,
-                    borderTopWidth: 0,
+                    backgroundColor: '#0a0a0b', // cinema background
+                    borderTopWidth: 1,
+                    borderTopColor: 'rgba(255,255,255,0.05)',
                     height: 85,
                     paddingTop: 10,
-                    ...theme.elevation.lg,
+                    elevation: 0,
+                    shadowOpacity: 0,
                 },
                 headerShown: false,
             })}
@@ -79,6 +85,15 @@ function MainTabs() {
         </Tab.Navigator>
     );
 }
+
+const styles = {
+    activeIconWrap: {
+        shadowColor: theme.colors.tvGreen,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.3,
+        shadowRadius: 10,
+    }
+};
 
 export default function AppNavigator() {
     const { user, loading } = useAuth();

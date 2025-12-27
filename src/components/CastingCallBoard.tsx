@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Briefcase, MapPin, Calendar, DollarSign, Users, Clock, Send, Plus, X } from 'lucide-react';
+import { Briefcase, MapPin, Calendar, DollarSign, Clock, Send, Plus, X, Search } from 'lucide-react';
 import { CastingCallEditor } from './CastingCallEditor';
 
 export interface CastingCall {
@@ -58,168 +58,151 @@ export function CastingCallBoard({ castingCalls, onViewDetails, isProducer, onCr
         return matchesType && matchesSearch && call.status === 'open';
     });
 
-    const getProjectTypeColor = (type: CastingCall['projectType']) => {
-        switch (type) {
-            case 'film': return 'bg-purple-100 text-purple-800 border-purple-200';
-            case 'tv': return 'bg-blue-100 text-blue-800 border-blue-200';
-            case 'commercial': return 'bg-green-100 text-green-800 border-green-200';
-            case 'theater': return 'bg-red-100 text-red-800 border-red-200';
-            case 'web-series': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-            default: return 'bg-gray-100 text-gray-800 border-gray-200';
-        }
-    };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-8 animate-page-enter">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
                 <div>
-                    <h2 className="text-3xl font-black text-gray-900 mb-2">Casting Calls</h2>
-                    <p className="text-gray-600">
-                        {isProducer ? 'Manage your casting calls' : 'Find your next opportunity'}
+                    <h2 className="text-3xl sm:text-4xl font-display font-black text-white mb-2 uppercase tracking-tighter italic">Casting Deck</h2>
+                    <p className="text-script text-sm sm:text-base font-medium">
+                        {isProducer ? 'Oversee your active production requirements' : 'Synchronize with premium industry opportunities'}
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-4">
                     {isProducer && (
                         <button
                             onClick={() => setIsEditorOpen(true)}
-                            className="bg-black text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:bg-gray-800 transition-colors"
+                            className="bg-tv-green text-black px-6 py-3 rounded-xl font-black flex items-center gap-2 hover:bg-white transition-all shadow-glow-white uppercase tracking-widest text-xs"
                         >
-                            <Plus className="w-5 h-5" />
-                            Create New
+                            <Plus className="w-4 h-4" />
+                            Launch Call
                         </button>
                     )}
-                    <div className="bg-black text-white px-4 py-2 rounded-lg">
-                        <p className="text-2xl font-black">{filteredCalls.length}</p>
-                        <p className="text-xs">Open Positions</p>
+                    <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl backdrop-blur-md">
+                        <p className="text-2xl font-black text-tv-green leading-none">{filteredCalls.length}</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gray-500 mt-1">Active</p>
                     </div>
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="flex flex-col md:flex-row gap-4">
-                <input
-                    type="text"
-                    placeholder="Search by title, company, or location..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-black transition-colors"
-                />
-                <select
-                    value={selectedType}
-                    onChange={(e) => setSelectedType(e.target.value)}
-                    className="px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-black transition-colors bg-white font-semibold"
-                >
-                    {projectTypes.map(type => (
-                        <option key={type.value} value={type.value}>{type.label}</option>
-                    ))}
-                </select>
+            <div className="flex flex-col sm:flex-row gap-4 items-center">
+                <div className="relative flex-1 w-full group">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-tv-green transition-colors w-4 h-4" />
+                    <input
+                        type="text"
+                        placeholder="Search project, production, location..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-tv-green focus:bg-white/10 transition-all text-white placeholder-gray-600 text-sm font-bold"
+                    />
+                </div>
+                <div className="w-full sm:w-auto">
+                    <select
+                        value={selectedType}
+                        onChange={(e) => setSelectedType(e.target.value)}
+                        className="w-full sm:w-48 px-4 py-3 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-tv-green focus:bg-white/10 transition-all text-white font-black uppercase tracking-widest text-xs appearance-none cursor-pointer"
+                        aria-label="Filter by project type"
+                        title="Filter by project type"
+                    >
+                        {projectTypes.map(type => (
+                            <option key={type.value} value={type.value} className="bg-void text-white">{type.label.toUpperCase()}</option>
+                        ))}
+                    </select>
+                </div>
             </div>
 
             {/* Casting Calls Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
                 {filteredCalls.map(call => (
                     <div
                         key={call.id}
-                        className="bg-white border-2 border-gray-200 rounded-2xl overflow-hidden hover:border-black hover:shadow-xl transition-all duration-300 cursor-pointer group"
+                        className="card-glass group cursor-pointer flex flex-col h-full border-white/5 hover:border-tv-green/30"
                         onClick={() => onViewDetails?.(call)}
                     >
-                        {/* Header */}
-                        <div className="p-6 bg-gradient-to-r from-black to-gray-900 text-white">
+                        {/* Header Area */}
+                        <div className="p-6 pb-4 border-b border-white/5 relative">
                             <div className="flex items-start justify-between mb-3">
-                                <div className="flex-1">
-                                    <h3 className="text-xl font-black mb-2 group-hover:text-gray-200 transition-colors">
-                                        {call.title}
-                                    </h3>
-                                    <p className="text-sm text-gray-300">{call.productionCompany}</p>
-                                </div>
-                                <span className={`px-3 py-1 rounded-full text-xs font-bold border-2 ${getProjectTypeColor(call.projectType)} bg-white`}>
-                                    {call.projectType.toUpperCase()}
+                                <span className="bg-white/5 border border-white/10 px-2.5 py-1 rounded-md text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-tv-green group-hover:border-tv-green/20 transition-all">
+                                    {call.projectType}
                                 </span>
+                                <div className="text-[10px] font-black text-gray-600 uppercase tracking-tight">
+                                    {new Date(call.postedDate).toLocaleDateString()}
+                                </div>
                             </div>
-                            <div className="flex flex-wrap gap-3 text-sm">
-                                <div className="flex items-center gap-1">
-                                    <MapPin className="w-4 h-4" />
+                            <h3 className="text-xl font-display font-black text-white group-hover:text-tv-green transition-colors leading-tight mb-1 uppercase italic">
+                                {call.title}
+                            </h3>
+                            <p className="text-[10px] sm:text-xs font-black text-script uppercase tracking-widest mb-4">
+                                By {call.productionCompany}
+                            </p>
+
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                                    <MapPin className="w-3 h-3 text-tv-green" />
                                     <span>{call.location}</span>
                                 </div>
-                                <div className="flex items-center gap-1">
-                                    <Calendar className="w-4 h-4" />
+                                <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">
+                                    <Clock className="w-3 h-3 text-tv-green" />
                                     <span>Deadline: {call.applicationDeadline.toLocaleDateString()}</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Body */}
-                        <div className="p-6 space-y-4">
-                            <p className="text-gray-700 line-clamp-3">{call.description}</p>
+                        {/* Description */}
+                        <div className="p-6 pt-4 flex-1 flex flex-col">
+                            <p className="text-gray-400 text-sm leading-relaxed mb-6 line-clamp-2 italic font-medium">
+                                "{call.description}"
+                            </p>
 
-                            {/* Roles */}
-                            <div>
-                                <p className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
-                                    <Users className="w-4 h-4" />
-                                    Roles ({call.roles.length})
-                                </p>
+                            {/* Roles Summary */}
+                            <div className="bg-white/5 rounded-xl p-4 border border-white/5 group-hover:bg-white/10 transition-all flex-1">
+                                <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/5">
+                                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Open Roles</span>
+                                    <span className="text-[10px] font-black text-tv-green uppercase">{call.roles.length} Position(s)</span>
+                                </div>
                                 <div className="space-y-2">
                                     {call.roles.slice(0, 2).map((role, idx) => (
-                                        <div key={idx} className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-                                            <p className="font-bold text-gray-900 text-sm">{role.name}</p>
-                                            <p className="text-xs text-gray-600 line-clamp-2">{role.description}</p>
+                                        <div key={idx} className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-bold text-white truncate">{role.name.toUpperCase()}</span>
                                             {role.compensation && (
-                                                <p className="text-xs text-green-600 font-semibold mt-1">
-                                                    {role.compensation}
-                                                </p>
+                                                <span className="text-[8px] font-black text-tv-green/80 uppercase whitespace-nowrap">{role.compensation}</span>
                                             )}
                                         </div>
                                     ))}
                                     {call.roles.length > 2 && (
-                                        <p className="text-sm text-gray-500 text-center">
-                                            +{call.roles.length - 2} more roles
+                                        <p className="text-[10px] text-gray-600 text-center font-black uppercase mt-2">
+                                            + {call.roles.length - 2} Additional Positions
                                         </p>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Stats */}
-                            <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-                                <div className="flex items-center gap-4 text-sm text-gray-600">
-                                    {call.applicantsCount !== undefined && (
-                                        <div className="flex items-center gap-1">
-                                            <Users className="w-4 h-4" />
-                                            <span>{call.applicantsCount} applicants</span>
-                                        </div>
-                                    )}
-                                    <div className="flex items-center gap-1">
-                                        <Clock className="w-4 h-4" />
-                                        <span>Posted {call.postedDate.toLocaleDateString()}</span>
-                                    </div>
-                                </div>
+                            {/* Actions */}
+                            <div className="pt-6 mt-auto">
+                                <button
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onViewDetails?.(call);
+                                    }}
+                                    className="w-full py-3 bg-white/5 border border-white/10 text-white hover:bg-white hover:text-black transition-all rounded-xl font-black uppercase tracking-widest text-xs group-hover:shadow-glow-white"
+                                >
+                                    {isProducer ? 'Review Deck' : 'Secure Role'}
+                                </button>
                             </div>
-                        </div>
-
-                        {/* Footer */}
-                        <div className="px-6 py-4 bg-gray-50 border-t-2 border-gray-200">
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onViewDetails?.(call);
-                                }}
-                                className="w-full px-4 py-3 bg-black text-white font-bold rounded-xl hover:bg-gray-900 transition-colors flex items-center justify-center gap-2"
-                            >
-                                <Send className="w-4 h-4" />
-                                {isProducer ? 'View Details' : 'View & Apply'}
-                            </button>
                         </div>
                     </div>
                 ))}
             </div>
 
             {filteredCalls.length === 0 && (
-                <div className="text-center py-16 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-300">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Briefcase className="w-8 h-8 text-gray-400" />
+                <div className="text-center py-20 bg-white/5 rounded-3xl border-2 border-dashed border-white/10">
+                    <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Briefcase className="w-8 h-8 text-gray-700" />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">No Casting Calls Found</h3>
-                    <p className="text-gray-600">Try adjusting your filters or check back later for new opportunities</p>
+                    <h3 className="text-xl font-display font-black text-white mb-2 uppercase tracking-tight">Signal Lost</h3>
+                    <p className="text-gray-500 text-sm font-medium italic">No opportunities match the current frequency. Adjustment required.</p>
                 </div>
             )}
 

@@ -1,23 +1,26 @@
 import { Search, Users, MapPin, Building2, Star, Clapperboard, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { Spotlight, SpotlightGrid } from './Spotlight';
+import { SpotlightGrid } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
 import { useRef } from 'react';
 import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton } from '../hooks/useGSAP';
 
 interface HomePageProps {
   onViewChange: (view: string) => void;
+  onSearchClick: () => void;
 }
 
-export function HomePage({ onViewChange }: HomePageProps) {
+export function HomePage({ onViewChange, onSearchClick }: HomePageProps) {
   const heroRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
   const scoutBtnRef = useRef<HTMLButtonElement>(null);
-  const featuresRef = useRef<HTMLDivElement>(null);
+  const pillarsRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
 
   // Initialize animations
   useScrollReveal();
-  useStaggerCards(featuresRef);
+  useStaggerCards(pillarsRef);
+  useStaggerCards(portalRef);
   useWordReveal(titleRef);
   useWordReveal(taglineRef);
   useMagneticButton(scoutBtnRef);
@@ -26,42 +29,49 @@ export function HomePage({ onViewChange }: HomePageProps) {
     {
       icon: Users,
       title: 'Discover Talent',
-      description: 'Browse through our curated database of actors, models, musicians, and more',
+      description: 'Connect with Pakistan\'s most prestigious pool of verified professional actors and models.',
       action: () => onViewChange('talent'),
-      stats: '500+ Professionals',
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=60&w=800',
+      stats: '500+ Verified',
+      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=1200',
     },
     {
       icon: MapPin,
-      title: 'Find Locations',
-      description: 'Explore stunning locations with complete packages for your productions',
+      title: 'Premium Locations',
+      description: 'Access exclusive heritage sites and modern architectural marvels for your production.',
       action: () => onViewChange('locations'),
-      stats: '100+ Locations',
-      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=60&w=800',
+      stats: '120+ Prime Sites',
+      image: 'https://images.unsplash.com/photo-1478720568477-152d9baf1df4?auto=format&fit=crop&q=80&w=1200',
     },
     {
       icon: Building2,
-      title: 'Production Houses',
-      description: 'Connect with top production houses across Pakistan',
+      title: 'Digital Studios',
+      description: 'State-of-the-art production facilities equipped with world-class gear and tech.',
       action: () => onViewChange('productions'),
-      stats: '50+ Studios',
-      image: 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=60&w=800',
+      stats: '45+ Smart Studios',
+      image: 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=1200',
     },
     {
       icon: Star,
       title: 'Success Stories',
-      description: 'See how Sungat is launching careers and powering productions across Pakistan',
+      description: 'Explore how we\'ve empowered the next generation of professional storytellers.',
       action: () => onViewChange('success-stories'),
-      stats: 'Case Studies',
-      image: 'https://images.unsplash.com/photo-1519999482648-25049ddd37b1?auto=format&fit=crop&q=60&w=800',
+      stats: '8K+ Applications',
+      image: 'https://images.unsplash.com/photo-1493666438817-866a91353ca9?auto=format&fit=crop&q=80&w=1200',
     },
   ];
 
 
   return (
-    <div className="flex-1 overflow-hidden font-montserrat">
+    <div className="flex-1 overflow-hidden font-body relative">
+      {/* Cinematic "Living" Background Layer - Drifting Lights */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Deep Green Ambient Pulse */}
+        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-tv-green/5 rounded-full blur-[100px] animate-drift opacity-50" />
+        {/* White Highlight Drift */}
+        <div className="absolute bottom-[20%] right-[-5%] w-[40vw] h-[40vw] bg-white/5 rounded-full blur-[120px] animate-drift-slow opacity-30" />
+      </div>
       <section ref={heroRef} className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
-        {/* Cinematic Background */}
+        {/* Heritage Background */}
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-[#030305]/70 z-10" />
           <video
@@ -76,7 +86,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
           {/* Spotlight Effect Overlay */}
           <div className="absolute inset-0 z-20 pointer-events-none bg-gradient-to-b from-void/20 via-transparent to-void" />
 
-          {/* Cinematic Overlay UI */}
+          {/* Heritage Overlay UI */}
           <div className="absolute top-10 left-10 z-30 hidden lg:block">
             <div className="flex items-center gap-3 text-white/20 font-bold tracking-[0.2em] text-xs uppercase">
               <div className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
@@ -85,108 +95,159 @@ export function HomePage({ onViewChange }: HomePageProps) {
           </div>
           <div className="absolute bottom-10 right-10 z-30 hidden lg:block">
             <div className="text-white/20 font-bold tracking-[0.2em] text-xs uppercase">
-              SNGT_PLTFRM_V2.0.4
+              SNGT_EXT_01 // V2.0.4
             </div>
           </div>
         </div>
 
-        <Spotlight className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" size={800} color="rgba(59, 130, 246, 0.2)">
-          <div className="space-y-8 max-w-5xl mx-auto">
-            <h1 ref={titleRef} className="text-5xl sm:text-6xl md:text-8xl font-black tracking-tighter text-white mb-6 uppercase drop-shadow-2xl">
-              Pakistan's Premier <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Media Hub</span>
-            </h1>
+        {/* Cinematic Background Video */}
+        <div className="absolute inset-x-0 top-0 h-[100svh] z-0 overflow-hidden pointer-events-none">
+          <video
+            key="hero-video"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover opacity-60 scale-105"
+          >
+            <source src="https://videos.pexels.com/video-files/3045163/3045163-hd_1920_1080_24fps.mp4" type="video/mp4" />
+          </video>
+          {/* Cinematic Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/40 to-void" />
+        </div>
 
-            <div className="space-y-4 mb-8">
-              <p ref={taglineRef} className="text-xl sm:text-2xl text-white/90 font-light tracking-wider leading-relaxed italic border-l-2 border-electric-blue pl-6 py-2 max-w-2xl mx-auto text-left lg:text-center lg:border-l-0 lg:pl-0">
-                The stories we tell define us. The lessons we learn inspire us. The ideas that we share ignite us.
-              </p>
-            </div>
+        <div className="relative z-30 w-full h-full flex items-center justify-center min-h-[90vh]">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-24 sm:pt-32">
 
-            {/* Cinematic Search Bar */}
-            <div className="max-w-2xl mx-auto relative group mt-12">
-              <div className="absolute -inset-1 bg-gradient-to-r from-electric-blue to-talent-purple rounded-2xl opacity-10 group-hover:opacity-30 blur transition duration-700" />
-              <BorderBeam size={200} duration={12} delay={0} />
+            <div className="flex flex-col items-center justify-center text-center w-full space-y-8 sm:space-y-12">
 
-              <div className="relative flex items-center bg-black/40 backdrop-blur-2xl border border-white/10 rounded-2xl p-2 transition-all duration-500 hover:border-white/30 hover:shadow-2xl">
-                <div className="pl-4 flex items-center gap-2">
-                  <Search className="w-5 h-5 text-gray-400 group-focus-within:text-electric-blue transition-colors" />
+              {/* Logo Mark - Minimal Centerpiece */}
+              <div className="flex flex-col items-center space-y-8 animate-fade-in py-12">
+                <div className="relative group cursor-pointer">
+                  <div className="absolute -inset-4 bg-tv-green/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                  <img
+                    src={`${import.meta.env.BASE_URL}sungat-logo.png`}
+                    alt="SUNGAT"
+                    className="w-20 h-20 sm:w-32 sm:h-32 object-contain invert brightness-0 filter drop-shadow-[0_0_25px_rgba(255,255,255,0.3)] hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                <input
-                  type="text"
-                  placeholder="Seach talent, roles, production houses..."
-                  className="w-full bg-transparent border-none text-white placeholder-gray-500 focus:ring-0 text-lg px-4 py-3"
-                />
 
-                <div className="hidden sm:flex items-center gap-2 mr-2 px-2 py-1 bg-white/5 rounded-md border border-white/10">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">⌘ K</span>
-                </div>
-
-                <button
-                  ref={scoutBtnRef}
-                  className="bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-gray-200 transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.3)]"
-                >
-                  Scout
-                </button>
+                <span className="text-tv-green font-display font-black text-[10px] sm:text-xs md:text-sm uppercase tracking-[0.5em] opacity-60 border-b border-tv-green/10 pb-4">
+                  Legacy
+                </span>
               </div>
+
+              {/* Mission Statement - Static & Centered */}
+              <div className="w-full py-8 sm:py-12 border-y border-white/5 bg-black/40 backdrop-blur-md relative overflow-hidden group">
+                {/* Cinematic Ambient Glow */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-tv-green/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+
+                <div className="max-w-4xl mx-auto px-4 text-center">
+                  <div className="space-y-4 sm:space-y-6">
+                    {/* Poetic Lines */}
+                    <p className="text-white/60 font-body text-sm sm:text-base md:text-lg tracking-widest uppercase font-light leading-relaxed">
+                      <span className="block hover:text-white transition-colors duration-500">The stories we tell define us.</span>
+                      <span className="block mt-2 hover:text-white transition-colors duration-500">The lessons we learn inspire us.</span>
+                      <span className="block mt-2 hover:text-white transition-colors duration-500">The ideas that we share ignite us.</span>
+                    </p>
+
+                    {/* Divider Icon */}
+                    <div className="flex justify-center py-2">
+                      <div className="w-1 h-8 bg-gradient-to-b from-transparent via-tv-green/50 to-transparent" />
+                    </div>
+
+                    {/* Core Promise - Impact Text */}
+                    <p className="font-display font-black text-lg sm:text-xl md:text-2xl lg:text-3xl text-white uppercase tracking-tight leading-tight">
+                      <span className="text-tv-green drop-shadow-[0_0_15px_rgba(34,197,94,0.4)]">
+                        Helping you achieve your goal is our goal.
+                      </span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Main Search Module */}
+              <div className="w-full max-w-3xl mx-auto">
+                <div className="relative group">
+                  <div className="absolute -inset-1 bg-tv-green rounded-2xl opacity-10 group-hover:opacity-30 blur transition duration-700" />
+                  <BorderBeam size={200} duration={12} delay={0} colorFrom="#22c55e" colorTo="#ffffff" />
+
+                  <div className="relative flex flex-col sm:flex-row items-center bg-black/60 backdrop-blur-2xl border border-white/5 rounded-2xl p-2 sm:p-3 gap-2 transition-all duration-500 hover:border-white/20 hover:shadow-[0_0_50px_rgba(34,197,94,0.1)]">
+                    <div className="flex items-center flex-1 w-full pl-2 sm:pl-4">
+                      <Search className="w-5 h-5 text-gray-500 group-focus-within:text-tv-green transition-colors flex-shrink-0" />
+                      <input
+                        type="text"
+                        onClick={onSearchClick}
+                        readOnly
+                        placeholder="Search talent, roles, production houses..."
+                        className="w-full bg-transparent border-none text-white placeholder-gray-600 focus:ring-0 text-sm sm:text-base lg:text-lg px-3 py-2 sm:py-3 font-body cursor-pointer"
+                      />
+                      <div className="hidden lg:flex items-center gap-2 mr-3 px-2 py-1 bg-white/5 rounded-md border border-white/10 flex-shrink-0">
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest whitespace-nowrap">⌘ K</span>
+                      </div>
+                    </div>
+
+                    <button
+                      ref={scoutBtnRef}
+                      onClick={() => onViewChange('talent')}
+                      className="w-full sm:w-auto bg-tv-green text-black px-8 sm:px-10 py-3 sm:py-3.5 rounded-xl font-black uppercase tracking-widest hover:bg-white hover:scale-105 transition-all duration-500 shadow-glow-white text-sm sm:text-base font-display"
+                    >
+                      Discover
+                    </button>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
-            {/* Trust Badges */}
-            <div className="pt-12 flex flex-wrap justify-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-              {['GEO', 'ARY', 'HUM TV', 'Green'].map((network) => (
-                <span key={network} className="text-xl font-bold text-white/40 hover:text-white transition-colors cursor-default">{network}</span>
-              ))}
-            </div>
           </div>
-        </Spotlight>
+        </div>
       </section>
 
       {/* 3 Pillars Section - "Why Sungat?" */}
-      <section ref={featuresRef} className="py-24 sm:py-32 bg-cinema relative overflow-hidden">
+      <section ref={pillarsRef} className="py-24 sm:py-32 bg-cinema relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16 sm:mb-24">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">The <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">3 Pillars</span></h2>
-            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
+            <h2 className="text-4xl sm:text-6xl font-display font-black text-white mb-6 uppercase tracking-tighter">The <span className="text-tv-green">3 Pillars</span></h2>
+            <p className="text-script text-lg sm:text-xl max-w-2xl mx-auto font-medium">
               Empowering the industry through connection, creation, and growth.
             </p>
           </div>
 
-          <SpotlightGrid className="w-full max-w-7xl mx-auto">
+          <SpotlightGrid interactive={false} className="w-full max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row gap-6 items-stretch w-full">
               {[
                 {
                   title: "For Talent",
                   icon: Users,
                   description: "Build your legacy portfolio manually or import socially. Get verified.",
-                  gradient: "from-blue-500 to-cyan-500",
+                  gradient: "hover:bg-tv-green/5",
                   delay: "delay-0"
                 },
                 {
                   title: "For Production",
                   icon: Clapperboard,
                   description: "Post casting calls, scout verified talent, and manage auditions seamlessly.",
-                  gradient: "from-purple-500 to-pink-500",
+                  gradient: "hover:bg-tv-green/10",
                   delay: "delay-100"
                 },
                 {
                   title: "For Industry",
                   icon: Building2,
                   description: "A unified directory of verified resources, locations, and professionals.",
-                  gradient: "from-amber-400 to-orange-500",
+                  gradient: "hover:bg-tv-green/5",
                   delay: "delay-200"
                 }
               ].map((prop, i) => (
-                <div key={i} className={`card-glass p-8 sm:p-10 text-center group relative overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${prop.delay} flex-1 hover:flex-[1.6] min-w-0 flex flex-col items-center justify-center`}>
-                  {i === 1 && <BorderBeam size={250} duration={10} colorFrom="#8b5cf6" colorTo="#3b82f6" />}
-                  <div className={`w-20 h-20 sm:w-24 sm:h-24 mb-8 rounded-full bg-gradient-to-br ${prop.gradient} p-[2px] shadow-glow-blue group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
-                    <div className="w-full h-full rounded-full bg-black/80 flex items-center justify-center backdrop-blur-xl">
-                      <prop.icon className="w-10 h-10 text-white" />
-                    </div>
+                <div key={i} className={`card-glass card-animate p-8 sm:p-10 text-center group relative overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] ${prop.delay} flex-1 hover:flex-[1.6] min-w-0 flex flex-col items-center justify-center ${prop.gradient}`}>
+                  {i === 1 && <BorderBeam size={250} duration={10} colorFrom="#22c55e" colorTo="#ffffff" />}
+                  <div className={`w-20 h-20 sm:w-24 sm:h-24 mb-8 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0)] group-hover:shadow-[0_0_30px_rgba(34,197,94,0.2)] group-hover:bg-tv-green group-hover:border-tv-green transition-all duration-700`}>
+                    <prop.icon className="w-10 h-10 text-white group-hover:text-black transition-colors" />
                   </div>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 uppercase tracking-wide whitespace-nowrap group-hover:text-electric-blue transition-colors">{prop.title}</h3>
-                  <p className="text-gray-400 leading-relaxed text-base sm:text-lg line-clamp-3 group-hover:text-gray-200 transition-colors">
+                  <h3 className="text-2xl sm:text-3xl font-display font-black text-white mb-4 uppercase tracking-tighter group-hover:text-tv-green transition-colors">{prop.title}</h3>
+                  <p className="text-script leading-relaxed text-base sm:text-lg line-clamp-3 group-hover:text-white transition-colors font-medium">
                     {prop.description}
                   </p>
                 </div>
@@ -197,45 +258,43 @@ export function HomePage({ onViewChange }: HomePageProps) {
       </section>
 
       {/* Trusted Partners Marquee - Premium Addition */}
-      <section className="py-6 sm:py-8 bg-black border-t border-white/10 overflow-hidden relative z-20">
-        <p className="text-center text-gray-500 text-[10px] sm:text-xs font-bold tracking-[0.25em] sm:tracking-[0.3em] uppercase mb-4 sm:mb-6">Trusted by Industry Leaders</p>
-        <div className="relative w-full max-w-full overflow-hidden">
-          <div className="flex animate-marquee gap-8 sm:gap-12 lg:gap-20 items-center min-w-full px-4">
-            {/* Duplicate logos strictly for the marquee effect. Real logos would be images. Using placeholders. */}
-            {[...Array(2)].map((_, i) => (
-              <div key={i} className="flex gap-8 sm:gap-12 lg:gap-20 items-center flex-shrink-0">
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">ARY Digital</span>
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">HUM TV</span>
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">Geo Entertainment</span>
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">See Prime</span>
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">MD Productions</span>
-                <span className="text-white/40 font-black text-base sm:text-xl lg:text-2xl uppercase tracking-tighter hover:text-white transition-colors cursor-default">7th Sky</span>
-              </div>
-            ))}
+      <section className="py-12 bg-black border-y border-white/5 overflow-hidden relative z-20">
+        <div className="container mx-auto px-4">
+          <h2 className="text-center text-white font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tighter mb-4 sm:mb-6 italic">Trusted by <span className="text-tv-green">Industry Powerhouses</span></h2>
+          <div className="w-24 h-1 bg-tv-green mx-auto mb-12 opacity-50" />
+          <div className="relative w-full overflow-hidden">
+            <div className="flex animate-marquee gap-24 lg:gap-48 items-center min-w-full justify-around py-8">
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">ARY Digital</span>
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">HUM TV</span>
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">Geo Ent</span>
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">See Prime</span>
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">MD Productions</span>
+              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">7th Sky</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Services Section - Cinematic Showcase */}
-      <section ref={featuresRef} className="py-24 sm:py-32 bg-void relative overflow-hidden">
+      {/* Services Section - Legacy Showcase */}
+      <section ref={portalRef} className="py-24 sm:py-32 bg-void relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16 sm:mb-24">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
-              Discover <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Your Path</span>
+            <h2 className="text-4xl sm:text-6xl font-display font-black text-white mb-6 uppercase tracking-tighter">
+              The <span className="text-tv-green">Archive</span>
             </h2>
-            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
-              Four powerful portals to transform your creative vision into reality
+            <p className="text-script text-lg sm:text-xl max-w-2xl mx-auto font-medium">
+              Four specialized gateways to synchronize your creative ambition with Pakistan's media heritage.
             </p>
           </div>
 
-          <SpotlightGrid className="w-full">
+          <SpotlightGrid interactive={false} className="w-full">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {features.map((feature, index) => (
                 <div
                   key={index}
-                  className="group relative h-[400px] sm:h-[450px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-2"
+                  className="group relative h-[400px] sm:h-[450px] rounded-2xl overflow-hidden cursor-pointer transition-all duration-500 hover:-translate-y-2 card-animate"
                   onClick={feature.action}
                 >
                   {/* Background Image */}
@@ -255,29 +314,29 @@ export function HomePage({ onViewChange }: HomePageProps) {
                   <BorderBeam className="opacity-0 group-hover:opacity-100 transition-opacity duration-500" size={150} duration={8} />
 
                   {/* Content */}
-                  <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end">
+                  <div className="absolute inset-0 p-8 flex flex-col justify-end">
                     {/* Icon */}
-                    <div className="mb-6 transform group-hover:scale-110 transition-transform duration-500">
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-electric-blue/20 to-talent-purple/20 backdrop-blur-xl border border-white/10 flex items-center justify-center shadow-glow-blue">
-                        <feature.icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                    <div className="mb-6 transform group-hover:scale-110 transition-transform duration-700">
+                      <div className="w-16 h-16 rounded-2xl bg-black/80 backdrop-blur-xl border border-white/10 flex items-center justify-center shadow-[0_0_20px_rgba(34,197,94,0.3)] group-hover:bg-tv-green transition-colors duration-500">
+                        <feature.icon className="w-8 h-8 text-white group-hover:text-black transition-colors" />
                       </div>
                     </div>
 
                     {/* Title */}
-                    <h3 className="text-2xl sm:text-3xl font-black text-white mb-3 uppercase tracking-wide group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-electric-blue group-hover:to-talent-purple transition-all duration-300">
+                    <h3 className="text-3xl font-display font-black text-white mb-3 uppercase tracking-tight group-hover:text-tv-green transition-colors duration-300">
                       {feature.title}
                     </h3>
 
                     {/* Description */}
-                    <p className="text-gray-400 text-sm sm:text-base mb-4 leading-relaxed opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 delay-75">
+                    <p className="text-script text-sm font-medium mb-4 leading-relaxed opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500 delay-75">
                       {feature.description}
                     </p>
 
                     {/* Stats & Arrow */}
-                    <div className="flex items-center justify-between border-t border-white/10 pt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
-                      <span className="text-electric-blue font-bold text-sm uppercase tracking-wider">{feature.stats}</span>
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-electric-blue to-talent-purple flex items-center justify-center transform -rotate-45 group-hover:rotate-0 transition-transform duration-500 shadow-glow-blue">
-                        <ArrowRight className="w-5 h-5 text-white" />
+                    <div className="flex items-center justify-between border-t border-white/5 pt-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 delay-100">
+                      <span className="text-tv-green font-black text-xs uppercase tracking-widest">{feature.stats}</span>
+                      <div className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center transform hover:bg-white hover:text-black transition-all duration-300">
+                        <ArrowRight className="w-5 h-5" />
                       </div>
                     </div>
                   </div>
@@ -288,7 +347,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
         </div>
       </section>
 
-      {/* Cinematic Milestones - The Film-Strip Journey */}
+      {/* Milestone Journey - The Heritage Path */}
       <section className="py-24 sm:py-32 bg-cinema relative overflow-hidden film-grain">
         {/* Film Strip Borders */}
         <div className="absolute top-0 left-0 w-full h-12 sprocket-holes opacity-20" />
@@ -296,11 +355,11 @@ export function HomePage({ onViewChange }: HomePageProps) {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16 sm:mb-24">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
-              Our <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Cinematic Journey</span>
+            <h2 className="text-4xl sm:text-6xl font-display font-black text-white mb-6 uppercase tracking-tighter">
+              Our <span className="text-tv-green">Historic Path</span>
             </h2>
-            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto font-light">
-              From a visionary blueprint to Pakistan's biggest creative infrastructure.
+            <p className="text-script text-lg sm:text-xl max-w-2xl mx-auto font-medium">
+              From the first frame to a national network of media powerhouses.
             </p>
           </div>
 
@@ -312,21 +371,21 @@ export function HomePage({ onViewChange }: HomePageProps) {
                   year: '2023',
                   title: 'The Blueprint',
                   description: 'Sungat was founded with a singular vision: to bridge the gap between street talent and screen legend.',
-                  image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800',
+                  image: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&q=80&w=1200',
                   tag: 'The Genesis'
                 },
                 {
                   year: '2024',
                   title: 'Network Alliance',
                   description: 'Forged historic partnerships with HUM, ARY, and GEO, integrating directly with Pakistan\'s broadcast giants.',
-                  image: 'https://images.unsplash.com/photo-1492691523567-61723429a3d2?auto=format&fit=crop&q=80&w=800',
+                  image: 'https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&q=80&w=1200',
                   tag: 'The Network'
                 },
                 {
                   year: '2025',
                   title: 'The Digital Screen',
-                  description: 'Launched our AI-driven casting engine, verifying over 500 professionals and 100+ cinematic locations.',
-                  image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&q=80&w=800',
+                  description: 'Launched our professional matching engine, verifying over 500 graduates and 100+ prestigious sites.',
+                  image: 'https://images.unsplash.com/photo-1585674736671-b27b92723924?auto=format&fit=crop&q=80&w=1200',
                   tag: 'Current Era'
                 }
               ].map((milestone, idx) => (
@@ -363,17 +422,17 @@ export function HomePage({ onViewChange }: HomePageProps) {
                       </div>
 
                       <div className="space-y-4">
-                        <p className="text-electric-blue font-bold uppercase tracking-[0.3em] text-[10px]">{milestone.tag}</p>
-                        <h3 className="text-3xl font-black text-white uppercase tracking-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-white/60 transition-all duration-500">
+                        <p className="text-tv-green font-black uppercase tracking-[0.3em] text-[10px]">{milestone.tag}</p>
+                        <h3 className="text-3xl font-display font-black text-white uppercase tracking-tight group-hover:text-tv-green transition-all duration-500">
                           {milestone.title}
                         </h3>
-                        <p className="text-gray-400 text-sm leading-relaxed max-w-md group-hover:text-white transition-colors duration-500 line-clamp-3">
+                        <p className="text-script text-sm font-medium leading-relaxed max-w-md group-hover:text-white transition-colors duration-500 line-clamp-3">
                           {milestone.description}
                         </p>
 
                         <div className="pt-4 flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
-                          <div className="h-px w-12 bg-white/20" />
-                          <span className="text-[10px] font-black text-white uppercase tracking-widest">View Archive</span>
+                          <div className="h-px w-12 bg-tv-green" />
+                          <span className="text-[10px] font-black text-white uppercase tracking-widest">Explore Era</span>
                         </div>
                       </div>
                     </div>
@@ -402,11 +461,11 @@ export function HomePage({ onViewChange }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header */}
           <div className="text-center mb-16 sm:mb-24">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-6 uppercase tracking-tight">
-              Voices of <span className="text-transparent bg-clip-text bg-gradient-to-r from-talent-purple to-electric-blue">Industry</span>
+            <h2 className="text-4xl sm:text-6xl font-display font-black text-white mb-6 uppercase tracking-tighter">
+              Voices of <span className="text-tv-green">Industry</span>
             </h2>
-            <p className="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto">
-              Hear from the professionals transforming Pakistan's creative landscape
+            <p className="text-script text-lg sm:text-xl max-w-2xl mx-auto font-medium">
+              Join the professionals defining Pakistan's next historic chapter.
             </p>
           </div>
 
@@ -425,7 +484,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
                 name: "Ahmed Ali",
                 role: "Producer",
                 company: "ARY Digital",
-                content: "Finally, a platform that understands the cinematic workflow. Seamless, professional, and absolutely essential for modern production.",
+                content: "Finally, a platform that understands the professional workflow. Seamless, professional, and absolutely essential for modern production.",
                 rating: 5,
                 avatar: "AA"
               }
@@ -442,13 +501,13 @@ export function HomePage({ onViewChange }: HomePageProps) {
                   {[...Array(testimonial.rating)].map((_, index) => (
                     <Star
                       key={index}
-                      className="w-5 h-5 fill-electric-blue text-electric-blue"
+                      className="w-5 h-5 fill-tv-green text-tv-green"
                     />
                   ))}
                 </div>
 
                 {/* Testimonial Content */}
-                <p className="text-lg sm:text-xl text-gray-200 font-light leading-relaxed mb-8 relative z-10 italic">
+                <p className="text-lg sm:text-xl text-white font-medium leading-relaxed mb-8 relative z-10 italic">
                   {testimonial.content}
                 </p>
 
@@ -461,21 +520,21 @@ export function HomePage({ onViewChange }: HomePageProps) {
 
                   {/* Name & Role */}
                   <div className="flex-1">
-                    <div className="font-black text-white text-lg sm:text-xl uppercase tracking-wide">
+                    <div className="font-display font-black text-white text-lg sm:text-xl uppercase tracking-tighter">
                       {testimonial.name}
                     </div>
-                    <div className="text-electric-blue text-sm sm:text-base font-semibold">
+                    <div className="text-tv-green text-sm sm:text-base font-black uppercase tracking-widest">
                       {testimonial.role}
                     </div>
-                    <div className="text-gray-500 text-xs sm:text-sm font-medium">
+                    <div className="text-script text-xs sm:text-sm font-medium">
                       {testimonial.company}
                     </div>
                   </div>
 
                   {/* Verified Badge */}
                   <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="w-8 h-8 rounded-full bg-electric-blue/20 border border-electric-blue/40 flex items-center justify-center">
-                      <CheckCircle2 className="w-5 h-5 text-electric-blue" />
+                    <div className="w-8 h-8 rounded-full bg-tv-green/20 border border-tv-green/40 flex items-center justify-center">
+                      <CheckCircle2 className="w-5 h-5 text-tv-green" />
                     </div>
                   </div>
                 </div>
@@ -498,7 +557,7 @@ export function HomePage({ onViewChange }: HomePageProps) {
         </div>
       </section>
 
-      {/* CTA Section - Cinematic Finale */}
+      {/* CTA Section - The Final Broadcast */}
       <section className="py-32 bg-cinema relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-void via-transparent to-void z-10 pointer-events-none"></div>
         <video
@@ -512,15 +571,15 @@ export function HomePage({ onViewChange }: HomePageProps) {
         </video>
 
         <div className="relative z-20 max-w-5xl mx-auto px-4 text-center">
-          <h2 className="text-4xl sm:text-6xl md:text-7xl font-black mb-8 text-white uppercase tracking-tighter">
-            Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple">Broadcast</span> Your Vision?
+          <h2 className="text-5xl sm:text-7xl md:text-8xl font-display font-black mb-8 text-white uppercase tracking-tighter leading-none">
+            Ready to <span className="text-tv-green">Broadcast</span> Your Vision?
           </h2>
-          <p className="text-xl sm:text-2xl text-gray-400 max-w-2xl mx-auto mb-12 font-light">
+          <p className="text-xl sm:text-2xl text-script max-w-2xl mx-auto mb-12 font-medium">
             Join the fastest growing community of creative professionals in Pakistan.
           </p>
           <button
             onClick={() => onViewChange('talent')}
-            className="btn-primary text-lg px-12 py-5 shadow-glow-blue hover:shadow-glow-purple"
+            className="bg-tv-green text-black px-12 py-5 rounded-2xl font-black uppercase tracking-widest hover:bg-white hover:scale-105 transition-all duration-500 shadow-glow-white text-lg"
           >
             Get Started Now
           </button>

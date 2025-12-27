@@ -54,39 +54,40 @@ export default function OpportunitiesScreen({ navigation }: Props) {
 
         return (
             <Card
-                variant="brutal"
+                variant="elevated"
                 style={styles.card}
                 onPress={() => navigation.navigate('CastingCallDetail', { id: item.id })}
             >
                 <View style={styles.cardHeader}>
                     <Badge
                         label={isUrgent ? "URGENT" : item.type.toUpperCase()}
-                        variant={isUrgent ? "solid" : "outline"}
-                        color={isUrgent ? theme.colors.accent.red : theme.colors.brand.gold}
+                        variant={isUrgent ? "solid" : "glass"}
+                        color={isUrgent ? theme.colors.recordRed : theme.colors.tvGreen}
                     />
-                    <Typography variant="caption" color={theme.colors.gray[400]}>{item.deadline}</Typography>
+                    <Typography variant="caption" color={theme.colors.gray[500]}>{item.deadline}</Typography>
                 </View>
 
-                <Typography variant="h2" bold style={styles.title}>{item.title.toUpperCase()}</Typography>
-                <Typography variant="body" color={theme.colors.gray[500]} style={styles.company}>{item.productionCompany}</Typography>
+                <Typography variant="h2" bold style={styles.title} color={theme.colors.white}>{item.title}</Typography>
+                <Typography variant="body" color={theme.colors.gray[400]} style={styles.company}>{item.productionCompany}</Typography>
 
                 <View style={styles.infoRow}>
                     <View style={styles.infoItem}>
-                        <Ionicons name="location-outline" size={scale(14)} color={theme.colors.brand.gold} />
-                        <Typography variant="caption" bold style={styles.infoText}>{item.location.toUpperCase()}</Typography>
+                        <Ionicons name="location-outline" size={scale(14)} color={theme.colors.tvGreen} />
+                        <Typography variant="caption" bold style={styles.infoText} color={theme.colors.gray[300]}>{item.location.toUpperCase()}</Typography>
                     </View>
                     <View style={styles.infoItem}>
-                        <Ionicons name="cash-outline" size={scale(14)} color={theme.colors.brand.gold} />
-                        <Typography variant="caption" bold style={styles.infoText}>{item.compensation}</Typography>
+                        <Ionicons name="cash-outline" size={scale(14)} color={theme.colors.tvGreen} />
+                        <Typography variant="caption" bold style={styles.infoText} color={theme.colors.gray[300]}>{item.compensation}</Typography>
                     </View>
                 </View>
 
                 <View style={styles.cardFooter}>
                     <Button
                         title="VIEW DETAILS"
-                        variant="secondary"
+                        variant="primary"
                         onPress={() => navigation.navigate('CastingCallDetail', { id: item.id })}
                         style={styles.applyBtn}
+                        textStyle={{ fontWeight: 'bold', letterSpacing: 1 }}
                     />
                 </View>
             </Card>
@@ -94,16 +95,16 @@ export default function OpportunitiesScreen({ navigation }: Props) {
     };
 
     return (
-        <Layout>
-            <StatusBar barStyle="dark-content" />
+        <Layout style={styles.container}>
+            <StatusBar barStyle="light-content" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <View style={styles.header}>
                     <View>
-                        <Typography variant="h1" bold style={styles.headerTitle}>PROJECTS</Typography>
-                        <Typography variant="caption" color={theme.colors.gray[400]}>FIND YOUR NEXT BIG ROLE</Typography>
+                        <Typography variant="h1" bold style={styles.headerTitle} color={theme.colors.white}>PROJECTS</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]} style={styles.headerSubtitle}>FIND YOUR NEXT BIG ROLE</Typography>
                     </View>
-                    <TouchableOpacity style={styles.filterBtn}>
-                        <Ionicons name="search-outline" size={scale(22)} color={theme.colors.black} />
+                    <TouchableOpacity style={styles.searchBtn}>
+                        <Ionicons name="search-outline" size={scale(22)} color={theme.colors.white} />
                     </TouchableOpacity>
                 </View>
 
@@ -125,7 +126,8 @@ export default function OpportunitiesScreen({ navigation }: Props) {
                                 <Typography
                                     variant="label"
                                     bold
-                                    color={activeFilter === item ? theme.colors.white : theme.colors.gray[600]}
+                                    color={activeFilter === item ? theme.colors.void : theme.colors.gray[500]}
+                                    style={styles.filterText}
                                 >
                                     {item.toUpperCase()}
                                 </Typography>
@@ -136,7 +138,7 @@ export default function OpportunitiesScreen({ navigation }: Props) {
 
                 {loading ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+                        <ActivityIndicator size="large" color={theme.colors.tvGreen} />
                     </View>
                 ) : (
                     <FlatList
@@ -146,12 +148,15 @@ export default function OpportunitiesScreen({ navigation }: Props) {
                         contentContainerStyle={styles.listContainer}
                         showsVerticalScrollIndicator={false}
                         refreshControl={
-                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brand.gold} />
+                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.tvGreen} />
                         }
                         ListEmptyComponent={
                             <View style={styles.emptyContainer}>
-                                <Ionicons name="briefcase-outline" size={scale(48)} color={theme.colors.gray[200]} />
-                                <Typography variant="body" color={theme.colors.gray[400]} style={{ marginTop: 10 }}>No projects found matching your criteria.</Typography>
+                                <Ionicons name="briefcase-outline" size={scale(48)} color={theme.colors.gray[800]} />
+                                <Typography variant="h3" color={theme.colors.gray[600]} style={{ marginTop: 20 }}>NO PROJECTS FOUND</Typography>
+                                <Typography variant="body" color={theme.colors.gray[700]} style={{ marginTop: 8 }} align="center">
+                                    Check back later for new casting calls.
+                                </Typography>
                             </View>
                         }
                     />
@@ -162,6 +167,10 @@ export default function OpportunitiesScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#020202',
+    },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -170,45 +179,57 @@ const styles = StyleSheet.create({
         paddingVertical: verticalScale(20),
     },
     headerTitle: {
-        letterSpacing: 2,
+        fontSize: scale(24),
+        letterSpacing: 1,
+        fontFamily: theme.fonts.display,
     },
-    filterBtn: {
+    headerSubtitle: {
+        letterSpacing: 2,
+        marginTop: verticalScale(2),
+    },
+    searchBtn: {
         width: scale(48),
         height: scale(48),
-        borderRadius: scale(15),
-        backgroundColor: theme.colors.gray[50],
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     filterContainer: {
         marginBottom: verticalScale(20),
+    },
+    filterScroll: {
+        flexGrow: 0,
     },
     filterList: {
         paddingHorizontal: scale(25),
     },
     filterChip: {
-        paddingHorizontal: scale(18),
+        paddingHorizontal: scale(20),
         paddingVertical: verticalScale(10),
-        borderRadius: scale(12),
-        backgroundColor: theme.colors.gray[50],
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.03)',
         marginRight: scale(10),
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     activeFilterChip: {
-        backgroundColor: theme.colors.black,
-        borderColor: theme.colors.black,
+        backgroundColor: theme.colors.tvGreen,
+        borderColor: theme.colors.tvGreen,
+    },
+    filterText: {
+        fontSize: scale(10),
+        letterSpacing: 1,
     },
     listContainer: {
         paddingHorizontal: scale(25),
         paddingBottom: verticalScale(100),
     },
     card: {
-        marginBottom: verticalScale(20),
+        marginBottom: verticalScale(15),
         padding: scale(20),
-        borderRadius: scale(25),
     },
     cardHeader: {
         flexDirection: 'row',
@@ -217,8 +238,8 @@ const styles = StyleSheet.create({
         marginBottom: verticalScale(15),
     },
     title: {
-        letterSpacing: 1,
         fontSize: scale(18),
+        letterSpacing: -0.2,
     },
     company: {
         marginTop: verticalScale(4),
@@ -226,29 +247,31 @@ const styles = StyleSheet.create({
     },
     infoRow: {
         flexDirection: 'row',
-        gap: scale(15),
+        gap: scale(12),
         marginBottom: verticalScale(20),
     },
     infoItem: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: scale(6),
-        backgroundColor: 'rgba(0,0,0,0.03)',
+        backgroundColor: 'rgba(255,255,255,0.03)',
         paddingHorizontal: scale(10),
         paddingVertical: verticalScale(6),
         borderRadius: scale(8),
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.03)',
     },
     infoText: {
-        color: theme.colors.gray[700],
+        fontSize: scale(11),
     },
     cardFooter: {
         borderTopWidth: 1,
-        borderTopColor: theme.colors.gray[50],
+        borderTopColor: 'rgba(255,255,255,0.05)',
         paddingTop: verticalScale(15),
     },
     applyBtn: {
-        height: verticalScale(48),
-        borderRadius: scale(12),
+        height: verticalScale(45),
+        borderRadius: theme.roundness.md,
     },
     loadingContainer: {
         flex: 1,
@@ -256,8 +279,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     emptyContainer: {
-        flex: 1,
         alignItems: 'center',
-        marginTop: verticalScale(100),
+        marginTop: verticalScale(60),
+        paddingHorizontal: scale(40),
     }
 });

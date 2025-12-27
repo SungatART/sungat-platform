@@ -4,17 +4,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        'void': '#030305',
-        'cinema': '#0F0F11',
-        'off-stage': '#18181B',
+        'void': '#020202',
+        'cinema': '#0A0A0B',
+        'off-stage': '#111113',
         'spotlight': '#FFFFFF',
-        'script': '#A1A1AA',
+        'script': '#94A3B8',
+        'tv-green': '#22C55E',
         'electric-blue': '#3B82F6',
         'talent-purple': '#8B5CF6',
         'record-red': '#EF4444',
       },
       fontFamily: {
-        sans: ['Montserrat', 'sans-serif'],
+        display: ['Outfit', 'sans-serif'],
+        body: ['Inter', 'sans-serif'],
+        sans: ['Inter', 'sans-serif'],
       },
       boxShadow: {
         'glow-blue': '0 0 20px rgba(59, 130, 246, 0.5)',

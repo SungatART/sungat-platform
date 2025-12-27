@@ -2,11 +2,16 @@ export const theme = {
   colors: {
     black: "#000000",
     white: "#FFFFFF",
-    primary: "#000000",
+    void: "#020202",
+    cinema: "#0a0a0b",
+    primary: "#22c55e", // TV Green
+    tvGreen: "#22c55e",
+    electricBlue: "#3b82f6",
+    talentPurple: "#8b5cf6",
+    recordRed: "#ef4444",
     brand: {
-      gold: "#D4AF37", // Metallic Gold
-      goldLight: "#F1E5AC",
-      accent: "#FF4500", // Sunset Orange for CTAs
+      accent: "#22c55e", // TV Green for CTAs
+      gold: "#D4AF37",
     },
     gray: {
       900: "#0A0A0A",
@@ -14,13 +19,12 @@ export const theme = {
       700: "#2A2A2A",
       600: "#404040",
       500: "#666666",
-      400: "#999999",
+      400: "#94a3b8", // Script color
       300: "#CCCCCC",
       200: "#E1E1E1",
       100: "#F0F0F0",
       50: "#F8F8F8",
     },
-    // Highlight colors for specific badges (pastels like the web)
     accent: {
       red: "#FFF5F5",
       redText: "#E53E3E",
@@ -35,12 +39,14 @@ export const theme = {
     },
   },
   spacing: {
+    unit: 4,
     xs: 4,
     sm: 8,
     md: 16,
     lg: 24,
     xl: 32,
     xxl: 48,
+    "16": 64,
   },
   fonts: {
     regular: "Montserrat-Regular",
@@ -48,12 +54,16 @@ export const theme = {
     semibold: "Montserrat-SemiBold",
     bold: "Montserrat-Bold",
     black: "Montserrat-Black",
+    display: "Montserrat-Bold",
+    body: "Poppins-Regular",
+    bodyMedium: "Poppins-Medium",
+    bodySemiBold: "Poppins-SemiBold",
   },
   roundness: {
-    sm: 10,
-    md: 16,
-    lg: 22,
-    xl: 30,
+    sm: 8,
+    md: 12,
+    lg: 16,
+    xl: 24,
     full: 9999,
   },
   elevation: {
@@ -85,26 +95,26 @@ export const theme = {
       shadowRadius: 24,
       elevation: 10,
     },
-    brutal: {
-      shadowColor: "#000",
-      shadowOffset: { width: 4, height: 4 },
-      shadowOpacity: 1,
-      shadowRadius: 0,
-      elevation: 4,
+    glow: {
+      shadowColor: "#22c55e",
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.5,
+      shadowRadius: 15,
+      elevation: 10,
     },
   },
 };
 
 export const spotlightStyles = {
   container: {
-    backgroundColor: "#000",
+    backgroundColor: "#020202",
     overflow: "hidden" as const,
   },
   glow: {
     position: "absolute" as const,
-    width: 300,
-    height: 300,
-    borderRadius: 150,
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    width: 600,
+    height: 600,
+    borderRadius: 300,
+    backgroundColor: "rgba(34, 197, 94, 0.08)",
   },
 };

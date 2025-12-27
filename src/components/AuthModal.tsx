@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Mail, Lock, User, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { Spotlight } from './Spotlight';
+import { BorderBeam } from './BorderBeam';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -44,136 +46,154 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
-      <div className="bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl animate-scale-in">
+    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={600} color="rgba(59, 130, 246, 0.15)">
+        <div />
+      </Spotlight>
+
+      <div className="card-glass max-w-md w-full p-8 relative shadow-2xl animate-scale-in overflow-hidden">
+        <BorderBeam size={200} duration={12} delay={0} />
+
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-900 transition-colors p-2 hover:bg-gray-100 rounded-lg"
+          className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg z-10"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <div className="mb-8">
-          <h2 className="text-3xl font-black text-gray-900 mb-2">
-            {isLogin ? 'Welcome Back' : 'Join Sungat'}
-          </h2>
-          <p className="text-gray-600">
-            {isLogin ? 'Sign in to your account' : 'Create your account to get started'}
-          </p>
-        </div>
-
-        {error && (
-          <div className="bg-red-50 border-2 border-red-200 text-red-700 p-4 rounded-xl mb-6 text-sm font-medium">
-            {error}
+        <div className="relative z-10">
+          <div className="mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full mb-4">
+              <ShieldCheck className="w-4 h-4 text-electric-blue" />
+              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Secure Access</span>
+            </div>
+            <h2 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase italic">
+              {isLogin ? 'Welcome Back' : 'Join Sungat'}
+            </h2>
+            <p className="text-gray-400 font-medium">
+              {isLogin ? 'Enter the arena.' : 'Create your legacy profile.'}
+            </p>
           </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {!isLogin && (
-            <>
-              <div>
-                <label htmlFor="fullName" className="block text-sm font-bold text-gray-900 mb-2">
-                  Full Name
-                </label>
+          {error && (
+            <div className="bg-record-red/10 border-2 border-record-red/20 text-record-red p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {!isLogin && (
+              <>
+                <div className="space-y-2">
+                  <label htmlFor="fullName" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
+                    Full Name
+                  </label>
+                  <div className="relative group">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
+                    <input
+                      id="fullName"
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                      placeholder="Enter your full name"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label htmlFor="role" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
+                    I am a
+                  </label>
+                  <select
+                    id="role"
+                    value={role}
+                    onChange={(e) => setRole(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium appearance-none cursor-pointer"
+                  >
+                    <option value="client" className="bg-void">Client</option>
+                    <option value="talent" className="bg-void">Talent</option>
+                    <option value="production_house" className="bg-void">Production House</option>
+                    <option value="location_provider" className="bg-void">Location Provider</option>
+                  </select>
+                </div>
+              </>
+            )}
+
+            <div className="space-y-2">
+              <label htmlFor="email" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
+                Email Address
+              </label>
+              <div className="relative group">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
                 <input
-                  id="fullName"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
-                  placeholder="Enter your full name"
-                  title="Full Name"
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                  placeholder="name@email.com"
                   required
                 />
               </div>
+            </div>
 
-              <div>
-                <label htmlFor="role" className="block text-sm font-bold text-gray-900 mb-2">
-                  I am a
-                </label>
-                <select
-                  id="role"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 bg-white cursor-pointer font-medium"
-                  title="Select your role"
-                  aria-label="Select your role"
-                >
-                  <option value="client">Client</option>
-                  <option value="talent">Talent</option>
-                  <option value="production_house">Production House</option>
-                  <option value="location_provider">Location Provider</option>
-                </select>
+            <div className="space-y-2">
+              <label htmlFor="password" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
+                Password
+              </label>
+              <div className="relative group">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                  placeholder="••••••••"
+                  required
+                  minLength={6}
+                />
               </div>
-            </>
-          )}
+              {!isLogin && (
+                <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mt-2">6+ Characters required</p>
+              )}
+            </div>
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-bold text-gray-900 mb-2">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
-              placeholder="your.email@example.com"
-              title="Email Address"
-              required
-            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="group relative w-full overflow-hidden bg-white text-black py-4 px-6 rounded-xl font-black uppercase tracking-widest hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] mt-6"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-electric-blue to-talent-purple opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
+              {loading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Processing...
+                </span>
+              ) : (
+                isLogin ? 'Sign In' : 'Create Account'
+              )}
+            </button>
+          </form>
+
+          <div className="mt-8 text-center pt-6 border-t border-white/5">
+            <button
+              onClick={() => {
+                setIsLogin(!isLogin);
+                setError('');
+              }}
+              className="text-xs font-black text-gray-500 hover:text-white uppercase tracking-widest transition-colors duration-200"
+            >
+              {isLogin ? "Don't have an account? Create one" : 'Already have an account? Sign in'}
+            </button>
           </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-bold text-gray-900 mb-2">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200 hover:border-gray-300 font-medium"
-              placeholder="••••••••"
-              title="Password (minimum 6 characters)"
-              required
-              minLength={6}
-            />
-            {!isLogin && (
-              <p className="text-xs text-gray-500 mt-2">Must be at least 6 characters</p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-black text-white py-4 px-6 rounded-xl font-bold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 mt-6"
-          >
-            {loading ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Please wait...
-              </span>
-            ) : (
-              isLogin ? 'Sign In' : 'Create Account'
-            )}
-          </button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <button
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError('');
-            }}
-            className="text-sm text-gray-600 hover:text-black font-semibold transition-colors duration-200"
-          >
-            {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
-          </button>
         </div>
       </div>
     </div>

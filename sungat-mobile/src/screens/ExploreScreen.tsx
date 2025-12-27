@@ -10,6 +10,7 @@ import {
     ActivityIndicator,
     RefreshControl,
     ScrollView,
+    StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,7 +19,7 @@ import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MainTabParamList, RootStackParamList, TalentProfile, LocationProfile } from '../types';
 import { theme } from '../theme';
-import { normalizeFont, scale, verticalScale } from '../utils/responsive';
+import { scale, verticalScale } from '../utils/responsive';
 import { Typography, Layout, Card } from '../components';
 import { talentService } from '../services/talentService';
 import { locationService } from '../services/locationService';
@@ -93,81 +94,88 @@ export default function ExploreScreen({ navigation, route }: Props) {
 
     const renderTalentItem = (item: TalentProfile) => (
         <Card
-            variant="brutal"
+            variant="elevated"
             style={styles.itemCard}
             onPress={() => navigation.navigate('TalentDetail', { id: item.id })}
         >
             <View style={styles.cardRow}>
-                <Image source={{ uri: item.avatar }} style={styles.avatar} />
+                <View style={styles.imageContainer}>
+                    <Image source={{ uri: item.avatar }} style={styles.avatar} />
+                    {item.verified && (
+                        <View style={styles.verifiedBadge}>
+                            <Ionicons name="checkmark-circle" size={scale(14)} color={theme.colors.tvGreen} />
+                        </View>
+                    )}
+                </View>
                 <View style={styles.cardContent}>
-                    <Typography variant="h3" bold style={styles.cardTitle}>{item.name.toUpperCase()}</Typography>
-                    <Typography variant="caption" color={theme.colors.gray[500]} style={styles.cardSubtitle}>
+                    <Typography variant="h3" bold style={styles.cardTitle} color={theme.colors.white}>{item.name}</Typography>
+                    <Typography variant="caption" color={theme.colors.gray[400]} style={styles.cardSubtitle}>
                         {item.category.toUpperCase()} • {item.location.toUpperCase()}
                     </Typography>
                     <View style={styles.cardMeta}>
-                        <View style={styles.badge}>
-                            <Ionicons name="star" size={scale(10)} color={theme.colors.brand.gold} />
-                            <Typography variant="caption" bold style={styles.ratingText}>{item.rating}</Typography>
+                        <View style={styles.ratingBadge}>
+                            <Ionicons name="star" size={scale(10)} color={theme.colors.tvGreen} />
+                            <Typography variant="caption" bold color={theme.colors.white} style={styles.ratingText}>{item.rating}</Typography>
                         </View>
                         <View style={styles.dot} />
-                        <Typography variant="caption" color={theme.colors.gray[400]}>12 PROJECTS</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]}>12 PROJECTS</Typography>
                     </View>
                 </View>
-                <Ionicons name="arrow-forward" size={scale(18)} color={theme.colors.black} />
+                <Ionicons name="chevron-forward" size={scale(20)} color={theme.colors.gray[600]} />
             </View>
         </Card>
     );
 
     const renderLocationItem = (item: LocationProfile) => (
         <Card
-            variant="brutal"
+            variant="elevated"
             style={styles.itemCard}
             onPress={() => navigation.navigate('LocationDetail', { id: item.id })}
         >
             <View style={styles.cardRow}>
                 <Image source={{ uri: item.images[0] }} style={styles.locationImage} />
                 <View style={styles.cardContent}>
-                    <Typography variant="h3" bold style={styles.cardTitle}>{item.name.toUpperCase()}</Typography>
-                    <Typography variant="caption" color={theme.colors.gray[500]} style={styles.cardSubtitle}>
+                    <Typography variant="h3" bold style={styles.cardTitle} color={theme.colors.white}>{item.name}</Typography>
+                    <Typography variant="caption" color={theme.colors.gray[400]} style={styles.cardSubtitle}>
                         {item.type.toUpperCase()} • {item.location.toUpperCase()}
                     </Typography>
                     <View style={styles.cardMeta}>
-                        <View style={styles.badge}>
-                            <Ionicons name="star" size={scale(10)} color={theme.colors.brand.gold} />
-                            <Typography variant="caption" bold style={styles.ratingText}>{item.rating}</Typography>
+                        <View style={styles.ratingBadge}>
+                            <Ionicons name="star" size={scale(10)} color={theme.colors.tvGreen} />
+                            <Typography variant="caption" bold color={theme.colors.white} style={styles.ratingText}>{item.rating}</Typography>
                         </View>
                         <View style={styles.dot} />
-                        <Typography variant="caption" color={theme.colors.brand.gold} bold>{item.priceRange.split(' ')[0]}</Typography>
+                        <Typography variant="caption" color={theme.colors.tvGreen} bold>{item.priceRange.split(' ')[0]}</Typography>
                     </View>
                 </View>
-                <Ionicons name="arrow-forward" size={scale(18)} color={theme.colors.black} />
+                <Ionicons name="chevron-forward" size={scale(20)} color={theme.colors.gray[600]} />
             </View>
         </Card>
     );
 
     const renderProductionItem = (item: Extract<ExploreItem, { logo: string }>) => (
         <Card
-            variant="brutal"
+            variant="elevated"
             style={styles.itemCard}
             onPress={() => navigation.navigate('ProductionDetail', { id: item.id })}
         >
             <View style={styles.cardRow}>
                 <Image source={{ uri: item.logo }} style={styles.avatar} />
                 <View style={styles.cardContent}>
-                    <Typography variant="h3" bold style={styles.cardTitle}>{item.name.toUpperCase()}</Typography>
-                    <Typography variant="caption" color={theme.colors.gray[500]} style={styles.cardSubtitle}>
+                    <Typography variant="h3" bold style={styles.cardTitle} color={theme.colors.white}>{item.name}</Typography>
+                    <Typography variant="caption" color={theme.colors.gray[400]} style={styles.cardSubtitle}>
                         {item.type.toUpperCase()} • {item.location.toUpperCase()}
                     </Typography>
                     <View style={styles.cardMeta}>
-                        <View style={styles.badge}>
-                            <Ionicons name="star" size={scale(10)} color={theme.colors.brand.gold} />
-                            <Typography variant="caption" bold style={styles.ratingText}>{item.rating}</Typography>
+                        <View style={styles.ratingBadge}>
+                            <Ionicons name="star" size={scale(10)} color={theme.colors.tvGreen} />
+                            <Typography variant="caption" bold color={theme.colors.white} style={styles.ratingText}>{item.rating}</Typography>
                         </View>
                         <View style={styles.dot} />
-                        <Typography variant="caption" color={theme.colors.gray[400]}>85 FILMS</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]}>85 FILMS</Typography>
                     </View>
                 </View>
-                <Ionicons name="arrow-forward" size={scale(18)} color={theme.colors.black} />
+                <Ionicons name="chevron-forward" size={scale(20)} color={theme.colors.gray[600]} />
             </View>
         </Card>
     );
@@ -207,14 +215,15 @@ export default function ExploreScreen({ navigation, route }: Props) {
 
     return (
         <Layout style={styles.container}>
+            <StatusBar barStyle="light-content" />
             <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <View style={styles.header}>
                     <View>
-                        <Typography variant="h1" bold style={styles.headerTitle}>STUDIO</Typography>
-                        <Typography variant="caption" color={theme.colors.gray[400]}>DISCOVER ELITE CREATIVE TALENT</Typography>
+                        <Typography variant="h1" bold style={styles.headerTitle} color={theme.colors.white}>STUDIO</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]} style={styles.headerSubtitle}>DISCOVER ELITE CREATIVE ASSETS</Typography>
                     </View>
                     <TouchableOpacity style={styles.filterBtn}>
-                        <Ionicons name="options-outline" size={scale(22)} color={theme.colors.black} />
+                        <Ionicons name="options-outline" size={scale(22)} color={theme.colors.white} />
                     </TouchableOpacity>
                 </View>
 
@@ -229,12 +238,14 @@ export default function ExploreScreen({ navigation, route }: Props) {
                             <Typography
                                 variant="caption"
                                 bold
-                                color={activeTab === tab.key ? theme.colors.black : theme.colors.gray[400]}
+                                color={activeTab === tab.key ? theme.colors.white : theme.colors.gray[600]}
                                 style={[styles.tabText, activeTab === tab.key && styles.activeTabText]}
                             >
                                 {tab.label.toUpperCase()}
                             </Typography>
-                            {activeTab === tab.key && <View style={styles.activeIndicator} />}
+                            {activeTab === tab.key && (
+                                <View style={styles.activeIndicator} />
+                            )}
                         </TouchableOpacity>
                     ))}
                 </View>
@@ -242,13 +253,14 @@ export default function ExploreScreen({ navigation, route }: Props) {
                 {/* Search Input */}
                 <View style={styles.searchSection}>
                     <View style={styles.searchInputWrap}>
-                        <Ionicons name="search" size={scale(18)} color={theme.colors.black} />
+                        <Ionicons name="search" size={scale(18)} color={theme.colors.gray[500]} />
                         <TextInput
                             style={styles.searchInput}
                             placeholder={`Search ${activeTab}...`}
                             value={searchQuery}
                             onChangeText={setSearchQuery}
-                            placeholderTextColor={theme.colors.gray[400]}
+                            placeholderTextColor={theme.colors.gray[600]}
+                            selectionColor={theme.colors.tvGreen}
                         />
                     </View>
                 </View>
@@ -269,7 +281,8 @@ export default function ExploreScreen({ navigation, route }: Props) {
                                 <Typography
                                     variant="label"
                                     bold
-                                    color={activeSubFilter === filter ? theme.colors.white : theme.colors.gray[500]}
+                                    color={activeSubFilter === filter ? theme.colors.void : theme.colors.gray[500]}
+                                    style={styles.subFilterText}
                                 >
                                     {filter.toUpperCase()}
                                 </Typography>
@@ -281,7 +294,7 @@ export default function ExploreScreen({ navigation, route }: Props) {
                 {/* Results */}
                 {loading && !refreshing ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+                        <ActivityIndicator size="large" color={theme.colors.tvGreen} />
                     </View>
                 ) : (
                     <FlatList
@@ -291,15 +304,15 @@ export default function ExploreScreen({ navigation, route }: Props) {
                         contentContainerStyle={styles.listContainer}
                         showsVerticalScrollIndicator={false}
                         refreshControl={
-                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.brand.gold} />
+                            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.tvGreen} />
                         }
                         ListEmptyComponent={
                             <View style={styles.emptyContainer}>
-                                <Ionicons name="search-outline" size={scale(60)} color={theme.colors.gray[100]} />
-                                <Typography variant="h3" color={theme.colors.gray[400]} style={{ marginTop: 20 }}>
+                                <Ionicons name="search-outline" size={scale(60)} color={theme.colors.gray[800]} />
+                                <Typography variant="h3" color={theme.colors.gray[600]} style={{ marginTop: 20 }}>
                                     {searchQuery || activeSubFilter !== 'All' ? "NO RESULTS FOUND" : "START DISCOVERING"}
                                 </Typography>
-                                <Typography variant="body" color={theme.colors.gray[300]} style={{ marginTop: 8 }} align="center">
+                                <Typography variant="body" color={theme.colors.gray[700]} style={{ marginTop: 8 }} align="center">
                                     {searchQuery || activeSubFilter !== 'All'
                                         ? "Try broadening your search or using different filters."
                                         : "Elite talent and locations are waiting to be found."}
@@ -316,7 +329,7 @@ export default function ExploreScreen({ navigation, route }: Props) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: theme.colors.white,
+        backgroundColor: '#020202',
     },
     header: {
         flexDirection: 'row',
@@ -326,145 +339,167 @@ const styles = StyleSheet.create({
         paddingVertical: verticalScale(20),
     },
     headerTitle: {
+        fontSize: scale(24),
+        letterSpacing: 1,
+        fontFamily: theme.fonts.display,
+    },
+    headerSubtitle: {
         letterSpacing: 2,
+        marginTop: verticalScale(2),
     },
     filterBtn: {
         width: scale(48),
         height: scale(48),
-        borderRadius: scale(15),
-        backgroundColor: theme.colors.gray[50],
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     tabsContainer: {
         flexDirection: 'row',
         paddingHorizontal: scale(25),
-        marginBottom: verticalScale(10),
+        marginBottom: verticalScale(15),
     },
     tab: {
-        marginRight: scale(25),
-        paddingBottom: verticalScale(8),
+        marginRight: scale(30),
+        paddingBottom: verticalScale(10),
         alignItems: 'center',
     },
     tabText: {
         letterSpacing: 1.5,
+        fontSize: scale(11),
     },
     activeTabText: {
-        color: theme.colors.black,
+        color: theme.colors.white,
     },
     activeTab: {},
     activeIndicator: {
         position: 'absolute',
         bottom: 0,
-        width: '40%',
-        height: 3,
-        backgroundColor: theme.colors.brand.gold,
-        borderRadius: 2,
+        width: '100%',
+        height: 2,
+        backgroundColor: theme.colors.tvGreen,
+        borderRadius: 1,
     },
     searchSection: {
         paddingHorizontal: scale(25),
-        marginTop: verticalScale(10),
+        marginTop: verticalScale(5),
     },
     searchInputWrap: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: theme.colors.gray[50],
+        backgroundColor: 'rgba(255,255,255,0.03)',
         paddingHorizontal: scale(18),
-        paddingVertical: verticalScale(14),
-        borderRadius: scale(15),
-        borderWidth: 1.5,
-        borderColor: theme.colors.gray[100],
+        paddingVertical: verticalScale(12),
+        borderRadius: theme.roundness.md,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     searchInput: {
         flex: 1,
         marginLeft: scale(12),
-        fontSize: normalizeFont(15),
-        fontFamily: theme.fonts.semibold,
-        color: theme.colors.black,
+        fontSize: scale(14),
+        fontFamily: theme.fonts.medium,
+        color: theme.colors.white,
     },
     subFilterSection: {
-        marginTop: verticalScale(15),
+        marginTop: verticalScale(20),
         marginBottom: verticalScale(10),
     },
     subFilterList: {
         paddingHorizontal: scale(25),
     },
     subFilterChip: {
-        paddingHorizontal: scale(16),
-        paddingVertical: verticalScale(8),
-        borderRadius: scale(10),
-        backgroundColor: theme.colors.gray[50],
+        paddingHorizontal: scale(20),
+        paddingVertical: verticalScale(10),
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.03)',
         marginRight: scale(10),
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     activeSubFilterChip: {
-        backgroundColor: theme.colors.black,
-        borderColor: theme.colors.black,
+        backgroundColor: theme.colors.tvGreen,
+        borderColor: theme.colors.tvGreen,
+    },
+    subFilterText: {
+        fontSize: scale(10),
+        letterSpacing: 1,
     },
     listContainer: {
         paddingHorizontal: scale(25),
         paddingTop: verticalScale(10),
         paddingBottom: verticalScale(100),
-        gap: verticalScale(15),
+        gap: verticalScale(12),
     },
     itemCard: {
-        padding: scale(15),
-        borderRadius: scale(20),
+        padding: scale(12),
     },
     cardRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
+    imageContainer: {
+        position: 'relative',
+    },
     avatar: {
-        width: scale(65),
-        height: scale(65),
-        borderRadius: scale(15),
-        backgroundColor: theme.colors.gray[100],
+        width: scale(60),
+        height: scale(60),
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
+    },
+    verifiedBadge: {
+        position: 'absolute',
+        bottom: -scale(2),
+        right: -scale(2),
+        backgroundColor: '#020202',
+        borderRadius: scale(10),
+        padding: scale(1),
     },
     locationImage: {
-        width: scale(65),
-        height: scale(65),
-        borderRadius: scale(15),
-        backgroundColor: theme.colors.gray[100],
+        width: scale(60),
+        height: scale(60),
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
     },
     cardContent: {
         flex: 1,
         marginLeft: scale(15),
     },
     cardTitle: {
-        letterSpacing: 0.5,
-        fontSize: normalizeFont(15),
+        fontSize: scale(15),
+        letterSpacing: -0.2,
     },
     cardSubtitle: {
-        marginTop: verticalScale(4),
+        marginTop: verticalScale(2),
         letterSpacing: 1,
+        fontSize: scale(10),
     },
     cardMeta: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: verticalScale(8),
+        marginTop: verticalScale(6),
     },
-    badge: {
+    ratingBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.05)',
+        backgroundColor: 'rgba(34, 197, 94, 0.08)',
         paddingHorizontal: scale(6),
         paddingVertical: verticalScale(2),
-        borderRadius: scale(4),
+        borderRadius: scale(6),
         gap: scale(4),
     },
     ratingText: {
-        fontSize: normalizeFont(11),
+        fontSize: scale(11),
     },
     dot: {
         width: 3,
         height: 3,
         borderRadius: 1.5,
-        backgroundColor: theme.colors.gray[300],
-        marginHorizontal: scale(8),
+        backgroundColor: theme.colors.gray[700],
+        marginHorizontal: scale(10),
     },
     loadingContainer: {
         flex: 1,

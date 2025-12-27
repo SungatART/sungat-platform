@@ -13,12 +13,12 @@ export function Footer({ onViewChange }: FooterProps) {
     <footer className="bg-void text-white relative overflow-hidden">
       {/* Ambient Background Effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-cinema via-void to-black" />
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-electric-blue/30 to-transparent" />
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-tv-green/30 to-transparent" />
       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5" />
 
       {/* Glow Effects */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-electric-blue/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-talent-purple/5 rounded-full blur-3xl" />
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-tv-green/5 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
         {/* Main Footer Content */}
@@ -33,10 +33,11 @@ export function Footer({ onViewChange }: FooterProps) {
                 className="h-14 w-auto object-contain hover:opacity-80 transition-opacity"
               />
             </div>
-            <p className="text-gray-400 leading-relaxed text-sm italic font-light border-l-2 border-electric-blue/30 pl-4 py-1">
+            <p className="text-gray-400 leading-relaxed text-sm italic font-light border-l-2 border-tv-green/30 pl-4 py-1">
               "The stories we tell define us.<br />
               The lessons we learn inspire us.<br />
-              The ideas that we share ignite us."
+              The ideas that we share ignite us.<br /><br />
+              <span className="text-tv-green not-italic font-medium">For us helping you achieve your goal is our goal."</span>
             </p>
 
             {/* Social Links */}
@@ -46,7 +47,7 @@ export function Footer({ onViewChange }: FooterProps) {
                   href="https://www.instagram.com/sungat.art"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-electric-blue/50 transition-all duration-300 hover:scale-110"
+                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
                   aria-label="Follow us on Instagram"
                 >
                   <Instagram className="w-5 h-5" />
@@ -55,7 +56,7 @@ export function Footer({ onViewChange }: FooterProps) {
                   href="https://www.facebook.com/sungat.art"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-electric-blue/50 transition-all duration-300 hover:scale-110"
+                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
                   aria-label="Follow us on Facebook"
                 >
                   <Facebook className="w-5 h-5" />
@@ -64,7 +65,7 @@ export function Footer({ onViewChange }: FooterProps) {
                   href="https://www.linkedin.com/company/sungat/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-electric-blue/50 transition-all duration-300 hover:scale-110"
+                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
                   aria-label="Follow us on LinkedIn"
                 >
                   <Linkedin className="w-5 h-5" />
@@ -73,7 +74,7 @@ export function Footer({ onViewChange }: FooterProps) {
 
               <button
                 onClick={() => setIsSocialModalOpen(true)}
-                className="group flex items-center space-x-2 text-xs font-bold tracking-widest uppercase text-gray-500 hover:text-electric-blue transition-colors"
+                className="group flex items-center space-x-2 text-xs font-bold tracking-widest uppercase text-gray-500 hover:text-tv-green transition-colors"
               >
                 <Grid className="w-4 h-4" />
                 <span>View Social Hub</span>
@@ -85,7 +86,7 @@ export function Footer({ onViewChange }: FooterProps) {
           {/* Platform Links */}
           <div>
             <h3 className="text-base font-black mb-6 tracking-widest uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-electric-blue" />
+              <Sparkles className="w-4 h-4 text-tv-green" />
               Platform
             </h3>
             <ul className="space-y-3">
@@ -111,7 +112,7 @@ export function Footer({ onViewChange }: FooterProps) {
           {/* Company Links */}
           <div>
             <h3 className="text-base font-black mb-6 tracking-widest uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-talent-purple" />
+              <Sparkles className="w-4 h-4 text-white" />
               Company
             </h3>
             <ul className="space-y-3">
@@ -170,7 +171,7 @@ export function Footer({ onViewChange }: FooterProps) {
         <div className="border-t border-white/10 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
             <p className="text-gray-500">
-              © 2025 <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-talent-purple font-bold">Sungat Platform</span>. All rights reserved.
+              © 2025 <span className="text-white font-black uppercase tracking-widest">SUNGAT</span>. All rights reserved.
             </p>
             <div className="flex space-x-6">
               <button

@@ -26,6 +26,8 @@ export type Database = {
           city: string | null;
           bio: string | null;
           avatar_url: string | null;
+          streak_count: number;
+          last_activity_date: string | null;
           created_at: string;
           updated_at: string;
         };

@@ -155,7 +155,7 @@ export function OpportunitiesPage() {
 
   return (
     <div className="flex-1 bg-white font-montserrat">
-      {/* Cinematic Hero */}
+      {/* Legacy Hero */}
       <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img

@@ -6,7 +6,6 @@ import { theme } from '../theme';
 import { scale, verticalScale, CONTENT_WIDTH } from '../utils/responsive';
 import { Button, Typography, Spotlight, Input, Logo } from '../components';
 import { useAuth } from '../context/AuthContext';
-
 import { Ionicons } from '@expo/vector-icons';
 
 export default function AuthScreen() {
@@ -28,8 +27,6 @@ export default function AuthScreen() {
       const { error } = await signIn(email, password);
       if (error) Alert.alert('Login Failed', error.message);
     } else {
-      // For mobile signup, we'll default to client role for now 
-      // as the simple signup doesn't have a role selector yet
       const { error } = await signUp(email, password, email.split('@')[0], 'client');
       if (error) Alert.alert('Sign Up Failed', error.message);
       else Alert.alert('Success', 'Please check your email for verification!');
@@ -44,11 +41,11 @@ export default function AuthScreen() {
   return (
     <Spotlight>
       <ImageBackground
-        source={{ uri: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1600' }}
+        source={{ uri: 'https://images.unsplash.com/photo-1478720568477-152d9baf1df4?w=1600' }} // Cinematic camera/set photo
         style={StyleSheet.absoluteFill}
       >
         <LinearGradient
-          colors={['rgba(0,0,0,0.2)', 'rgba(0,0,0,0.6)', theme.colors.black]}
+          colors={['rgba(2,2,2,0.4)', 'rgba(2,2,2,0.8)', '#020202']}
           style={StyleSheet.absoluteFill}
         />
       </ImageBackground>
@@ -64,7 +61,7 @@ export default function AuthScreen() {
           >
             <View style={[styles.main, isWideScreen && styles.mainWide]}>
               <View style={styles.topSection}>
-                <Logo variant="gold" size={scale(180)} style={styles.logoContainer} />
+                <Logo size={scale(180)} style={styles.logoContainer} />
                 <Typography variant="h1" color={theme.colors.white} bold style={styles.title}>
                   {isLogin ? 'WELCOME BACK' : 'START YOUR LEGACY'}
                 </Typography>
@@ -85,7 +82,7 @@ export default function AuthScreen() {
                     keyboardType="email-address"
                     autoCapitalize="none"
                     style={styles.input}
-                    placeholderTextColor="rgba(255,255,255,0.2)"
+                    placeholderTextColor="rgba(148, 163, 184, 0.4)"
                   />
                 </View>
 
@@ -97,20 +94,20 @@ export default function AuthScreen() {
                     onChangeText={setPassword}
                     secureTextEntry
                     style={styles.input}
-                    placeholderTextColor="rgba(255,255,255,0.2)"
+                    placeholderTextColor="rgba(148, 163, 184, 0.4)"
                   />
                 </View>
 
                 <TouchableOpacity style={styles.forgotBtn}>
-                  <Typography variant="caption" color={theme.colors.brand.gold} bold>FORGOT ACCESS?</Typography>
+                  <Typography variant="caption" color={theme.colors.tvGreen} bold>FORGOT ACCESS?</Typography>
                 </TouchableOpacity>
 
                 <Button
                   title={isLogin ? "ENTER STUDIO" : "CREATE PROFILE"}
-                  variant="secondary"
                   onPress={handleAuth}
                   loading={authLoading}
                   style={styles.authBtn}
+                  variant="primary"
                 />
 
                 <View style={[styles.divider, { marginVertical: verticalScale(20) }]}>
@@ -124,16 +121,16 @@ export default function AuthScreen() {
                     style={styles.socialBtn}
                     onPress={() => handleSocialAuth('google')}
                   >
-                    <Ionicons name="logo-google" size={24} color={theme.colors.white} />
-                    <Typography variant="body" bold color={theme.colors.white}>GOOGLE</Typography>
+                    <Ionicons name="logo-google" size={20} color={theme.colors.white} />
+                    <Typography variant="body" bold color={theme.colors.white} style={{ fontSize: scale(12) }}>GOOGLE</Typography>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={styles.socialBtn}
                     onPress={() => handleSocialAuth('facebook')}
                   >
-                    <Ionicons name="logo-facebook" size={24} color={theme.colors.white} />
-                    <Typography variant="body" bold color={theme.colors.white}>FACEBOOK</Typography>
+                    <Ionicons name="logo-facebook" size={20} color={theme.colors.white} />
+                    <Typography variant="body" bold color={theme.colors.white} style={{ fontSize: scale(12) }}>FACEBOOK</Typography>
                   </TouchableOpacity>
                 </View>
 
@@ -141,9 +138,9 @@ export default function AuthScreen() {
                   style={[styles.switchBtn, { marginTop: verticalScale(30) }]}
                   onPress={() => setIsLogin(!isLogin)}
                 >
-                  <Typography variant="body" color={theme.colors.gray[300]}>
+                  <Typography variant="body" color={theme.colors.gray[400]} style={{ fontSize: scale(13) }}>
                     {isLogin ? "DON'T HAVE AN ACCOUNT? " : "ALREADY A MEMBER? "}
-                    <Typography bold color={theme.colors.white}>
+                    <Typography bold color={theme.colors.tvGreen}>
                       {isLogin ? "JOIN NOW" : "LOGIN"}
                     </Typography>
                   </Typography>
@@ -167,7 +164,7 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(40),
   },
   main: {
-    paddingHorizontal: scale(30),
+    paddingHorizontal: scale(25),
   },
   mainWide: {
     width: CONTENT_WIDTH,
@@ -175,90 +172,92 @@ const styles = StyleSheet.create({
   },
   topSection: {
     alignItems: 'center',
-    marginBottom: verticalScale(50),
+    marginBottom: verticalScale(40),
   },
   logoContainer: {
     alignItems: 'center',
-    marginBottom: verticalScale(30),
-  },
-  logo: {
-    width: scale(160),
-    height: scale(45),
-    resizeMode: 'contain',
-  },
-  logoLine: {
-    width: scale(40),
-    height: 2,
-    backgroundColor: theme.colors.brand.gold,
-    marginTop: verticalScale(10),
+    marginBottom: verticalScale(20),
   },
   title: {
-    letterSpacing: 3,
+    letterSpacing: 2,
     textAlign: 'center',
-    fontSize: scale(24),
+    fontSize: scale(28),
+    fontFamily: theme.fonts.bold,
   },
   subtitle: {
-    marginTop: verticalScale(10),
+    marginTop: verticalScale(8),
     textAlign: 'center',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
+    fontFamily: theme.fonts.medium,
   },
   form: {
     width: '100%',
   },
   inputBox: {
-    gap: verticalScale(8),
+    gap: verticalScale(6),
   },
   label: {
-    letterSpacing: 1.5,
-    marginLeft: scale(5),
+    letterSpacing: 2,
+    marginLeft: scale(4),
+    fontSize: scale(10),
+    opacity: 0.8,
   },
   input: {
-    height: verticalScale(60),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderColor: 'rgba(255,255,255,0.1)',
+    height: verticalScale(56),
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderColor: 'rgba(255,255,255,0.08)',
     color: theme.colors.white,
-    borderRadius: scale(15),
+    borderRadius: theme.roundness.md,
+    paddingHorizontal: scale(16),
   },
   forgotBtn: {
     alignSelf: 'flex-end',
-    marginTop: verticalScale(10),
-    marginBottom: verticalScale(30),
+    marginTop: verticalScale(12),
+    marginBottom: verticalScale(25),
   },
   authBtn: {
-    height: verticalScale(65),
-    borderRadius: scale(15),
+    height: verticalScale(60),
+    borderRadius: theme.roundness.md,
+    backgroundColor: theme.colors.tvGreen,
+    shadowColor: theme.colors.tvGreen,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 8,
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: verticalScale(30),
-    gap: scale(15),
+    marginVertical: verticalScale(25),
+    gap: scale(12),
   },
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
   },
   dividerText: {
     letterSpacing: 2,
+    fontSize: scale(10),
+    fontFamily: theme.fonts.medium,
   },
   switchBtn: {
     alignItems: 'center',
   },
   socialRow: {
     flexDirection: 'row',
-    gap: scale(15),
+    gap: scale(12),
   },
   socialBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: verticalScale(60),
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderRadius: scale(15),
+    height: verticalScale(56),
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: theme.roundness.md,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    gap: scale(10),
+    borderColor: 'rgba(255,255,255,0.08)',
+    gap: scale(8),
   },
 });

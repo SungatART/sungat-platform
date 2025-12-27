@@ -69,9 +69,9 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
   return (
     <header
       ref={menuRef}
-      className={`sticky top-0 z-50 font-montserrat transition-all duration-300 border-b ${isScrolled
-          ? 'bg-[#030305]/95 backdrop-blur-md border-white/10 shadow-2xl py-0'
-          : 'bg-[#030305] border-transparent shadow-lg'
+      className={`fixed top-0 w-full z-50 font-montserrat transition-all duration-500 ${isScrolled
+        ? 'bg-black/60 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)] py-2'
+        : 'bg-transparent border-transparent py-4'
         }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -176,7 +176,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
         </div>
       </div>
 
-      {/* Mobile Menu - Cinematic Theme */}
+      {/* Mobile Menu - Legacy Theme */}
       <div
         className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden bg-[#030305] border-t border-white/10 ${isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
           }`}

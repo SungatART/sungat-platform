@@ -56,6 +56,7 @@ export function SocialHubModal({ isOpen, onClose }: SocialHubModalProps) {
                     <button
                         onClick={onClose}
                         className="p-2 hover:bg-black hover:text-white rounded-full transition-all duration-300 transform hover:rotate-90"
+                        aria-label="Close modal"
                     >
                         <X className="w-6 h-6" />
                     </button>
@@ -136,8 +137,8 @@ export function SocialHubModal({ isOpen, onClose }: SocialHubModalProps) {
                                     </div>
 
                                     <div className="text-sm leading-relaxed max-w-md mx-auto md:mx-0">
-                                        <p className="font-bold">Sungat Platform</p>
-                                        <p>Connecting Pakistan's Cinematic Talent & Locations.</p>
+                                        <p className="font-bold">SUNGAT</p>
+                                        <p>Connecting Pakistan's Professional Talent & Media Heritage.</p>
                                         <p>Actors • Models • Productions • Locations</p>
                                         <p className="text-blue-900 font-medium">www.sungat.art</p>
                                     </div>
@@ -178,6 +179,7 @@ export function SocialHubModal({ isOpen, onClose }: SocialHubModalProps) {
                                     <img
                                         src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?auto=format&fit=crop&q=60&w=1200"
                                         className="w-full h-full object-cover opacity-60"
+                                        alt="Cover"
                                     />
                                 </div>
                                 <div className="px-6 pb-6 relative">
@@ -225,7 +227,7 @@ export function SocialHubModal({ isOpen, onClose }: SocialHubModalProps) {
                                     Discover the hidden gems of Pakistan's north! 🏔️ Our latest location scouting report is now live. Check out these breathtaking production-ready spots in Skardu. #Sungat #FilmingInPakistan #Locations
                                 </p>
                                 <div className="rounded-lg overflow-hidden mb-4 border border-gray-100">
-                                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800" className="w-full h-64 object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800" className="w-full h-64 object-cover" alt="Post content" />
                                 </div>
                                 <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-gray-500 text-sm font-medium px-2">
                                     <button className="flex items-center space-x-2 hover:bg-gray-50 px-4 py-2 rounded-lg transition-colors"><ThumbsUp className="w-4 h-4" /> <span>Like</span></button>
@@ -281,7 +283,7 @@ export function SocialHubModal({ isOpen, onClose }: SocialHubModalProps) {
                                     #Media #Production #Partnership #Pakistan #Sungat
                                 </p>
                                 <div className="bg-gray-50 rounded-lg overflow-hidden border border-gray-200 mb-4">
-                                    <img src="https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=800" className="w-full h-48 object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?auto=format&fit=crop&q=80&w=800" className="w-full h-48 object-cover" alt="Partnership announcement" />
                                     <div className="p-4 bg-gray-100">
                                         <h4 className="font-semibold text-gray-900 text-sm">Strategic Partnership Announcement</h4>
                                         <p className="text-xs text-gray-500 mt-1">sungat.art • 5 min read</p>

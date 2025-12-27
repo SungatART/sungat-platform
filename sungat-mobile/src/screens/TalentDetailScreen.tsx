@@ -34,9 +34,9 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
 
   if (loading) {
     return (
-      <Layout>
+      <Layout style={{ backgroundColor: '#020202' }}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+          <ActivityIndicator size="large" color={theme.colors.tvGreen} />
         </View>
       </Layout>
     );
@@ -44,17 +44,17 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
 
   if (!talent) {
     return (
-      <Layout>
+      <Layout style={{ backgroundColor: '#020202' }}>
         <SafeAreaView style={styles.errorContainer}>
-          <Typography variant="body">Talent not found.</Typography>
-          <Button title="Back" onPress={() => navigation.goBack()} style={{ marginTop: 20 }} />
+          <Typography variant="body" color={theme.colors.white}>Talent not found.</Typography>
+          <Button title="BACK TO STUDIO" variant="outline" onPress={() => navigation.goBack()} style={{ marginTop: 20 }} />
         </SafeAreaView>
       </Layout>
     );
   }
 
   return (
-    <Layout>
+    <Layout style={styles.container}>
       <StatusBar barStyle="light-content" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Hero Header */}
@@ -64,33 +64,35 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
             style={styles.cover}
           />
           <LinearGradient
-            colors={['rgba(0,0,0,0.7)', 'transparent', 'rgba(0,0,0,0.85)']}
+            colors={['rgba(2,2,2,0.6)', 'transparent', 'rgba(2,2,2,1)']}
             style={StyleSheet.absoluteFill}
           />
           <SafeAreaView style={styles.navBar} edges={['top']}>
             <TouchableOpacity style={styles.navBtn} onPress={() => navigation.goBack()}>
-              <Ionicons name="close" size={scale(24)} color={theme.colors.white} />
+              <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.navBtn}>
-              <Ionicons name="share-social" size={scale(24)} color={theme.colors.white} />
+              <Ionicons name="share-social-outline" size={scale(22)} color={theme.colors.white} />
             </TouchableOpacity>
           </SafeAreaView>
 
           <View style={styles.heroText}>
             <View style={styles.verifyRow}>
-              <Typography variant="h1" color={theme.colors.white} bold style={styles.talentName}>{talent.name.toUpperCase()}</Typography>
+              <Typography variant="h1" color={theme.colors.white} bold style={styles.talentName}>
+                {talent.name.toUpperCase()}
+              </Typography>
               {talent.verified && (
                 <View style={styles.verifiedBadge}>
-                  <Ionicons name="checkmark-circle" size={scale(18)} color={theme.colors.white} />
+                  <Ionicons name="checkmark" size={scale(14)} color={theme.colors.void} />
                 </View>
               )}
             </View>
             <View style={styles.categoryRow}>
-              <Typography variant="label" color={theme.colors.brand.gold} bold style={styles.category}>
+              <Typography variant="label" color={theme.colors.tvGreen} bold style={styles.category}>
                 {talent.category.toUpperCase()}
               </Typography>
               <View style={styles.dot} />
-              <Typography variant="label" color={theme.colors.gray[300]}>
+              <Typography variant="label" color={theme.colors.gray[400]} style={{ letterSpacing: 1 }}>
                 {talent.location.toUpperCase()}
               </Typography>
             </View>
@@ -101,39 +103,42 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
           {/* Key Stats */}
           <View style={styles.statsBar}>
             <View style={styles.statBox}>
-              <Typography variant="h2" bold>{talent.rating}</Typography>
-              <Typography variant="label" color={theme.colors.gray[400]}>RATING</Typography>
+              <Typography variant="h2" bold color={theme.colors.white}>{talent.rating}</Typography>
+              <Typography variant="label" color={theme.colors.gray[600]} bold>RATING</Typography>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statBox}>
-              <Typography variant="h2" bold>{talent.reviewCount || '10+'}</Typography>
-              <Typography variant="label" color={theme.colors.gray[400]}>SHOWS</Typography>
+              <Typography variant="h2" bold color={theme.colors.white}>{talent.reviewCount || '12'}</Typography>
+              <Typography variant="label" color={theme.colors.gray[600]} bold>PROJECTS</Typography>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statBox}>
-              <Typography variant="h2" bold>5.0K</Typography>
-              <Typography variant="label" color={theme.colors.gray[400]}>REACH</Typography>
+              <Typography variant="h2" bold color={theme.colors.white}>5.0K</Typography>
+              <Typography variant="label" color={theme.colors.gray[600]} bold>REACH</Typography>
             </View>
           </View>
 
           {/* Bio Section */}
           <View style={styles.section}>
-            <Typography variant="label" bold style={styles.sectionTitle}>BIOGRAPHY</Typography>
-            <Typography variant="body" color={theme.colors.gray[700]} style={styles.bioText}>
+            <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionTitle}>BIOGRAPHY</Typography>
+            <Typography variant="body" color={theme.colors.gray[300]} style={styles.bioText}>
               {talent.bio}
             </Typography>
           </View>
 
           {/* Experience Section */}
           <View style={styles.section}>
-            <Typography variant="label" bold style={styles.sectionTitle}>EXPERIENCE & SKILLS</Typography>
-            <Typography variant="body" color={theme.colors.gray[700]}>
+            <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionTitle}>EXPERIENCE & EXPERTISE</Typography>
+            <Typography variant="body" color={theme.colors.gray[400]} style={{ lineHeight: verticalScale(24) }}>
               {talent.experience}
             </Typography>
             <View style={styles.skillsRow}>
               {talent.skills?.map((skill, idx) => (
                 <View key={idx} style={styles.skillBadge}>
-                  <Typography variant="caption" bold color={theme.colors.black}>{skill.toUpperCase()}</Typography>
+                  <View style={styles.skillDot} />
+                  <Typography variant="caption" bold color={theme.colors.gray[200]} style={{ letterSpacing: 1 }}>
+                    {skill.toUpperCase()}
+                  </Typography>
                 </View>
               ))}
             </View>
@@ -142,13 +147,13 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
           {/* Portfolio Grid */}
           {talent.portfolio && talent.portfolio.length > 0 && (
             <View style={styles.section}>
-              <Typography variant="label" bold style={styles.sectionTitle}>PORTFOLIO</Typography>
+              <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionTitle}>CINEMATIC PORTFOLIO</Typography>
               <View style={styles.portfolioGrid}>
                 {talent.portfolio.map((img, idx) => (
                   <View key={idx} style={[styles.portfolioItem, idx === 0 && styles.portfolioLarge]}>
                     <Image source={{ uri: img }} style={styles.portfolioImg} />
                     <LinearGradient
-                      colors={['transparent', 'rgba(0,0,0,0.5)']}
+                      colors={['transparent', 'rgba(0,0,0,0.6)']}
                       style={StyleSheet.absoluteFill}
                     />
                   </View>
@@ -167,11 +172,12 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
               style={styles.messageBtn}
               onPress={() => navigation.navigate('Chat', { conversationId: talent.id, name: talent.name, avatar: talent.avatar })}
             >
-              <Ionicons name="chatbubble" size={scale(24)} color={theme.colors.black} />
+              <Ionicons name="chatbubble-ellipses-outline" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
             <Button
               title="REQUEST BOOKING"
               style={styles.primaryBtn}
+              textStyle={{ color: theme.colors.void, fontWeight: 'bold', letterSpacing: 2 }}
             />
           </View>
         </SafeAreaView>
@@ -181,11 +187,14 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#020202',
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: theme.colors.white,
   },
   errorContainer: {
     flex: 1,
@@ -197,8 +206,8 @@ const styles = StyleSheet.create({
     paddingBottom: verticalScale(140),
   },
   heroWrap: {
-    height: verticalScale(550),
-    backgroundColor: theme.colors.black,
+    height: verticalScale(500),
+    backgroundColor: '#020202',
   },
   cover: {
     width: '100%',
@@ -218,79 +227,74 @@ const styles = StyleSheet.create({
   navBtn: {
     width: scale(44),
     height: scale(44),
-    borderRadius: scale(22),
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: theme.roundness.md,
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   heroText: {
     position: 'absolute',
-    bottom: verticalScale(60),
+    bottom: verticalScale(30),
     left: scale(25),
     right: scale(25),
   },
   talentName: {
-    letterSpacing: 1,
+    fontSize: scale(32),
+    letterSpacing: -0.5,
+    fontFamily: theme.fonts.display,
   },
   verifyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(10),
+    gap: scale(12),
   },
   verifiedBadge: {
-    backgroundColor: '#3897f0', // Standard verification blue
-    borderRadius: scale(12),
-    width: scale(24),
-    height: scale(24),
+    backgroundColor: theme.colors.tvGreen,
+    borderRadius: scale(10),
+    width: scale(20),
+    height: scale(20),
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: 'white',
   },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: verticalScale(8),
+    marginTop: verticalScale(6),
   },
   category: {
     letterSpacing: 2,
+    fontSize: scale(12),
   },
   dot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: theme.colors.gray[500],
+    width: 3,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: 'rgba(255,255,255,0.2)',
     marginHorizontal: scale(10),
   },
   mainContent: {
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
-    marginTop: verticalScale(-40),
-    backgroundColor: theme.colors.white,
     paddingHorizontal: scale(25),
-    paddingTop: verticalScale(35),
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 10,
+    paddingTop: verticalScale(10),
   },
   statsBar: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.gray[50],
-    borderRadius: scale(25),
-    paddingVertical: verticalScale(25),
-    borderWidth: 1.5,
-    borderColor: theme.colors.gray[100],
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: theme.roundness.lg,
+    paddingVertical: verticalScale(20),
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+    marginTop: verticalScale(10),
   },
   statBox: {
     flex: 1,
     alignItems: 'center',
   },
   statDivider: {
-    width: 1.5,
-    height: '60%',
-    backgroundColor: theme.colors.gray[200],
+    width: 1,
+    height: '50%',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     alignSelf: 'center',
   },
   section: {
@@ -299,7 +303,8 @@ const styles = StyleSheet.create({
   sectionTitle: {
     letterSpacing: 2,
     marginBottom: verticalScale(18),
-    color: theme.colors.gray[400],
+    fontSize: scale(10),
+    fontFamily: theme.fonts.bold,
   },
   bioText: {
     lineHeight: verticalScale(26),
@@ -309,15 +314,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: scale(10),
-    marginTop: verticalScale(15),
+    marginTop: verticalScale(20),
   },
   skillBadge: {
-    paddingHorizontal: scale(15),
+    paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
-    backgroundColor: theme.colors.gray[50],
-    borderRadius: scale(10),
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: theme.roundness.md,
     borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderColor: 'rgba(255,255,255,0.05)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+  },
+  skillDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: theme.colors.tvGreen,
   },
   portfolioGrid: {
     flexDirection: 'row',
@@ -327,9 +341,11 @@ const styles = StyleSheet.create({
   portfolioItem: {
     width: (CONTENT_WIDTH - scale(62)) / 2,
     height: verticalScale(180),
-    borderRadius: scale(20),
+    borderRadius: theme.roundness.md,
     overflow: 'hidden',
-    backgroundColor: theme.colors.gray[100],
+    backgroundColor: 'rgba(255,255,255,0.02)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   portfolioLarge: {
     width: '100%',
@@ -344,35 +360,34 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'transparent',
   },
   footerContainer: {
-    backgroundColor: 'rgba(255,255,255,0.98)',
+    backgroundColor: 'rgba(2,2,2,0.85)',
     width: '100%',
     borderTopWidth: 1,
-    borderTopColor: theme.colors.gray[50],
-    paddingBottom: verticalScale(10),
+    borderTopColor: 'rgba(255,255,255,0.05)',
   },
   footer: {
     paddingVertical: verticalScale(20),
     paddingHorizontal: scale(25),
     flexDirection: 'row',
-    gap: scale(20),
+    gap: scale(15),
     alignItems: 'center',
   },
   messageBtn: {
-    width: scale(64),
-    height: scale(64),
-    borderRadius: scale(20),
-    borderWidth: 2,
-    borderColor: theme.colors.gray[100],
+    width: scale(56),
+    height: scale(56),
+    borderRadius: theme.roundness.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: theme.colors.white,
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
   primaryBtn: {
     flex: 1,
-    height: scale(64),
-    backgroundColor: theme.colors.black,
+    height: scale(56),
+    backgroundColor: theme.colors.tvGreen,
+    borderRadius: theme.roundness.md,
   },
 });

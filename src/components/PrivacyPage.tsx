@@ -48,7 +48,7 @@ export function PrivacyPage() {
                         If you have questions or comments about this policy, you may email us at privacy@sungat.art or by post to:
                     </p>
                     <address className="not-italic bg-gray-50 p-4 rounded-lg border border-gray-200">
-                        Sungat Platform<br />
+                        SUNGAT<br />
                         G8 Ground Floor, Al Mariam Arcade<br />
                         Soldier Bazaar, Karachi<br />
                         Pakistan

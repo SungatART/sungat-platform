@@ -37,12 +37,12 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
     setApplying(true);
     try {
       await opportunityService.applyToCastingCall(id);
-      Alert.alert('Success', 'Your application has been submitted successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+      Alert.alert('Studio Confirmation', 'Your application for this cinematic project has been recorded.', [
+        { text: 'PROCEED', onPress: () => navigation.goBack() }
       ]);
     } catch (error: unknown) {
       const err = error as Error;
-      Alert.alert('Application Failed', err.message || 'Something went wrong');
+      Alert.alert('Transmission Error', err.message || 'Failed to submit application');
     } finally {
       setApplying(false);
     }
@@ -50,9 +50,9 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
 
   if (loading) {
     return (
-      <Layout>
+      <Layout style={{ backgroundColor: '#020202' }}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+          <ActivityIndicator size="large" color={theme.colors.tvGreen} />
         </View>
       </Layout>
     );
@@ -60,49 +60,60 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
 
   if (!opportunity) {
     return (
-      <Layout>
+      <Layout style={{ backgroundColor: '#020202' }}>
         <SafeAreaView style={styles.errorContainer}>
-          <Typography variant="body">Opportunity not found.</Typography>
-          <Button title="Back" onPress={() => navigation.goBack()} style={{ marginTop: 20 }} />
+          <Typography variant="body" color={theme.colors.white}>Opportunity not found.</Typography>
+          <Button title="RETURN TO HUB" variant="outline" onPress={() => navigation.goBack()} style={{ marginTop: 20 }} />
         </SafeAreaView>
       </Layout>
     );
   }
 
   return (
-    <Layout>
+    <Layout style={styles.container}>
       <StatusBar barStyle="light-content" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <View style={styles.heroSection}>
           <LinearGradient
-            colors={[theme.colors.black, theme.colors.gray[900]]}
+            colors={['rgba(2,2,2,0.6)', 'rgba(2,2,2,0.9)', 'rgba(2,2,2,1)']}
             style={StyleSheet.absoluteFill}
           />
           <SafeAreaView edges={['top']} style={styles.header}>
             <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-              <Ionicons name="close" size={scale(24)} color={theme.colors.white} />
+              <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.backBtn}>
-              <Ionicons name="share-social" size={scale(22)} color={theme.colors.white} />
+              <Ionicons name="share-social-outline" size={scale(22)} color={theme.colors.white} />
             </TouchableOpacity>
           </SafeAreaView>
 
           <View style={styles.heroInfo}>
-            <Badge label={opportunity.type.toUpperCase()} variant="outline" color={theme.colors.brand.gold} style={styles.typeBadge} />
-            <Typography variant="h1" color={theme.colors.white} bold style={styles.title}>{opportunity.title.toUpperCase()}</Typography>
+            <Badge
+              label={opportunity.type.toUpperCase()}
+              variant="glass"
+              color={theme.colors.tvGreen}
+              style={styles.typeBadge}
+            />
+            <Typography variant="h1" color={theme.colors.white} bold style={styles.title}>
+              {opportunity.title.toUpperCase()}
+            </Typography>
             <View style={styles.productionRow}>
-              <Typography variant="body" color={theme.colors.gray[400]}>Project by </Typography>
-              <Typography variant="body" color={theme.colors.brand.gold} bold>{opportunity.productionCompany}</Typography>
+              <Typography variant="body" color={theme.colors.gray[500]} style={{ letterSpacing: 0.5 }}>By </Typography>
+              <Typography variant="body" color={theme.colors.tvGreen} bold>{opportunity.productionCompany}</Typography>
             </View>
 
             <View style={styles.metaGrid}>
               <View style={styles.metaBox}>
-                <Ionicons name="location" size={scale(16)} color={theme.colors.brand.gold} />
-                <Typography variant="caption" color={theme.colors.white} bold>{opportunity.location.toUpperCase()}</Typography>
+                <Ionicons name="location-outline" size={scale(16)} color={theme.colors.tvGreen} />
+                <Typography variant="caption" color={theme.colors.gray[200]} bold style={{ letterSpacing: 1 }}>
+                  {opportunity.location.toUpperCase()}
+                </Typography>
               </View>
               <View style={styles.metaBox}>
-                <Ionicons name="time" size={scale(16)} color={theme.colors.brand.gold} />
-                <Typography variant="caption" color={theme.colors.white} bold>{opportunity.deadline.toUpperCase()}</Typography>
+                <Ionicons name="time-outline" size={scale(16)} color={theme.colors.tvGreen} />
+                <Typography variant="caption" color={theme.colors.gray[200]} bold style={{ letterSpacing: 1 }}>
+                  {opportunity.deadline.toUpperCase()}
+                </Typography>
               </View>
             </View>
           </View>
@@ -111,43 +122,45 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
         <View style={styles.mainContent}>
           <View style={styles.compensationBar}>
             <View>
-              <Typography variant="label" color={theme.colors.gray[400]} bold>COMPENSATION & BUDGET</Typography>
-              <Typography variant="h2" bold color={theme.colors.black}>{opportunity.compensation}</Typography>
+              <Typography variant="label" color={theme.colors.gray[600]} bold style={{ letterSpacing: 1 }}>BUDGET SCHEDULE</Typography>
+              <Typography variant="h2" bold color={theme.colors.tvGreen} style={{ marginTop: 2 }}>{opportunity.compensation}</Typography>
             </View>
-            <Ionicons name="cash-outline" size={scale(32)} color={theme.colors.gray[100]} />
+            <View style={styles.cashCircle}>
+              <Ionicons name="film-outline" size={scale(24)} color={theme.colors.tvGreen} />
+            </View>
           </View>
 
           <View style={styles.section}>
-            <Typography variant="label" bold style={styles.sectionLabel}>DESCRIPTION</Typography>
-            <Typography variant="body" color={theme.colors.gray[600]} style={styles.descriptionText}>
+            <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionLabel}>CREATIVE BREIF</Typography>
+            <Typography variant="body" color={theme.colors.gray[300]} style={styles.descriptionText}>
               {opportunity.description}
             </Typography>
           </View>
 
           <View style={styles.section}>
-            <Typography variant="label" bold style={styles.sectionLabel}>REQUIRED PROFILE</Typography>
+            <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionLabel}>REQUIRED PROFILE</Typography>
             <View style={styles.requirementList}>
               {opportunity.requirements.map((req, i) => (
                 <View key={i} style={styles.reqItem}>
                   <View style={styles.reqDot} />
-                  <Typography variant="body" color={theme.colors.gray[700]} bold>{req}</Typography>
+                  <Typography variant="body" color={theme.colors.gray[200]} style={{ flex: 1 }}>{req}</Typography>
                 </View>
               ))}
             </View>
           </View>
 
           <View style={styles.section}>
-            <Typography variant="label" bold style={styles.sectionLabel}>ADDITIONAL DETAILS</Typography>
+            <Typography variant="label" bold color={theme.colors.gray[500]} style={styles.sectionLabel}>PROJECT DETAILS</Typography>
             <View style={styles.detailGrid}>
               <View style={styles.detailCard}>
-                <Typography variant="label" color={theme.colors.gray[400]}>STATUS</Typography>
-                <Typography variant="body" bold color={opportunity.status === 'open' ? theme.colors.accent.green : theme.colors.accent.red}>
+                <Typography variant="label" color={theme.colors.gray[600]} bold>STATUS</Typography>
+                <Typography variant="body" bold color={opportunity.status === 'open' ? theme.colors.tvGreen : theme.colors.recordRed} style={{ marginTop: 4 }}>
                   {opportunity.status.toUpperCase()}
                 </Typography>
               </View>
               <View style={styles.detailCard}>
-                <Typography variant="label" color={theme.colors.gray[400]}>POSTED</Typography>
-                <Typography variant="body" bold>2 DAYS AGO</Typography>
+                <Typography variant="label" color={theme.colors.gray[600]} bold>VETTED</Typography>
+                <Typography variant="body" bold color={theme.colors.white} style={{ marginTop: 4 }}>SUNGAT PRIME</Typography>
               </View>
             </View>
           </View>
@@ -158,11 +171,12 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
         <SafeAreaView edges={['bottom']} style={styles.footerContainer}>
           <View style={styles.footerContent}>
             <Button
-              title={applying ? "SUBMITTING..." : "APPLY FOR PROJECT"}
+              title={applying ? "SECURED CHANNEL..." : "SUBMIT APPLICATION"}
               onPress={handleApply}
               loading={applying}
               disabled={applying || opportunity.status === 'closed'}
               style={styles.applyBtn}
+              textStyle={{ color: theme.colors.void, fontWeight: 'bold', letterSpacing: 2 }}
             />
           </View>
         </SafeAreaView>
@@ -172,11 +186,14 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#020202',
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: theme.colors.white,
   },
   errorContainer: {
     flex: 1,
@@ -189,7 +206,7 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     height: verticalScale(380),
-    backgroundColor: theme.colors.black,
+    backgroundColor: '#020202',
     paddingHorizontal: scale(25),
     justifyContent: 'center',
   },
@@ -201,90 +218,102 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: scale(15),
+    paddingHorizontal: scale(20),
     zIndex: 10,
   },
   backBtn: {
     width: scale(44),
     height: scale(44),
-    borderRadius: scale(22),
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderRadius: theme.roundness.md,
+    backgroundColor: 'rgba(255,255,255,0.05)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   heroInfo: {
-    marginTop: verticalScale(40),
+    marginTop: verticalScale(20),
   },
   typeBadge: {
     alignSelf: 'flex-start',
     marginBottom: verticalScale(15),
   },
   title: {
-    letterSpacing: 2,
-    lineHeight: verticalScale(38),
+    fontSize: scale(32),
+    letterSpacing: 1,
+    lineHeight: verticalScale(40),
+    fontFamily: theme.fonts.display,
   },
   productionRow: {
     flexDirection: 'row',
-    marginTop: verticalScale(10),
+    marginTop: verticalScale(8),
     alignItems: 'center',
   },
   metaGrid: {
     flexDirection: 'row',
-    marginTop: verticalScale(25),
-    gap: scale(20),
+    marginTop: verticalScale(30),
+    gap: scale(15),
   },
   metaBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(8),
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(255,255,255,0.03)',
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
-    borderRadius: scale(10),
+    borderRadius: theme.roundness.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   mainContent: {
-    backgroundColor: theme.colors.white,
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
-    marginTop: verticalScale(-40),
     paddingHorizontal: scale(25),
-    paddingTop: verticalScale(30),
+    paddingTop: verticalScale(10),
   },
   compensationBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: theme.colors.gray[50],
+    backgroundColor: 'rgba(255,255,255,0.03)',
     padding: scale(20),
-    borderRadius: scale(25),
+    borderRadius: theme.roundness.lg,
     borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  cashCircle: {
+    width: scale(52),
+    height: scale(52),
+    borderRadius: scale(26),
+    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   section: {
-    marginTop: verticalScale(35),
+    marginTop: verticalScale(40),
   },
   sectionLabel: {
     letterSpacing: 2,
-    color: theme.colors.gray[400],
+    fontSize: scale(10),
+    fontFamily: theme.fonts.bold,
     marginBottom: verticalScale(15),
   },
   descriptionText: {
-    lineHeight: verticalScale(24),
+    lineHeight: verticalScale(26),
     fontSize: scale(15),
   },
   requirementList: {
-    gap: verticalScale(12),
+    gap: verticalScale(15),
   },
   reqItem: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: scale(12),
   },
   reqDot: {
     width: scale(6),
     height: scale(6),
     borderRadius: scale(3),
-    backgroundColor: theme.colors.brand.gold,
+    backgroundColor: theme.colors.tvGreen,
+    marginTop: verticalScale(8),
   },
   detailGrid: {
     flexDirection: 'row',
@@ -292,28 +321,30 @@ const styles = StyleSheet.create({
   },
   detailCard: {
     flex: 1,
-    backgroundColor: theme.colors.gray[50],
+    backgroundColor: 'rgba(255,255,255,0.02)',
     padding: scale(15),
-    borderRadius: scale(15),
+    borderRadius: theme.roundness.md,
     borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderColor: 'rgba(255,255,255,0.04)',
   },
   footerWrapper: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'transparent',
   },
   footerContainer: {
-    backgroundColor: 'rgba(255,255,255,0.98)',
+    backgroundColor: 'rgba(2,2,2,0.85)',
     borderTopWidth: 1,
-    borderTopColor: theme.colors.gray[50],
+    borderTopColor: 'rgba(255,255,255,0.05)',
   },
   footerContent: {
-    padding: scale(25),
+    paddingHorizontal: scale(25),
+    paddingVertical: verticalScale(20),
   },
   applyBtn: {
-    height: scale(64),
+    height: scale(56),
+    backgroundColor: theme.colors.tvGreen,
+    borderRadius: theme.roundness.md,
   },
 });

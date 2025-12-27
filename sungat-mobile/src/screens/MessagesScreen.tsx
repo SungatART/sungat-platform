@@ -55,15 +55,17 @@ export default function MessagesScreen({ navigation }: Props) {
 
             <View style={styles.content}>
                 <View style={styles.itemHeader}>
-                    <Typography variant="h3" bold>{item.participantName}</Typography>
-                    <Typography variant="caption" color={theme.colors.gray[400]}>
+                    <Typography variant="h3" bold color={theme.colors.white} style={styles.nameText}>
+                        {item.participantName}
+                    </Typography>
+                    <Typography variant="caption" color={theme.colors.gray[600]}>
                         {new Date(item.lastMessageTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </Typography>
                 </View>
                 <View style={styles.itemFooter}>
                     <Typography
                         variant="body"
-                        color={item.unreadCount > 0 ? theme.colors.black : theme.colors.gray[500]}
+                        color={item.unreadCount > 0 ? theme.colors.gray[200] : theme.colors.gray[500]}
                         numberOfLines={1}
                         bold={item.unreadCount > 0}
                         style={styles.message}
@@ -72,7 +74,7 @@ export default function MessagesScreen({ navigation }: Props) {
                     </Typography>
                     {item.unreadCount > 0 && (
                         <View style={styles.unreadBadge}>
-                            <Typography variant="label" bold color={theme.colors.white} style={{ fontSize: 10 }}>
+                            <Typography variant="label" bold color={theme.colors.void} style={{ fontSize: scale(9) }}>
                                 {item.unreadCount}
                             </Typography>
                         </View>
@@ -83,22 +85,22 @@ export default function MessagesScreen({ navigation }: Props) {
     );
 
     return (
-        <Layout>
-            <StatusBar barStyle="dark-content" />
-            <SafeAreaView style={styles.container} edges={['top']}>
+        <Layout style={styles.container}>
+            <StatusBar barStyle="light-content" />
+            <SafeAreaView style={{ flex: 1 }} edges={['top']}>
                 <View style={styles.header}>
                     <View>
-                        <Typography variant="h1" bold style={styles.headerTitle}>CHATS</Typography>
-                        <Typography variant="caption" color={theme.colors.gray[400]}>DIRECT ACCESS TO PRODUCERS</Typography>
+                        <Typography variant="h1" bold style={styles.headerTitle} color={theme.colors.white}>CHATS</Typography>
+                        <Typography variant="caption" color={theme.colors.gray[500]} style={styles.headerSubtitle}>DIRECT ACCESS TO PRODUCTION</Typography>
                     </View>
                     <TouchableOpacity style={styles.composeBtn}>
-                        <Ionicons name="add" size={scale(24)} color={theme.colors.black} />
+                        <Ionicons name="create-outline" size={scale(22)} color={theme.colors.white} />
                     </TouchableOpacity>
                 </View>
 
                 {loading ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color={theme.colors.brand.gold} />
+                        <ActivityIndicator size="large" color={theme.colors.tvGreen} />
                     </View>
                 ) : (
                     <FlatList
@@ -111,10 +113,10 @@ export default function MessagesScreen({ navigation }: Props) {
                         ListEmptyComponent={
                             <View style={styles.emptyContainer}>
                                 <View style={styles.emptyIconCircle}>
-                                    <Ionicons name="chatbubbles-outline" size={scale(48)} color={theme.colors.gray[200]} />
+                                    <Ionicons name="chatbubbles-outline" size={scale(48)} color={theme.colors.gray[800]} />
                                 </View>
-                                <Typography variant="h3" bold color={theme.colors.gray[400]} style={{ marginTop: 20 }}>NO MESSAGES YET</Typography>
-                                <Typography variant="body" align='center' color={theme.colors.gray[400]} style={{ marginTop: 10, paddingHorizontal: 40 }}>
+                                <Typography variant="h3" bold color={theme.colors.gray[600]} style={{ marginTop: 20 }}>NO MESSAGES YET</Typography>
+                                <Typography variant="body" align='center' color={theme.colors.gray[700]} style={{ marginTop: 10, paddingHorizontal: 40 }}>
                                     Connections lead to roles. Start reaching out to producers and agencies.
                                 </Typography>
                             </View>
@@ -129,6 +131,7 @@ export default function MessagesScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: '#020202',
     },
     header: {
         flexDirection: 'row',
@@ -138,17 +141,23 @@ const styles = StyleSheet.create({
         paddingVertical: verticalScale(20),
     },
     headerTitle: {
+        fontSize: scale(24),
+        letterSpacing: 1,
+        fontFamily: theme.fonts.display,
+    },
+    headerSubtitle: {
         letterSpacing: 2,
+        marginTop: verticalScale(2),
     },
     composeBtn: {
         width: scale(48),
         height: scale(48),
-        borderRadius: scale(15),
-        backgroundColor: theme.colors.gray[50],
+        borderRadius: theme.roundness.md,
+        backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: theme.colors.gray[100],
+        borderColor: 'rgba(255,255,255,0.08)',
     },
     listContainer: {
         paddingBottom: verticalScale(100),
@@ -156,32 +165,36 @@ const styles = StyleSheet.create({
     item: {
         flexDirection: 'row',
         paddingHorizontal: scale(25),
-        paddingVertical: verticalScale(20),
+        paddingVertical: verticalScale(18),
         alignItems: 'center',
     },
     avatarWrap: {
         position: 'relative',
     },
     avatar: {
-        width: scale(60),
-        height: scale(60),
-        borderRadius: scale(25),
-        backgroundColor: theme.colors.gray[50],
+        width: scale(54),
+        height: scale(54),
+        borderRadius: scale(27),
+        backgroundColor: 'rgba(255,255,255,0.05)',
     },
     onlineDot: {
         position: 'absolute',
-        top: -scale(2),
-        right: -scale(2),
-        width: scale(18),
-        height: scale(18),
-        borderRadius: scale(9),
-        backgroundColor: theme.colors.brand.gold,
-        borderWidth: 3,
-        borderColor: theme.colors.white,
+        bottom: scale(1),
+        right: scale(1),
+        width: scale(14),
+        height: scale(14),
+        borderRadius: scale(7),
+        backgroundColor: theme.colors.tvGreen,
+        borderWidth: 2,
+        borderColor: '#020202',
     },
     content: {
         flex: 1,
         marginLeft: scale(15),
+    },
+    nameText: {
+        fontSize: scale(16),
+        letterSpacing: -0.2,
     },
     itemHeader: {
         flexDirection: 'row',
@@ -197,19 +210,20 @@ const styles = StyleSheet.create({
     message: {
         flex: 1,
         marginRight: scale(10),
+        fontSize: scale(13),
     },
     unreadBadge: {
-        backgroundColor: theme.colors.brand.gold,
-        minWidth: scale(20),
-        height: scale(20),
-        borderRadius: scale(10),
+        backgroundColor: theme.colors.tvGreen,
+        minWidth: scale(18),
+        height: scale(18),
+        borderRadius: scale(9),
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: scale(4),
     },
     separator: {
         height: 1,
-        backgroundColor: theme.colors.gray[50],
+        backgroundColor: 'rgba(255,255,255,0.05)',
         marginHorizontal: scale(25),
     },
     loadingContainer: {
@@ -227,8 +241,10 @@ const styles = StyleSheet.create({
         width: scale(100),
         height: scale(100),
         borderRadius: scale(50),
-        backgroundColor: theme.colors.gray[50],
+        backgroundColor: 'rgba(255,255,255,0.02)',
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.03)',
     }
 });

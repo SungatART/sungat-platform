@@ -11,6 +11,12 @@ import {
   Montserrat_700Bold,
   Montserrat_900Black
 } from '@expo-google-fonts/montserrat';
+import {
+  Poppins_300Light,
+  Poppins_400Regular,
+  Poppins_500Medium,
+  Poppins_600SemiBold
+} from '@expo-google-fonts/poppins';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { Snowfall } from './src/components/Snowfall';
@@ -25,6 +31,10 @@ export default function App() {
     'Montserrat-SemiBold': Montserrat_600SemiBold,
     'Montserrat-Bold': Montserrat_700Bold,
     'Montserrat-Black': Montserrat_900Black,
+    'Poppins-Light': Poppins_300Light,
+    'Poppins-Regular': Poppins_400Regular,
+    'Poppins-Medium': Poppins_500Medium,
+    'Poppins-SemiBold': Poppins_600SemiBold,
   });
 
   useEffect(() => {

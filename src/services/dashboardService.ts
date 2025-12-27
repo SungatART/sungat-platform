@@ -130,4 +130,76 @@ export const dashboardService = {
 
     if (error) throw error;
   },
+  async getStreak(userId: string) {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("streak_count, last_activity_date")
+      .eq("id", userId)
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async updateStreak(userId: string) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("streak_count, last_activity_date")
+      .eq("id", userId)
+      .single();
+
+    if (!profile) return;
+
+    const lastDate = profile.last_activity_date
+      ? new Date(profile.last_activity_date)
+      : null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let newStreak = profile.streak_count || 0;
+
+    if (lastDate) {
+      lastDate.setHours(0, 0, 0, 0);
+      const diffDays = Math.floor(
+        (today.getTime() - lastDate.getTime()) / (1000 * 3600 * 24)
+      );
+
+      if (diffDays === 1) {
+        newStreak += 1;
+      } else if (diffDays > 1) {
+        newStreak = 1;
+      }
+    } else {
+      newStreak = 1;
+    }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        streak_count: newStreak,
+        last_activity_date: today.toISOString(),
+      })
+      .eq("id", userId);
+
+    if (error) throw error;
+    return newStreak;
+  },
+  async addTask(userId: string, task: Partial<AgencyTask>) {
+    const { data, error } = await supabase
+      .from("agency_tasks")
+      .insert({
+        agent_id: userId,
+        title: task.title,
+        subtitle: task.subtitle || null,
+        due_time: task.due_time,
+        task_type: task.task_type || "meeting",
+        time_sort_key: task.time_sort_key || Date.now(),
+        completed: false,
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  },
 };
