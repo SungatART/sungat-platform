@@ -267,15 +267,14 @@ export function HomePage({ onViewChange, onSearchClick }: HomePageProps) {
           </div>
 
           <div className="relative w-full overflow-hidden">
-            <div className="flex animate-marquee gap-12 sm:gap-24 lg:gap-32 items-center min-w-full justify-around py-4">
+            <div className="flex animate-marquee gap-16 sm:gap-32 lg:gap-48 items-center min-w-full justify-around py-4">
               {[
                 "ARY Digital", "HUM TV", "Geo Ent", "See Prime", "MD Productions", "7th Sky"
               ].map((partner) => (
-                <span key={partner} className="text-white/20 font-display font-black text-lg sm:text-2xl lg:text-3xl uppercase tracking-[0.2em] hover:text-tv-green transition-all duration-700 cursor-default hover:scale-105 whitespace-nowrap">
+                <span key={partner} className="text-white/10 font-display font-black text-[10px] sm:text-xs lg:text-sm uppercase tracking-[0.4em] hover:text-tv-green transition-all duration-700 cursor-default hover:scale-105 whitespace-nowrap">
                   {partner}
                 </span>
               ))}
-              {/* Duplicate for seamless marquee effect if needed, but animate-marquee usually handles basic loop or requires duplication */}
             </div>
           </div>
         </div>
