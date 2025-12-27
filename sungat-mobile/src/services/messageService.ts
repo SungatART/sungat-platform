@@ -5,10 +5,30 @@ import { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
 export interface MessageRow {
   id: string;
   sender_id: string;
-  receiver_id: string;
+  conversation_id: string;
   content: string;
   created_at: string;
-  read: boolean;
+  is_read: boolean;
+}
+
+interface ConversationJoinData {
+  conversation_id: string;
+  conversation: Array<{
+    id: string;
+    title: string | null;
+    last_message_at: string;
+    messages: Array<{
+      content: string;
+      created_at: string;
+      sender_id: string;
+      is_read: boolean;
+    }>;
+  }>;
+  other_participant: Array<{
+    id: string;
+    full_name: string;
+    avatar_url: string | null;
+  }>;
 }
 
 // Mock data for fallback
@@ -23,42 +43,16 @@ export const MOCK_CONVERSATIONS: Conversation[] = [
     lastMessageTime: "2m ago",
     unreadCount: 2,
   },
-  {
-    id: "2",
-    participantId: "3",
-    participantName: "See Prime",
-    participantAvatar:
-      "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?w=200",
-    lastMessage: "The shoot is scheduled for next Tuesday.",
-    lastMessageTime: "1d ago",
-    unreadCount: 0,
-  },
 ];
 
 export const MOCK_MESSAGES: Message[] = [
   {
     id: "1",
     senderId: "2",
-    receiverId: "currentUser",
+    conversationId: "1",
     content: "Hi Ayesha, thanks for applying to our drama serial.",
     timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
     read: true,
-  },
-  {
-    id: "2",
-    senderId: "currentUser",
-    receiverId: "2",
-    content: "Thank you! I am very excited about this opportunity.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
-    read: true,
-  },
-  {
-    id: "3",
-    senderId: "2",
-    receiverId: "currentUser",
-    content: "We would love to see your audition tape.",
-    timestamp: new Date(Date.now() - 1000 * 60 * 2).toISOString(),
-    read: false,
   },
 ];
 
@@ -68,84 +62,160 @@ export const messageService = {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return MOCK_CONVERSATIONS;
+    if (!user) return [];
 
     try {
-      // This is a simplified query. In a real app, you'd likely have a 'conversations' table
-      // or a more complex join to get the latest message for each unique participant.
-      // For now, we will fallback to mock data until the backend table structure is confirmed.
+      // 1. Get the conversation IDs the current user is part of
+      const { data: myParticipations, error: myError } = await supabase
+        .from("conversation_participants")
+        .select("conversation_id")
+        .eq("user_id", user.id);
+
+      if (myError) throw myError;
+      if (!myParticipations || myParticipations.length === 0) return [];
+
+      const convIds = myParticipations.map((p) => p.conversation_id);
+
+      // 2. Get the other participants for these conversations
       const { data, error } = await supabase
-        .from("messages")
-        .select("*")
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-        .order("created_at", { ascending: false });
+        .from("conversation_participants")
+        .select(
+          `
+          conversation_id,
+          conversation:conversations (
+            id,
+            title,
+            last_message_at,
+            messages (
+              content,
+              created_at,
+              sender_id,
+              is_read
+            )
+          ),
+          other_participant:profiles!conversation_participants_user_id_fkey (
+            id,
+            full_name,
+            avatar_url
+          )
+        `
+        )
+        .in("conversation_id", convIds)
+        .neq("user_id", user.id);
 
-      if (error || !data || data.length === 0) {
-        return MOCK_CONVERSATIONS;
-      }
+      if (error) throw error;
+      if (!data) return [];
 
-      // Client-side processing to group distinct conversations (efficient for small datasets)
-      const conversationMap = new Map<string, Conversation>();
+      const conversations = await Promise.all(
+        data.map(async (item: ConversationJoinData) => {
+          const conv = Array.isArray(item.conversation)
+            ? item.conversation[0]
+            : item.conversation;
+          const other = Array.isArray(item.other_participant)
+            ? item.other_participant[0]
+            : item.other_participant;
 
-      data.forEach((msg: MessageRow) => {
-        const otherId =
-          msg.sender_id === user.id ? msg.receiver_id : msg.sender_id;
+          if (!conv) return null;
 
-        if (!conversationMap.has(otherId)) {
-          conversationMap.set(otherId, {
-            id: otherId, // Using participant ID as conversation ID for simplicity
-            participantId: otherId,
-            participantName: "User " + otherId.slice(0, 4), // Placeholder name
-            participantAvatar: "https://ui-avatars.com/api/?name=User",
-            lastMessage: msg.content,
-            lastMessageTime: msg.created_at,
-            unreadCount: msg.receiver_id === user.id && !msg.read ? 1 : 0,
-          });
-        }
-      });
+          const messages = conv.messages || [];
+          const lastMsg = messages.length > 0 ? messages[0] : null;
 
-      return Array.from(conversationMap.values());
+          // Fetch unread count for this conversation
+          const { count } = await supabase
+            .from("messages")
+            .select("*", { count: "exact", head: true })
+            .eq("conversation_id", conv.id)
+            .eq("is_read", false)
+            .neq("sender_id", user.id);
+
+          return {
+            id: conv.id,
+            participantId: other?.id || "unknown",
+            participantName: other?.full_name || "System",
+            participantAvatar:
+              other?.avatar_url || "https://ui-avatars.com/api/?name=User",
+            lastMessage: lastMsg?.content || "No messages yet",
+            lastMessageTime: lastMsg?.created_at || conv.last_message_at,
+            unreadCount: count || 0,
+          };
+        })
+      );
+
+      return conversations.filter(Boolean) as Conversation[];
     } catch (e) {
-      console.error(e);
-      return MOCK_CONVERSATIONS;
+      console.error("Error fetching conversations:", e);
+      return [];
     }
   },
 
-  async getMessages(otherUserId: string): Promise<Message[]> {
+  async getOrCreateConversation(otherUserId: string): Promise<string | null> {
     const {
       data: { user },
     } = await supabase.auth.getUser();
+    if (!user) return null;
 
-    if (!user) return MOCK_MESSAGES;
+    try {
+      // Check if conversation already exists
+      const { data: existing } = await supabase.rpc(
+        "get_conversation_with_user",
+        { p_user_id: user.id, p_other_id: otherUserId }
+      );
 
+      if (existing) return existing;
+
+      // Create new conversation
+      const { data: conv, error: convError } = await supabase
+        .from("conversations")
+        .insert({ title: "New Conversation" })
+        .select()
+        .single();
+
+      if (convError) throw convError;
+
+      // Add participants
+      const { error: partError } = await supabase
+        .from("conversation_participants")
+        .insert([
+          { conversation_id: conv.id, user_id: user.id },
+          { conversation_id: conv.id, user_id: otherUserId },
+        ]);
+
+      if (partError) throw partError;
+
+      return conv.id;
+    } catch (e) {
+      console.error("Error getting/creating conversation:", e);
+      return null;
+    }
+  },
+
+  async getMessages(conversationId: string): Promise<Message[]> {
     try {
       const { data, error } = await supabase
         .from("messages")
         .select("*")
-        .or(
-          `and(sender_id.eq.${user.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${user.id})`
-        )
+        .eq("conversation_id", conversationId)
         .order("created_at", { ascending: true });
 
-      if (error || !data) return MOCK_MESSAGES;
-      if (data.length === 0) return []; // Return empty if no messages found on server
+      if (error) throw error;
+      if (!data) return [];
 
       return (data as MessageRow[]).map((msg) => ({
         id: msg.id,
         senderId: msg.sender_id,
-        receiverId: msg.receiver_id,
+        conversationId: msg.conversation_id,
         content: msg.content,
         timestamp: msg.created_at,
-        read: msg.read,
+        read: msg.is_read,
       }));
     } catch (e) {
-      console.error(e);
-      return MOCK_MESSAGES;
+      console.error("Error fetching messages:", e);
+      return [];
     }
   },
 
   async sendMessage(
-    receiverId: string,
+    conversationId: string,
     content: string
   ): Promise<Message | null> {
     const {
@@ -158,9 +228,8 @@ export const messageService = {
         .from("messages")
         .insert({
           sender_id: user.id,
-          receiver_id: receiverId,
+          conversation_id: conversationId,
           content: content,
-          read: false,
         })
         .select()
         .single();
@@ -172,35 +241,51 @@ export const messageService = {
       return {
         id: msgData.id,
         senderId: msgData.sender_id,
-        receiverId: msgData.receiver_id,
+        conversationId: msgData.conversation_id,
         content: msgData.content,
         timestamp: msgData.created_at,
-        read: msgData.read,
+        read: msgData.is_read,
       };
     } catch (e) {
       console.error("Error sending message:", e);
-      // Return a local mock message optimistically
-      return {
-        id: Math.random().toString(),
-        senderId: user.id,
-        receiverId: receiverId,
-        content,
-        timestamp: new Date().toISOString(),
-        read: false,
-      };
+      return null;
     }
   },
 
   subscribeToMessages(
+    conversationId: string,
     callback: (payload: RealtimePostgresInsertPayload<MessageRow>) => void
   ) {
     return supabase
-      .channel("public:messages")
+      .channel(`conversation:${conversationId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages" },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
         callback
       )
       .subscribe();
+  },
+
+  async markAsRead(conversationId: string): Promise<void> {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
+
+    try {
+      await supabase
+        .from("messages")
+        .update({ is_read: true })
+        .eq("conversation_id", conversationId)
+        .neq("sender_id", user.id)
+        .eq("is_read", false);
+    } catch (e) {
+      console.error("Error marking messages as read:", e);
+    }
   },
 };

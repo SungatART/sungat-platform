@@ -119,6 +119,11 @@
            focus:border-tv-green focus:bg-white/10
            min-h-[48px] text-base;
   }
+
+  .filter-progress-bar {
+    @apply absolute top-0 left-0 h-1 bg-tv-green rounded-full shadow-glow-tv-green pointer-events-none;
+    width: var(--progress, 0%);
+  }
 }
 
 /* ============================================

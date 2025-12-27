@@ -62,8 +62,8 @@ export const productionService = {
         description: item.description || "",
         services: item.services_offered || [],
       }));
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return MOCK_PRODUCTIONS;
     }
   },
@@ -92,8 +92,8 @@ export const productionService = {
         description: data.description || "",
         services: data.services_offered || [],
       };
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return null;
     }
   },

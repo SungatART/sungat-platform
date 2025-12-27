@@ -65,12 +65,12 @@ export function AdvancedFilterPanel({
             {/* Filter Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 px-4 py-2 bg-white border-2 border-gray-200 rounded-lg font-semibold text-gray-700 hover:border-black hover:text-black transition-all group"
+                className="flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-xl font-bold text-gray-400 hover:text-white hover:border-white/20 transition-all duration-300 group shadow-lg"
             >
-                <SlidersHorizontal className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-                <span>Filters</span>
+                <SlidersHorizontal className="w-5 h-5 group-hover:rotate-90 transition-transform duration-500" />
+                <span className="uppercase tracking-widest text-xs">Complex Filtering</span>
                 {activeFilterCount > 0 && (
-                    <span className="bg-black text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    <span className="bg-tv-green text-black text-[10px] font-black rounded-full w-5 h-5 flex items-center justify-center shadow-glow-tv-green animate-pulse">
                         {activeFilterCount}
                     </span>
                 )}
@@ -81,46 +81,52 @@ export function AdvancedFilterPanel({
                 <>
                     {/* Backdrop */}
                     <div
-                        className="fixed inset-0 bg-black/20 z-40 animate-fade-in"
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-fade-in"
                         onClick={() => setIsOpen(false)}
                     />
 
                     {/* Panel */}
-                    <div className="fixed inset-x-0 bottom-0 z-50 sm:absolute sm:inset-auto sm:right-0 sm:top-12 sm:w-96 w-full max-h-[90vh] sm:max-h-none bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border-t-2 sm:border-2 border-black animate-slide-up sm:animate-slide-down flex flex-col">
+                    <div className="fixed inset-x-0 bottom-0 z-50 sm:absolute sm:inset-auto sm:right-0 sm:top-14 sm:w-[400px] w-full max-h-[85vh] sm:max-h-none card-glass rounded-t-3xl sm:rounded-2xl border-white/10 animate-modal-enter flex flex-col shadow-[0_0_50px_rgba(34,197,94,0.1)]">
                         {/* Mobile Pull Bar */}
-                        <div className="sm:hidden flex justify-center py-3">
-                            <div className="w-12 h-1.5 bg-gray-300 rounded-full" />
+                        <div className="sm:hidden flex justify-center py-4 bg-white/5">
+                            <div className="w-12 h-1.5 bg-white/10 rounded-full" />
                         </div>
 
                         {/* Header */}
-                        <div className="p-4 border-b-2 border-gray-200 flex items-center justify-between bg-gray-50 rounded-t-3xl sm:rounded-t-2xl">
-                            <h3 className="text-lg font-black text-gray-900">Advanced Filters</h3>
+                        <div className="p-6 border-b border-white/10 flex items-center justify-between bg-white/5 backdrop-blur-xl rounded-t-3xl sm:rounded-t-2xl">
+                            <div>
+                                <h3 className="text-xl font-display font-black text-white italic uppercase tracking-tighter">Mission Intel</h3>
+                                <p className="text-[10px] font-black text-tv-green uppercase tracking-widest mt-0.5">Filter Protocol v4.0</p>
+                            </div>
                             <button
                                 onClick={() => setIsOpen(false)}
-                                className="p-1 hover:bg-gray-200 rounded-lg transition-colors"
+                                className="w-10 h-10 flex items-center justify-center bg-white/5 hover:bg-white/10 rounded-xl transition-all duration-300 group"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-5 h-5 text-gray-400 group-hover:text-white group-hover:rotate-90 transition-all duration-500" />
                             </button>
                         </div>
 
                         {/* Filter Groups */}
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-6">
+                        <div className="flex-1 overflow-y-auto luxury-scroll p-6 space-y-8 bg-black/40">
                             {filters.map(filter => (
-                                <div key={filter.id} className="space-y-3">
-                                    <h4 className="font-bold text-gray-900 text-sm uppercase tracking-wider">
+                                <div key={filter.id} className="space-y-4">
+                                    <h4 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] border-l-2 border-tv-green/30 pl-3">
                                         {filter.label}
                                     </h4>
 
                                     {/* Checkbox Group */}
                                     {filter.type === 'checkbox' && filter.options && (
-                                        <div className="space-y-2">
+                                        <div className="grid grid-cols-1 gap-2">
                                             {filter.options.map(option => {
                                                 const currentValues = localFilters[filter.id] as string[];
                                                 const isChecked = Array.isArray(currentValues) && currentValues.includes(option.value);
                                                 return (
                                                     <label
                                                         key={option.value}
-                                                        className="flex items-center gap-3 p-3 sm:p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
+                                                        className={`flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all duration-300 border ${isChecked
+                                                            ? 'bg-tv-green/10 border-tv-green/30 shadow-[0_0_20px_rgba(34,197,94,0.05)]'
+                                                            : 'bg-white/5 border-transparent hover:bg-white/10 hover:border-white/10'
+                                                            } group/item`}
                                                     >
                                                         <div className="relative">
                                                             <input
@@ -138,19 +144,19 @@ export function AdvancedFilterPanel({
                                                                 className="sr-only"
                                                             />
                                                             <div
-                                                                className={`w-6 h-6 sm:w-5 sm:h-5 rounded border-2 flex items-center justify-center transition-all ${isChecked
-                                                                    ? 'bg-black border-black'
-                                                                    : 'border-gray-300 group-hover:border-gray-400'
+                                                                className={`w-5 h-5 rounded-lg border-2 flex items-center justify-center transition-all duration-500 ${isChecked
+                                                                    ? 'bg-tv-green border-tv-green shadow-glow-tv-green'
+                                                                    : 'border-white/20 group-hover/item:border-white/40'
                                                                     }`}
                                                             >
-                                                                {isChecked && <Check className="w-3 h-3 text-white" />}
+                                                                {isChecked && <Check className="w-3 h-3 text-black stroke-[3px]" />}
                                                             </div>
                                                         </div>
-                                                        <span className="flex-1 text-base sm:text-sm font-medium text-gray-700 group-hover:text-black">
+                                                        <span className={`flex-1 text-sm font-bold uppercase italic tracking-tight transition-colors duration-300 ${isChecked ? 'text-white' : 'text-gray-400 group-hover/item:text-gray-200'}`}>
                                                             {option.label}
                                                         </span>
                                                         {option.count !== undefined && (
-                                                            <span className="text-xs text-gray-500 font-semibold">
+                                                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${isChecked ? 'bg-tv-green text-black' : 'bg-white/5 text-gray-500'}`}>
                                                                 {option.count}
                                                             </span>
                                                         )}
@@ -160,102 +166,83 @@ export function AdvancedFilterPanel({
                                         </div>
                                     )}
 
-                                    {/* Radio Group */}
-                                    {filter.type === 'radio' && filter.options && (
-                                        <div className="space-y-2">
-                                            {filter.options.map(option => {
-                                                const isSelected = localFilters[filter.id] === option.value;
-                                                return (
-                                                    <label
-                                                        key={option.value}
-                                                        className="flex items-center gap-3 p-3 sm:p-2 rounded-lg hover:bg-gray-50 cursor-pointer group"
-                                                    >
-                                                        <div className="relative">
-                                                            <input
-                                                                type="radio"
-                                                                checked={isSelected}
-                                                                onChange={() => handleLocalChange(filter.id, option.value)}
-                                                                className="sr-only"
-                                                            />
-                                                            <div
-                                                                className={`w-6 h-6 sm:w-5 sm:h-5 rounded-full border-2 flex items-center justify-center transition-all ${isSelected
-                                                                    ? 'border-black'
-                                                                    : 'border-gray-300 group-hover:border-gray-400'
-                                                                    }`}
-                                                            >
-                                                                {isSelected && (
-                                                                    <div className="w-3 h-3 sm:w-2.5 sm:h-2.5 rounded-full bg-black" />
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                        <span className="flex-1 text-base sm:text-sm font-medium text-gray-700 group-hover:text-black">
-                                                            {option.label}
-                                                        </span>
-                                                    </label>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-
                                     {/* Range Slider */}
                                     {filter.type === 'range' && (
-                                        <div className="space-y-4 sm:space-y-3">
-                                            <div className="flex items-center justify-between text-base sm:text-sm">
-                                                <span className="font-semibold text-gray-600">
-                                                    {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[0] : filter.min || 0}
-                                                </span>
-                                                <span className="text-gray-400">to</span>
-                                                <span className="font-semibold text-gray-600">
-                                                    {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
-                                                </span>
+                                        <div className="space-y-6 px-2">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex flex-col">
+                                                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">MIN OPS</span>
+                                                    <span className="text-sm font-black text-tv-green italic">
+                                                        {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[0] : filter.min || 0}
+                                                    </span>
+                                                </div>
+                                                <div className="flex flex-col text-right">
+                                                    <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">MAX CAP</span>
+                                                    <span className="text-sm font-black text-tv-green italic">
+                                                        {Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <input
-                                                type="range"
-                                                min={filter.min || 0}
-                                                max={filter.max || 100}
-                                                step={filter.step || 1}
-                                                value={Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
-                                                onChange={e => {
-                                                    const value = parseInt(e.target.value);
-                                                    handleLocalChange(filter.id, [filter.min || 0, value]);
-                                                }}
-                                                className="w-full h-3 sm:h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black"
-                                            />
+                                            <div className="relative pt-2">
+                                                <input
+                                                    type="range"
+                                                    title="Filter range"
+                                                    min={filter.min || 0}
+                                                    max={filter.max || 100}
+                                                    step={filter.step || 1}
+                                                    value={Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100}
+                                                    onChange={e => {
+                                                        const value = parseInt(e.target.value);
+                                                        handleLocalChange(filter.id, [filter.min || 0, value]);
+                                                    }}
+                                                    className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer accent-tv-green"
+                                                />
+                                                <div
+                                                    className="filter-progress-bar"
+                                                    style={{ '--progress': `${((Array.isArray(localFilters[filter.id]) ? (localFilters[filter.id] as [number, number])[1] : filter.max || 100) / (filter.max || 100)) * 100}%` } as React.CSSProperties}
+                                                ></div>
+                                            </div>
                                         </div>
                                     )}
 
                                     {/* Select Dropdown */}
                                     {filter.type === 'select' && filter.options && (
-                                        <select
-                                            value={(localFilters[filter.id] as string | number) || ''}
-                                            onChange={e => handleLocalChange(filter.id, e.target.value)}
-                                            className="w-full px-4 py-3 sm:px-3 sm:py-2 bg-white border-2 border-gray-200 rounded-lg font-medium text-gray-700 focus:border-black focus:outline-none transition-colors text-base sm:text-sm"
-                                        >
-                                            <option value="">All</option>
-                                            {filter.options.map(option => (
-                                                <option key={option.value} value={option.value}>
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                        <div className="relative group/select">
+                                            <select
+                                                title={filter.label}
+                                                value={(localFilters[filter.id] as string | number) || ''}
+                                                onChange={e => handleLocalChange(filter.id, e.target.value)}
+                                                className="w-full px-4 py-4 bg-white/5 border border-white/10 rounded-xl font-bold italic uppercase tracking-tight text-white focus:border-tv-green focus:outline-none focus:ring-1 focus:ring-tv-green/30 appearance-none transition-all duration-300"
+                                            >
+                                                <option value="" className="bg-cinema text-gray-500">Universal Scope (All)</option>
+                                                {filter.options.map(option => (
+                                                    <option key={option.value} value={option.value} className="bg-cinema text-white">
+                                                        {option.label}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-tv-green group-hover/select:translate-y-[-40%] transition-transform">
+                                                ▼
+                                            </div>
+                                        </div>
                                     )}
                                 </div>
                             ))}
                         </div>
 
                         {/* Footer */}
-                        <div className="p-4 pb-8 sm:pb-4 border-t-2 border-gray-200 bg-gray-50 flex gap-3">
+                        <div className="p-6 border-t border-white/10 bg-white/5 backdrop-blur-xl flex gap-4">
                             <button
                                 onClick={handleReset}
-                                className="flex-1 px-4 py-3 sm:py-2 bg-white border-2 border-gray-200 rounded-lg font-bold text-gray-700 hover:border-black hover:text-black transition-all text-base sm:text-sm"
+                                className="flex-1 px-4 py-4 bg-white/5 border border-white/10 rounded-xl font-black text-gray-400 uppercase tracking-widest text-[10px] hover:bg-white/10 hover:text-white transition-all duration-300"
                             >
-                                Reset
+                                Reset Intel
                             </button>
                             <button
                                 onClick={handleApply}
-                                className="flex-1 px-4 py-3 sm:py-2 bg-black text-white rounded-lg font-bold hover:bg-gray-900 transition-all text-base sm:text-sm"
+                                className="flex-1 px-4 py-4 bg-tv-green text-black rounded-xl font-black uppercase tracking-widest text-[10px] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 shadow-glow-tv-green"
                             >
-                                Apply {resultCount !== undefined && `(${resultCount})`}
+                                Initiate Scan {resultCount !== undefined && `(${resultCount})`}
                             </button>
                         </div>
                     </div>

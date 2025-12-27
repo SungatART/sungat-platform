@@ -31,27 +31,38 @@ export default function ChatScreen({ route, navigation }: Props) {
 
   useEffect(() => {
     loadMessages();
-    const subscription = messageService.subscribeToMessages((payload: RealtimePostgresInsertPayload<MessageRow>) => {
-      // Simple logic to append new message if it belongs to this chat
-      // In a real app, you'd check sender/receiver IDs more strictly
+    messageService.markAsRead(conversationId);
+
+    const subscription = messageService.subscribeToMessages(conversationId, (payload: RealtimePostgresInsertPayload<MessageRow>) => {
       const newMessage = payload.new;
-      if (newMessage && (newMessage.sender_id === conversationId || newMessage.receiver_id === conversationId)) {
-        setMessages(prev => [...prev, {
-          id: newMessage.id,
-          senderId: newMessage.sender_id,
-          receiverId: newMessage.receiver_id,
-          content: newMessage.content,
-          timestamp: newMessage.created_at,
-          read: newMessage.read
-        }]);
-        setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+      if (newMessage && newMessage.conversation_id === conversationId) {
+        setMessages(prev => {
+          // Check if message already exists (e.g. from optimistic update)
+          if (prev.find(m => m.id === newMessage.id)) return prev;
+
+          return [...prev, {
+            id: newMessage.id,
+            senderId: newMessage.sender_id,
+            conversationId: newMessage.conversation_id,
+            content: newMessage.content,
+            timestamp: newMessage.created_at,
+            read: newMessage.is_read
+          }];
+        });
+
+        // If message is from other participant, mark as read
+        if (newMessage.sender_id !== user?.id) {
+          messageService.markAsRead(conversationId);
+        }
+
+        setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
       }
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [conversationId, loadMessages]);
+  }, [conversationId, loadMessages, user?.id]);
 
   const handleSendMessage = async () => {
     if (!message.trim() || !user) return;
@@ -59,17 +70,9 @@ export default function ChatScreen({ route, navigation }: Props) {
     const textToSend = message.trim();
     setMessage(''); // Clear input immediately for better UX
 
-    // Optimistic update
-    const tempId = Date.now().toString();
-    const optimisticMessage: Message = {
-      id: tempId,
-      senderId: user.id || 'currentUser',
-      receiverId: conversationId,
-      content: textToSend,
-      timestamp: new Date().toISOString(),
-      read: false
-    };
-    setMessages(prev => [...prev, optimisticMessage]);
+    // Note: We'll rely on the subscription or the response for the update
+    // to avoid complex duplicate handling with optimistic updates for now,
+    // or just add it optimistically and handle it in subscription.
 
     await messageService.sendMessage(conversationId, textToSend);
   };

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
-interface Profile {
+export interface Profile {
   id: string;
   role: 'client' | 'talent' | 'production_house' | 'location_provider' | 'admin';
   full_name: string;

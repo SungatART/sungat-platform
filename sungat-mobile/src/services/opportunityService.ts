@@ -102,8 +102,8 @@ export const opportunityService = {
             : new Date().toISOString().split("T")[0],
         })
       );
-    } catch (e) {
-      console.error("Error fetching opportunities:", e);
+    } catch (error) {
+      console.error("Error fetching opportunities:", error);
       return MOCK_OPPORTUNITIES;
     }
   },
@@ -144,9 +144,10 @@ export const opportunityService = {
         postedDate: data.created_at
           ? data.created_at.split("T")[0]
           : new Date().toISOString().split("T")[0],
+        producerId: data.producer_id,
       };
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return MOCK_OPPORTUNITIES.find((o) => o.id === id) || null;
     }
   },
@@ -179,9 +180,9 @@ export const opportunityService = {
         }
         throw error;
       }
-    } catch (e) {
-      console.error("Error applying for casting call:", e);
-      throw e;
+    } catch (error) {
+      console.error("Error applying for casting call:", error);
+      throw error;
     }
   },
 
@@ -249,8 +250,8 @@ export const opportunityService = {
             "Unknown Production",
         };
       });
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return [];
     }
   },

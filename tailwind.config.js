@@ -23,6 +23,7 @@ export default {
         'glow-blue': '0 0 20px rgba(59, 130, 246, 0.5)',
         'glow-purple': '0 0 20px rgba(139, 92, 246, 0.5)',
         'glow-white': '0 0 20px rgba(255, 255, 255, 0.3)',
+        'glow-tv-green': '0 0 20px rgba(34, 197, 94, 0.5)',
         'glass-rim': 'inset 0 0 0 1px rgba(255, 255, 255, 0.1)',
       },
       animation: {

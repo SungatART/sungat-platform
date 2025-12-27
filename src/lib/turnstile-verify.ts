@@ -58,7 +58,7 @@ export async function verifyTurnstileToken(
       }
     );
 
-    const data: TurnstileVerificationResponse = await response.json();
+    const data = (await response.json()) as TurnstileVerificationResponse;
 
     if (!data.success) {
       console.error("Turnstile verification failed:", data["error-codes"]);
@@ -105,7 +105,7 @@ export async function verifyTurnstileTokenDetailed(
       }
     );
 
-    return await response.json();
+    return (await response.json()) as TurnstileVerificationResponse;
   } catch (error) {
     console.error("Error verifying Turnstile token:", error);
     return {

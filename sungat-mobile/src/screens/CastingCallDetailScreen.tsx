@@ -9,6 +9,7 @@ import { RootStackParamList, CastingCall } from '../types';
 import { scale, verticalScale } from '../utils/responsive';
 import { Typography, Button, Badge, Layout } from '../components';
 import { opportunityService } from '../services/opportunityService';
+import { messageService } from '../services/messageService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CastingCallDetail'>;
 
@@ -170,14 +171,31 @@ export default function CastingCallDetailScreen({ route, navigation }: Props) {
       <View style={styles.footerWrapper}>
         <SafeAreaView edges={['bottom']} style={styles.footerContainer}>
           <View style={styles.footerContent}>
-            <Button
-              title={applying ? "SECURED CHANNEL..." : "SUBMIT APPLICATION"}
-              onPress={handleApply}
-              loading={applying}
-              disabled={applying || opportunity.status === 'closed'}
-              style={styles.applyBtn}
-              textStyle={{ color: theme.colors.void, fontWeight: 'bold', letterSpacing: 2 }}
-            />
+            <View style={styles.footerActions}>
+              <TouchableOpacity
+                style={styles.messageBtn}
+                onPress={async () => {
+                  if (opportunity.producerId) {
+                    const convId = await messageService.getOrCreateConversation(opportunity.producerId);
+                    if (convId) {
+                      navigation.navigate('Chat', { conversationId: convId, name: opportunity.productionCompany });
+                    }
+                  } else {
+                    Alert.alert('System Error', 'Producer information not available for this project.');
+                  }
+                }}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={scale(24)} color={theme.colors.white} />
+              </TouchableOpacity>
+              <Button
+                title={applying ? "SECURED CHANNEL..." : "SUBMIT APPLICATION"}
+                onPress={handleApply}
+                loading={applying}
+                disabled={applying || opportunity.status === 'closed'}
+                style={styles.applyBtn}
+                textStyle={{ color: theme.colors.void, fontWeight: 'bold', letterSpacing: 2 }}
+              />
+            </View>
           </View>
         </SafeAreaView>
       </View>
@@ -346,5 +364,21 @@ const styles = StyleSheet.create({
     height: scale(56),
     backgroundColor: theme.colors.tvGreen,
     borderRadius: theme.roundness.md,
+    flex: 1,
+  },
+  footerActions: {
+    flexDirection: 'row',
+    gap: scale(15),
+    alignItems: 'center',
+  },
+  messageBtn: {
+    width: scale(56),
+    height: scale(56),
+    borderRadius: theme.roundness.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
 });

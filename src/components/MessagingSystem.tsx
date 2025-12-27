@@ -30,8 +30,8 @@ export interface Conversation {
 interface MessagingSystemProps {
     conversations: Conversation[];
     currentUserId: string;
-    onSendMessage?: (conversationId: string, content: string) => void;
-    onLoadMessages?: (conversationId: string) => Message[];
+    onSendMessage?: (conversationId: string, content: string) => Promise<void> | void;
+    onLoadMessages?: (conversationId: string) => Promise<Message[]> | Message[];
 }
 
 export function MessagingSystem({
@@ -44,6 +44,8 @@ export function MessagingSystem({
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isSending, setIsSending] = useState(false);
+    const [isLoadingMessages, setIsLoadingMessages] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -51,22 +53,34 @@ export function MessagingSystem({
     };
 
     useEffect(() => {
-        if (selectedConversation && onLoadMessages) {
-            const loadedMessages = onLoadMessages(selectedConversation.id);
-            setMessages(loadedMessages);
-            scrollToBottom();
-        }
+        const load = async () => {
+            if (selectedConversation && onLoadMessages) {
+                setIsLoadingMessages(true);
+                try {
+                    const loadedMessages = await onLoadMessages(selectedConversation.id);
+                    setMessages(loadedMessages);
+                    setTimeout(scrollToBottom, 100);
+                } catch (error) {
+                    console.error('Failed to load messages:', error);
+                } finally {
+                    setIsLoadingMessages(false);
+                }
+            }
+        };
+        load();
     }, [selectedConversation, onLoadMessages]);
 
     useEffect(() => {
         scrollToBottom();
     }, [messages]);
 
-    const handleSendMessage = () => {
-        if (!newMessage.trim() || !selectedConversation) return;
+    const handleSendMessage = async () => {
+        if (!newMessage.trim() || !selectedConversation || isSending) return;
 
+        setIsSending(true);
+        const tempId = Date.now().toString();
         const message: Message = {
-            id: Date.now().toString(),
+            id: tempId,
             senderId: currentUserId,
             senderName: 'You',
             content: newMessage,
@@ -74,9 +88,18 @@ export function MessagingSystem({
             read: true,
         };
 
-        setMessages([...messages, message]);
-        onSendMessage?.(selectedConversation.id, newMessage);
+        setMessages(prev => [...prev, message]);
+        const contentSent = newMessage;
         setNewMessage('');
+
+        try {
+            await onSendMessage?.(selectedConversation.id, contentSent);
+        } catch (error) {
+            console.error('Failed to send message:', error);
+            // Optionally remove the message or show error
+        } finally {
+            setIsSending(false);
+        }
     };
 
     const filteredConversations = conversations.filter(conv =>
@@ -212,7 +235,11 @@ export function MessagingSystem({
 
                         {/* Messages */}
                         <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-6 luxury-scroll bg-black/10">
-                            {messages.map(message => {
+                            {isLoadingMessages ? (
+                                <div className="flex items-center justify-center h-full">
+                                    <div className="w-8 h-8 border-2 border-tv-green border-t-transparent rounded-full animate-spin"></div>
+                                </div>
+                            ) : messages.map(message => {
                                 const isOwnMessage = message.senderId === currentUserId;
                                 return (
                                     <div

@@ -77,8 +77,8 @@ export const talentService = {
           reviewCount: 15,
         };
       });
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return MOCK_TALENT;
     }
   },
@@ -286,8 +286,8 @@ export const talentService = {
           };
         }
       );
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return [];
     }
   },

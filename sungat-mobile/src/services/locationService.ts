@@ -62,8 +62,8 @@ export const locationService = {
         verified: true,
         rating: 4.8,
       }));
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return MOCK_LOCATIONS;
     }
   },
@@ -95,8 +95,8 @@ export const locationService = {
         verified: true,
         rating: 4.8,
       };
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
       return null;
     }
   },

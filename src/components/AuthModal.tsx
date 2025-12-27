@@ -1,14 +1,36 @@
 import { useState } from 'react';
-import { X, Mail, Lock, User, ShieldCheck } from 'lucide-react';
+import { X, Mail, Lock, User, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Spotlight } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
+import { z } from 'zod';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// Validation Schemas
+const loginSchema = z.object({
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+const signupSchema = z.object({
+  fullName: z.string().min(2, 'Name must be at least 2 characters'),
+  email: z.string().email('Please enter a valid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+  role: z.enum(['client', 'talent', 'production_house', 'location_provider']),
+});
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
 }
+
+const shakeAnimation = {
+  shake: {
+    x: [0, -10, 10, -10, 10, 0],
+    transition: { duration: 0.4 }
+  }
+};
 
 export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,6 +39,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState('client');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const { signIn, signUp } = useAuth();
 
@@ -25,21 +48,36 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setLoading(true);
 
     try {
+      // Validate Input
       if (isLogin) {
+        loginSchema.parse({ email, password });
         await signIn(email, password);
       } else {
+        signupSchema.parse({ email, password, fullName, role });
         await signUp(email, password, fullName, role);
       }
+
       if (onSuccess) {
         onSuccess();
       } else {
         onClose();
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      if (err instanceof z.ZodError) {
+        const errors: Record<string, string> = {};
+        err.errors.forEach((e) => {
+          if (e.path[0]) {
+            errors[e.path[0] as string] = e.message;
+          }
+        });
+        setFieldErrors(errors);
+      } else {
+        setError(err instanceof Error ? err.message : 'An error occurred');
+      }
     } finally {
       setLoading(false);
     }
@@ -51,7 +89,11 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
         <div />
       </Spotlight>
 
-      <div className="card-glass max-w-md w-full p-8 relative shadow-2xl animate-scale-in overflow-hidden">
+      <motion.div
+        variants={shakeAnimation}
+        animate={error ? "shake" : ""}
+        className="card-glass max-w-md w-full p-8 relative shadow-2xl animate-scale-in overflow-hidden"
+      >
         <BorderBeam size={200} duration={12} delay={0} />
 
         <button
@@ -76,12 +118,19 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
             </p>
           </div>
 
-          {error && (
-            <div className="bg-record-red/10 border-2 border-record-red/20 text-record-red p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3">
-              <span className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
-              {error}
-            </div>
-          )}
+          <AnimatePresence mode="wait">
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="bg-record-red/10 border-2 border-record-red/20 text-record-red p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
+              >
+                <span className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
+                {error}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {!isLogin && (
@@ -97,11 +146,16 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                      className={`w-full bg-white/5 border rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:ring-1 transition-all outline-none font-medium ${fieldErrors.fullName ? 'border-record-red focus:border-record-red focus:ring-record-red/50' : 'border-white/10 focus:border-electric-blue/50 focus:ring-electric-blue/50'
+                        }`}
                       placeholder="Enter your full name"
-                      required
                     />
                   </div>
+                  {fieldErrors.fullName && (
+                    <p className="text-record-red text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> {fieldErrors.fullName}
+                    </p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -134,11 +188,16 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
+                  className={`w-full bg-white/5 border rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:ring-1 transition-all outline-none font-medium ${fieldErrors.email ? 'border-record-red focus:border-record-red focus:ring-record-red/50' : 'border-white/10 focus:border-electric-blue/50 focus:ring-electric-blue/50'
+                    }`}
                   placeholder="name@email.com"
-                  required
                 />
               </div>
+              {fieldErrors.email && (
+                <p className="text-record-red text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3" /> {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -163,26 +222,31 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
               )}
             </div>
 
-            <button
+            <motion.button
               type="submit"
               disabled={loading}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               className="group relative w-full overflow-hidden bg-white text-black py-4 px-6 rounded-xl font-black uppercase tracking-widest hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] mt-6"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-electric-blue to-talent-purple opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <motion.svg
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                  >
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
+                  </motion.svg>
                   Processing...
                 </span>
               ) : (
                 isLogin ? 'Sign In' : 'Create Account'
               )}
-            </button>
+            </motion.button>
           </form>
-
           <div className="mt-8 text-center pt-6 border-t border-white/5">
             <button
               onClick={() => {
@@ -195,7 +259,7 @@ export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -75,12 +75,13 @@ export interface CastingCall {
   compensation: string;
   status: "open" | "closed";
   postedDate: string;
+  producerId?: string;
 }
 
 export interface Message {
   id: string;
   senderId: string;
-  receiverId: string;
+  conversationId: string;
   content: string;
   timestamp: string;
   read: boolean;

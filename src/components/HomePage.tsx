@@ -257,19 +257,25 @@ export function HomePage({ onViewChange, onSearchClick }: HomePageProps) {
         </div>
       </section>
 
-      {/* Trusted Partners Marquee - Premium Addition */}
-      <section className="py-12 bg-black border-y border-white/5 overflow-hidden relative z-20">
+      <section className="py-24 bg-black border-y border-white/5 overflow-hidden relative z-20">
         <div className="container mx-auto px-4">
-          <h2 className="text-center text-white font-display font-black text-3xl sm:text-5xl lg:text-6xl uppercase tracking-tighter mb-4 sm:mb-6 italic">Trusted by <span className="text-tv-green">Industry Powerhouses</span></h2>
-          <div className="w-24 h-1 bg-tv-green mx-auto mb-12 opacity-50" />
+          <div className="text-center mb-16">
+            <h2 className="text-4xl sm:text-6xl font-display font-black text-white mb-6 uppercase tracking-tighter">
+              Trusted by <span className="text-tv-green">Industry Powerhouses</span>
+            </h2>
+            <div className="w-24 h-px bg-tv-green mx-auto opacity-30" />
+          </div>
+
           <div className="relative w-full overflow-hidden">
-            <div className="flex animate-marquee gap-24 lg:gap-48 items-center min-w-full justify-around py-8">
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">ARY Digital</span>
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">HUM TV</span>
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">Geo Ent</span>
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">See Prime</span>
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">MD Productions</span>
-              <span className="text-white/10 font-display font-black text-2xl sm:text-4xl lg:text-6xl uppercase tracking-tighter hover:text-white transition-all duration-700 cursor-default hover:scale-110">7th Sky</span>
+            <div className="flex animate-marquee gap-12 sm:gap-24 lg:gap-32 items-center min-w-full justify-around py-4">
+              {[
+                "ARY Digital", "HUM TV", "Geo Ent", "See Prime", "MD Productions", "7th Sky"
+              ].map((partner) => (
+                <span key={partner} className="text-white/20 font-display font-black text-lg sm:text-2xl lg:text-3xl uppercase tracking-[0.2em] hover:text-tv-green transition-all duration-700 cursor-default hover:scale-105 whitespace-nowrap">
+                  {partner}
+                </span>
+              ))}
+              {/* Duplicate for seamless marquee effect if needed, but animate-marquee usually handles basic loop or requires duplication */}
             </div>
           </div>
         </div>

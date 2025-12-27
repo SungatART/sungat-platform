@@ -9,6 +9,7 @@ import { RootStackParamList, TalentProfile } from '../types';
 import { scale, verticalScale, CONTENT_WIDTH } from '../utils/responsive';
 import { Typography, Button, Layout } from '../components';
 import { talentService } from '../services/talentService';
+import { messageService } from '../services/messageService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TalentDetail'>;
 
@@ -170,7 +171,12 @@ export default function TalentDetailScreen({ route, navigation }: Props) {
           <View style={styles.footer}>
             <TouchableOpacity
               style={styles.messageBtn}
-              onPress={() => navigation.navigate('Chat', { conversationId: talent.id, name: talent.name, avatar: talent.avatar })}
+              onPress={async () => {
+                const convId = await messageService.getOrCreateConversation(talent.id);
+                if (convId) {
+                  navigation.navigate('Chat', { conversationId: convId, name: talent.name, avatar: talent.avatar });
+                }
+              }}
             >
               <Ionicons name="chatbubble-ellipses-outline" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>

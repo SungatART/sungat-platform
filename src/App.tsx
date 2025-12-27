@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { KeyboardShortcutsProvider, useCommonShortcuts } from './contexts/KeyboardShortcutsContext';
@@ -6,28 +6,30 @@ import { ToastProvider } from './contexts/ToastContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
-import { HomePage } from './components/HomePage';
-import { HowItWorksPage } from './components/HowItWorksPage';
-import { SuccessStoriesPage } from './components/SuccessStoriesPage';
-import { TalentPage } from './components/TalentPage';
-import { LocationsPage } from './components/LocationsPage';
-import { ProductionsPage } from './components/ProductionsPage';
-import { OpportunitiesPage } from './components/OpportunitiesPage';
-import { ProfileDashboard } from './components/ProfileDashboard';
-import { Dashboard } from './components/Dashboard';
 import { CommandPalette } from './components/CommandPalette';
-import { AboutPage } from './components/AboutPage';
-import { ContactPage } from './components/ContactPage';
-import { CareersPage } from './components/CareersPage';
-import { PrivacyPage } from './components/PrivacyPage';
-import { TermsPage } from './components/TermsPage';
-import { NotFoundPage } from './components/NotFoundPage';
 import { Snowfall } from './components/Snowfall';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { useAuth } from './contexts/AuthContext';
 import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
 import { SpeedInsightsComponent } from './components/SpeedInsights';
+
+// Lazy load page components
+const HomePage = lazy(() => import('./components/HomePage').then(m => ({ default: m.HomePage })));
+const HowItWorksPage = lazy(() => import('./components/HowItWorksPage').then(m => ({ default: m.HowItWorksPage })));
+const SuccessStoriesPage = lazy(() => import('./components/SuccessStoriesPage').then(m => ({ default: m.SuccessStoriesPage })));
+const TalentPage = lazy(() => import('./components/TalentPage').then(m => ({ default: m.TalentPage })));
+const LocationsPage = lazy(() => import('./components/LocationsPage').then(m => ({ default: m.LocationsPage })));
+const ProductionsPage = lazy(() => import('./components/ProductionsPage').then(m => ({ default: m.ProductionsPage })));
+const OpportunitiesPage = lazy(() => import('./components/OpportunitiesPage').then(m => ({ default: m.OpportunitiesPage })));
+const ProfileDashboard = lazy(() => import('./components/ProfileDashboard').then(m => ({ default: m.ProfileDashboard })));
+const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
+const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
+const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ default: m.CareersPage })));
+const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
+const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 function AppContent() {
   const { user, profile } = useAuth();
@@ -41,7 +43,15 @@ function AppContent() {
 
   useEffect(() => {
     trackPageView(currentView);
-  }, [currentView]);
+
+    // Protected Route Check
+    const protectedViews = ['dashboard', 'profiles', 'messages'];
+    if (protectedViews.includes(currentView) && !user) {
+      setShowAuthModal(true);
+      // We don't necessarily need to reset view here if renderView handles the fallback, 
+      // but it's cleaner to keep them on Home visually or just pop the modal.
+    }
+  }, [currentView, user]);
 
   // Register common keyboard shortcuts
   useCommonShortcuts({
@@ -51,6 +61,18 @@ function AppContent() {
   });
 
   const renderView = () => {
+    // Protected Routes Logic
+    const protectedViews = ['dashboard', 'profiles', 'messages'];
+    if (protectedViews.includes(currentView)) {
+      if (!user) {
+        // If trying to access protected route without user, redirect to home and show auth
+        // We use useEffect side-effect pattern or just return Home with a trigger?
+        // Since this is render logic, we shouldn't trigger state updates here directly to avoid loops.
+        // But we can return a "Restricted" component that does the redirect on mount.
+        return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
+      }
+    }
+
     switch (currentView) {
       case 'home':
         return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
@@ -77,20 +99,20 @@ function AppContent() {
       case 'terms':
         return <TermsPage />;
       case 'profiles':
-        return <ProfileDashboard />;
+        // Double check user here to be safe (TypeScript logic)
+        return user ? <ProfileDashboard /> : <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       case 'dashboard': {
-        return (
+        return user ? (
           <Dashboard
             userType={profile?.role === 'production_house' ? 'producer' : 'talent'}
             userName={profile?.full_name || user?.email?.split('@')[0] || 'User'}
             userAvatar={profile?.avatar_url || undefined}
           />
-        );
+        ) : <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       }
       case '404':
         return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
       default:
-        // If unknown view, show custom 404 instead of home
         return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
     }
   };
@@ -104,7 +126,18 @@ function AppContent() {
         onAuthClick={() => setShowAuthModal(true)}
       />
       <main className="flex-1 flex flex-col relative w-full overflow-x-hidden animate-page-enter" key={currentView}>
-        {renderView()}
+        <Suspense fallback={
+          <div className="p-8 max-w-7xl mx-auto w-full space-y-8 animate-pulse">
+            <div className="h-12 w-1/3 bg-white/5 rounded-2xl" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="h-64 bg-white/5 rounded-3xl" />
+              <div className="h-64 bg-white/5 rounded-3xl" />
+              <div className="h-64 bg-white/5 rounded-3xl" />
+            </div>
+          </div>
+        }>
+          {renderView()}
+        </Suspense>
       </main>
       <AuthModal
         isOpen={showAuthModal}

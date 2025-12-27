@@ -9,6 +9,7 @@ import { RootStackParamList } from '../types';
 import { scale, verticalScale } from '../utils/responsive';
 import { Typography, Button, Layout } from '../components';
 import { productionService, ProductionHouse } from '../services/productionService';
+import { messageService } from '../services/messageService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ProductionDetail'>;
 
@@ -154,6 +155,12 @@ export default function ProductionDetailScreen({ route, navigation }: Props) {
             <Button
               title="CONTACT FOR COLLABORATION"
               style={styles.contactBtn}
+              onPress={async () => {
+                const convId = await messageService.getOrCreateConversation(id);
+                if (convId) {
+                  navigation.navigate('Chat', { conversationId: convId, name: production.name, avatar: production.logo });
+                }
+              }}
             />
           </View>
         </SafeAreaView>

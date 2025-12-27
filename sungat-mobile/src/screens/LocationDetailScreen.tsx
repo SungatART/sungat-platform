@@ -9,6 +9,7 @@ import { RootStackParamList, LocationProfile } from '../types';
 import { scale, verticalScale } from '../utils/responsive';
 import { Typography, Button, Layout } from '../components';
 import { locationService } from '../services/locationService';
+import { messageService } from '../services/messageService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LocationDetail'>;
 
@@ -80,7 +81,7 @@ export default function LocationDetailScreen({ route, navigation }: Props) {
               <Typography variant="h1" color={theme.colors.white} bold>{location.name.toUpperCase()}</Typography>
               {location.verified && <Ionicons name="checkmark-done-circle" size={scale(20)} color={theme.colors.accent.blue} />}
             </View>
-            <Typography variant="label" color={theme.colors.brand.goldLight} bold style={styles.type}>
+            <Typography variant="label" color={theme.colors.brand.gold} bold style={styles.type}>
               {location.type.toUpperCase()} • {location.location.toUpperCase()}
             </Typography>
           </View>
@@ -154,6 +155,17 @@ export default function LocationDetailScreen({ route, navigation }: Props) {
               <Typography variant="h2" bold>{location.priceRange}</Typography>
               <Typography variant="label" color={theme.colors.gray[500]} style={{ letterSpacing: 1 }}>BASE RATE / DAY</Typography>
             </View>
+            <TouchableOpacity
+              style={styles.messageBtn}
+              onPress={async () => {
+                const convId = await messageService.getOrCreateConversation(id);
+                if (convId) {
+                  navigation.navigate('Chat', { conversationId: convId, name: location.name, avatar: location.images[0] });
+                }
+              }}
+            >
+              <Ionicons name="chatbubble-ellipses-outline" size={scale(24)} color={theme.colors.black} />
+            </TouchableOpacity>
             <Button
               title="BOOK LOCATION"
               style={styles.primaryBtn}
@@ -337,5 +349,15 @@ const styles = StyleSheet.create({
     flex: 1.5,
     height: scale(64),
     backgroundColor: theme.colors.black,
+  },
+  messageBtn: {
+    width: scale(64),
+    height: scale(64),
+    borderRadius: theme.roundness.md,
+    backgroundColor: theme.colors.gray[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: theme.colors.gray[100],
   },
 });

@@ -1,5 +1,6 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { logErrorToService } from '../lib/errorService';
 
 interface Props {
     children: ReactNode;
@@ -44,8 +45,8 @@ export class ErrorBoundary extends Component<Props, State> {
             errorInfo,
         });
 
-        // TODO: Send to error tracking service (Sentry, etc.)
-        // logErrorToService(error, errorInfo);
+        // Remote error tracking - AI Enhancement
+        logErrorToService(error, errorInfo);
     }
 
     handleReset = () => {
@@ -57,7 +58,7 @@ export class ErrorBoundary extends Component<Props, State> {
     };
 
     handleGoHome = () => {
-        window.location.href = import.meta.env.BASE_URL;
+        window.location.href = import.meta.env.BASE_URL || '/';
     };
 
     render() {
@@ -69,17 +70,17 @@ export class ErrorBoundary extends Component<Props, State> {
 
             // Default error UI
             return (
-                <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+                <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-body">
                     <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
                         <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                             <AlertTriangle className="w-8 h-8 text-red-600" />
                         </div>
 
-                        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                        <h1 className="text-2xl font-black text-gray-900 mb-2 uppercase italic tracking-tighter">
                             Oops! Something went wrong
                         </h1>
 
-                        <p className="text-gray-600 mb-6">
+                        <p className="text-gray-600 mb-6 font-medium">
                             We're sorry for the inconvenience. An unexpected error occurred.
                         </p>
 
@@ -133,7 +134,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
 /**
  * Hook-based error boundary for functional components
- * Note: This is a wrapper around the class-based ErrorBoundary
  */
 export function withErrorBoundary<P extends object>(
     Component: React.ComponentType<P>,

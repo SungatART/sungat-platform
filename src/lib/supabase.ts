@@ -9,6 +9,14 @@ const supabaseAnonKey =
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
 export type Database = {
   public: {
     Tables: {
@@ -26,6 +34,7 @@ export type Database = {
           city: string | null;
           bio: string | null;
           avatar_url: string | null;
+          is_verified: boolean;
           streak_count: number;
           last_activity_date: string | null;
           created_at: string;
@@ -212,6 +221,35 @@ export type Database = {
           type: string;
           is_read: boolean;
           link: string | null;
+          created_at: string;
+        };
+      };
+      conversations: {
+        Row: {
+          id: string;
+          title: string | null;
+          project_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+      };
+      conversation_participants: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          user_id: string;
+          last_read_at: string | null;
+          joined_at: string;
+        };
+      };
+      messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_id: string;
+          content: string;
+          attachments: Json;
+          is_read: boolean;
           created_at: string;
         };
       };

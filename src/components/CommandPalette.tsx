@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Rocket, User, Briefcase, Globe, Command } from 'lucide-react';
+import Fuse from 'fuse.js';
 import { Spotlight } from './Spotlight';
 
 interface CommandPaletteProps {
@@ -22,7 +23,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     const [selectedIndex, setSelectedIndex] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const commands: CommandItem[] = [
+    const commands: CommandItem[] = React.useMemo(() => [
         { id: 'dashboard', title: 'Dashboard', description: 'Overview of your creative command center', icon: Globe, category: 'Navigation', action: () => onNavigate('dashboard') },
         { id: 'talent', title: 'Talent Directory', description: 'Browse verified actors and models', icon: User, category: 'Navigation', action: () => onNavigate('talent') },
         { id: 'productions', title: 'Production Studios', description: 'Find studios and gear rentals', icon: Globe, category: 'Navigation', action: () => onNavigate('productions') },
@@ -30,12 +31,43 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         { id: 'opportunities', title: 'Casting Calls', description: 'View latest open auditions', icon: Briefcase, category: 'opportunities', action: () => onNavigate('opportunities') },
         { id: 'success', title: 'Success Stories', description: 'See our alumni in action', icon: Rocket, category: 'Resources', action: () => onNavigate('success-stories') },
         { id: 'profile', title: 'My Profile', description: 'Manage your portfolio settings', icon: User, category: 'Navigation', action: () => onNavigate('profile') },
-    ];
+    ], [onNavigate]);
 
-    const filteredCommands = commands.filter(cmd =>
-        cmd.title.toLowerCase().includes(search.toLowerCase()) ||
-        cmd.description.toLowerCase().includes(search.toLowerCase())
-    );
+    const [recentActions, setRecentActions] = useState<string[]>(() => {
+        const saved = localStorage.getItem('sngat_recent_actions');
+        return saved ? JSON.parse(saved) : [];
+    });
+
+    const handleAction = React.useCallback((cmd: CommandItem) => {
+        cmd.action();
+        setRecentActions(prev => {
+            const next = [cmd.id, ...prev.filter(id => id !== cmd.id)].slice(0, 3);
+            localStorage.setItem('sngat_recent_actions', JSON.stringify(next));
+            return next;
+        });
+        onClose();
+    }, [onClose]);
+
+    // Fuzzy Search Implementation
+    const [filteredCommands, setFilteredCommands] = useState(commands);
+
+    // Memoize the Fuse instance to avoid recreation on every render
+    const fuse = React.useMemo(() => new Fuse(commands, {
+        keys: ['title', 'description', 'category'],
+        threshold: 0.4, // Match sensitivity (0.0 = perfect match, 1.0 = match anything)
+        distance: 100,
+        ignoreLocation: true,
+    }), [commands]);
+
+    useEffect(() => {
+        if (!search.trim()) {
+            setFilteredCommands(commands);
+            return;
+        }
+
+        const results = fuse.search(search);
+        setFilteredCommands(results.map(result => result.item));
+    }, [search, fuse, commands]);
 
     useEffect(() => {
         if (isOpen) {
@@ -64,15 +96,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             if (e.key === 'Enter') {
                 e.preventDefault();
                 if (filteredCommands[selectedIndex]) {
-                    filteredCommands[selectedIndex].action();
-                    onClose();
+                    handleAction(filteredCommands[selectedIndex]);
                 }
             }
         };
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, filteredCommands, selectedIndex, onClose]);
+    }, [isOpen, filteredCommands, selectedIndex, onClose, handleAction]);
 
     if (!isOpen) return null;
 
@@ -100,6 +131,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                             placeholder="Type a command or search..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            maxLength={64}
                             className="flex-1 bg-transparent border-none outline-none text-white text-lg placeholder-white/30 font-medium font-body"
                         />
                         <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-white/5 border border-white/10 text-[10px] font-black text-gray-500">
@@ -111,39 +143,60 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                     {/* Results List */}
                     <div className="max-h-[50vh] overflow-y-auto p-2 luxury-scroll">
                         {filteredCommands.length > 0 ? (
-                            <div className="space-y-1">
-                                {filteredCommands.map((cmd, index) => {
-                                    const Icon = cmd.icon;
-                                    const isSelected = index === selectedIndex;
-                                    return (
-                                        <button
-                                            key={cmd.id}
-                                            onClick={() => {
-                                                cmd.action();
-                                                onClose();
-                                            }}
-                                            onMouseEnter={() => setSelectedIndex(index)}
-                                            className={`w-full flex items-center justify-between p-4 rounded-xl transition-all text-left ${isSelected ? 'bg-white/10 border border-white/20' : 'hover:bg-white/5 border border-transparent'
-                                                }`}
-                                        >
-                                            <div className="flex items-center gap-4">
-                                                <div className={`p-2 rounded-lg ${isSelected ? 'bg-tv-green text-black shadow-[0_0_15px_rgba(34,197,94,0.5)]' : 'bg-white/5 text-gray-400'} transition-all duration-300`}>
-                                                    <Icon className="w-5 h-5" />
+                            <div className="space-y-4">
+                                {!search && recentActions.length > 0 && (
+                                    <div className="px-2 pb-2">
+                                        <p className="text-[10px] font-black text-gray-600 uppercase tracking-[0.2em] mb-3">Recall History</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {recentActions.map(id => {
+                                                const cmd = commands.find(c => c.id === id);
+                                                if (!cmd) return null;
+                                                const Icon = cmd.icon;
+                                                return (
+                                                    <button
+                                                        key={`recent-${id}`}
+                                                        onClick={() => handleAction(cmd)}
+                                                        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 hover:border-tv-green/30 hover:bg-white/10 transition-all text-[10px] font-black uppercase text-gray-400 hover:text-white"
+                                                    >
+                                                        <Icon className="w-3 h-3" />
+                                                        {cmd.title}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                                <div className="space-y-1">
+                                    {filteredCommands.map((cmd, index) => {
+                                        const Icon = cmd.icon;
+                                        const isSelected = index === selectedIndex;
+                                        return (
+                                            <button
+                                                key={cmd.id}
+                                                onClick={() => handleAction(cmd)}
+                                                onMouseEnter={() => setSelectedIndex(index)}
+                                                className={`w-full flex items-center justify-between p-4 rounded-xl transition-all text-left ${isSelected ? 'bg-white/10 border border-white/20' : 'hover:bg-white/5 border border-transparent'
+                                                    }`}
+                                            >
+                                                <div className="flex items-center gap-4">
+                                                    <div className={`p-2 rounded-lg ${isSelected ? 'bg-tv-green text-black shadow-[0_0_15px_rgba(34,197,94,0.5)]' : 'bg-white/5 text-gray-400'} transition-all duration-300`}>
+                                                        <Icon className="w-5 h-5" />
+                                                    </div>
+                                                    <div>
+                                                        <p className={`font-black uppercase tracking-tight ${isSelected ? 'text-white' : 'text-gray-300'}`}>{cmd.title}</p>
+                                                        <p className="text-xs text-gray-500 font-medium">{cmd.description}</p>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <p className={`font-black uppercase tracking-tight ${isSelected ? 'text-white' : 'text-gray-300'}`}>{cmd.title}</p>
-                                                    <p className="text-xs text-gray-500 font-medium">{cmd.description}</p>
-                                                </div>
-                                            </div>
-                                            {isSelected && (
-                                                <div className="flex items-center gap-2 text-[10px] font-black text-tv-green uppercase tracking-widest">
-                                                    <span>Execute</span>
-                                                    <Rocket className="w-3 h-3 animate-pulse" />
-                                                </div>
-                                            )}
-                                        </button>
-                                    );
-                                })}
+                                                {isSelected && (
+                                                    <div className="flex items-center gap-2 text-[10px] font-black text-tv-green uppercase tracking-widest">
+                                                        <span>Execute</span>
+                                                        <Rocket className="w-3 h-3 animate-pulse" />
+                                                    </div>
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                             </div>
                         ) : (
                             <div className="py-12 flex flex-col items-center justify-center text-center opacity-50">

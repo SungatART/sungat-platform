@@ -64,30 +64,31 @@ export function AdvancedSearch({
     return (
         <div className="w-full">
             {/* Search Bar */}
-            <div className="relative">
-                <div className="relative flex items-center">
-                    <Search className="absolute left-4 w-5 h-5 text-gray-400" />
+            <div className="relative group">
+                <div className="absolute -inset-1 bg-gradient-to-r from-tv-green/20 to-blue-500/20 rounded-2xl blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                <div className="relative flex items-center bg-void/50 backdrop-blur-3xl border-2 border-white/10 rounded-2xl transition-all duration-500 group-hover:border-white/20 focus-within:border-tv-green/50 focus-within:shadow-[0_0_30px_rgba(34,197,94,0.1)] group-hover:shadow-[0_0_50px_rgba(255,255,255,0.05)]">
+                    <Search className="absolute left-6 w-6 h-6 text-gray-500 group-hover:text-tv-green transition-colors duration-500" />
                     <input
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyPress={handleKeyPress}
                         placeholder={placeholder}
-                        className="w-full pl-12 pr-32 py-4 text-lg border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-black transition-all duration-200"
+                        className="w-full pl-16 pr-44 py-5 bg-transparent text-xl font-display font-medium text-white placeholder:text-gray-600 focus:outline-none"
                     />
-                    <div className="absolute right-2 flex items-center gap-2">
+                    <div className="absolute right-3 flex items-center gap-2">
                         {showFilters && (
                             <button
                                 onClick={() => setShowFilterPanel(!showFilterPanel)}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all duration-200 ${showFilterPanel || activeFiltersCount > 0
-                                    ? 'bg-black text-white'
-                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all duration-500 ${showFilterPanel || activeFiltersCount > 0
+                                    ? 'bg-tv-green text-black shadow-glow-tv-green'
+                                    : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                                     }`}
                             >
-                                <SlidersHorizontal className="w-4 h-4" />
-                                Filters
+                                <SlidersHorizontal className={`w-4 h-4 ${showFilterPanel ? 'rotate-90' : ''} transition-transform duration-500`} />
+                                INTEL
                                 {activeFiltersCount > 0 && (
-                                    <span className="ml-1 px-2 py-0.5 bg-white text-black text-xs rounded-full font-bold">
+                                    <span className="ml-1 px-2 py-0.5 bg-black text-tv-green text-[10px] rounded-md font-black shadow-sm">
                                         {activeFiltersCount}
                                     </span>
                                 )}
@@ -95,9 +96,10 @@ export function AdvancedSearch({
                         )}
                         <button
                             onClick={handleSearch}
-                            className="px-6 py-2 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 transition-all duration-200"
+                            className="px-8 py-2.5 bg-white text-black rounded-xl font-black uppercase tracking-widest text-[10px] hover:scale-[1.05] active:scale-[0.95] transition-all duration-500 shadow-glow-white overflow-hidden relative group/btn"
                         >
-                            Search
+                            <span className="relative z-10">Execute</span>
+                            <div className="absolute inset-0 bg-tv-green translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500"></div>
                         </button>
                     </div>
                 </div>

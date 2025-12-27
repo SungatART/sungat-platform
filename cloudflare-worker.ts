@@ -1,3 +1,13 @@
+/// Cloudflare Worker Types Minimal Definition
+type KVNamespace = any;
+
+interface CFRequest extends Request {
+  cf?: {
+    botManagement?: { score: number };
+    [key: string]: any;
+  };
+}
+
 /**
  * Cloudflare Worker for Advanced Security
  *
@@ -198,7 +208,7 @@ async function logSecurityEvent(
 
 // Main worker handler
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: CFRequest, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const userAgent = request.headers.get("User-Agent") || "";

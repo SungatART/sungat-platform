@@ -42,7 +42,7 @@ export default function MessagesScreen({ navigation }: Props) {
         <TouchableOpacity
             style={styles.item}
             onPress={() => navigation.navigate('Chat', {
-                conversationId: item.participantId,
+                conversationId: item.id,
                 name: item.participantName,
                 avatar: item.participantAvatar
             })}

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Camera, Upload, CheckCircle, FileText, Fingerprint, ShieldCheck, X, ArrowRight } from 'lucide-react';
 import { Spotlight } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
+import { useAuth } from '../contexts/AuthContext';
+import { dashboardService } from '../services/dashboardService';
+import { useToast } from '../contexts/ToastContext';
 
 interface IdentityVerificationProps {
     isOpen: boolean;
@@ -13,6 +16,8 @@ type Step = 'intro' | 'document-selection' | 'upload' | 'selfie' | 'processing' 
 type DocType = 'id' | 'passport' | 'license';
 
 export function IdentityVerification({ isOpen, onClose, onComplete }: IdentityVerificationProps) {
+    const { user } = useAuth();
+    const toast = useToast();
     const [step, setStep] = useState<Step>('intro');
     const [docType, setDocType] = useState<DocType | null>(null);
 
@@ -25,13 +30,24 @@ export function IdentityVerification({ isOpen, onClose, onComplete }: IdentityVe
         else if (step === 'selfie') simulateVerification();
     };
 
-    const simulateVerification = () => {
+    const simulateVerification = async () => {
         setStep('processing');
-        // Simulate AI "Scanning"
-        setTimeout(() => {
+
+        try {
+            // Simulate AI "Scanning" delay
+            await new Promise(resolve => setTimeout(resolve, 3000));
+
+            if (user) {
+                await dashboardService.verifyIdentity(user.id);
+            }
+
             setStep('success');
             if (onComplete) onComplete();
-        }, 4000);
+        } catch (error) {
+            console.error('Verification failed:', error);
+            toast.error('Identity verification failed. Please try again.');
+            setStep('intro');
+        }
     };
 
     const renderIntro = () => (
