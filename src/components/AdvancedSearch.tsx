@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Search, SlidersHorizontal, X, MapPin, Star, Calendar } from 'lucide-react';
 
-interface SearchFilters {
+export interface SearchFilters {
     query: string;
     location?: string;
     skills?: string[];
