@@ -83,6 +83,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
             <button
               onClick={() => onViewChange('home')}
               className="hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+              aria-label="Go to Home"
             >
               <Logo />
             </button>
@@ -94,6 +95,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
               <button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
+                aria-label={`Go to ${item.label}`}
                 className={`px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
                   ? 'bg-white/10 text-white'
                   : 'text-gray-100 hover:bg-white/5 hover:text-white'
@@ -115,6 +117,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                   <button
                     onClick={() => onViewChange('profiles')}
                     className="flex items-center text-sm font-medium text-white hover:text-gray-200 group-hover:text-gray-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+                    aria-label="User Menu"
                   >
                     <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mr-2">
                       <User className="h-4 w-4" />
@@ -188,6 +191,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
             <button
               key={item.id}
               onClick={() => onViewChange(item.id)}
+              aria-label={`Go to ${item.label}`}
               className={`block w-full px-4 py-3 text-left rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation font-medium ${currentView === item.id
                 ? 'bg-white/10 text-white border border-white/10 shadow-glow-white'
                 : 'text-gray-300 hover:bg-white/5 hover:text-white hover:translate-x-1'

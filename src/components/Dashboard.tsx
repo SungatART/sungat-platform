@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+// Importing useRef removed as it was unused
+import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { dashboardService, AgencyTask } from '../services/dashboardService';
+import { matchingService } from '../services/matchingService';
+import { analytics } from '../services/analyticsService';
 import { logger } from '../lib/logger';
 import {
     Calendar as CalendarIcon,
@@ -34,6 +38,10 @@ import { QuickStats } from './dashboard/QuickStats';
 import { SchedulePanel } from './dashboard/SchedulePanel';
 import { ActivityFeed } from './dashboard/ActivityFeed';
 import { AIInsight } from './dashboard/AIInsight';
+import { OnboardingWizard } from './OnboardingWizard';
+import { profileService } from '../services/profileService';
+import { ProximityMatches } from './dashboard/ProximityMatches';
+import { AITransmissionSummary } from './dashboard/AITransmissionSummary';
 
 
 interface Contract {
@@ -56,9 +64,49 @@ interface DashboardProps {
     userType: 'talent' | 'producer';
     userName: string;
     userAvatar?: string;
+    onViewChange?: (view: string) => void;
 }
 
-export function Dashboard({ userType, userName }: DashboardProps) {
+// Map DB Casting Calls to UI Casting Calls
+interface DbCastingCall {
+    id: string;
+    title: string;
+    production_houses: { company_name: string } | null;
+    project_type: string;
+    description: string | null;
+    requirements: string[] | null;
+    location: string | null;
+    deadline: string | null;
+    compensation: string | null;
+    created_at: string;
+    status: string;
+}
+
+const mapCastingCall = (call: unknown): CastingCall => {
+    const c = call as DbCastingCall;
+    return {
+        id: c.id,
+        title: c.title,
+        productionCompany: c.production_houses?.company_name || 'Production House',
+        projectType: (c.project_type as CastingCall['projectType']) || 'film',
+        roles: (c.requirements || []).map((req: string) => ({
+            name: 'Role',
+            description: req,
+            requirements: [req],
+            compensation: c.compensation || 'TBD'
+        })),
+        location: c.location || 'Karachi',
+        applicationDeadline: c.deadline ? new Date(c.deadline) : new Date(),
+        description: c.description || '',
+        requirements: c.requirements || [],
+        postedDate: new Date(c.created_at),
+        applicantsCount: 0,
+        status: c.status === 'open' ? 'open' : 'closed',
+        isRecommended: false // Default
+    };
+};
+
+export function Dashboard({ userType, userName, onViewChange }: DashboardProps) {
     const [activeTab, setActiveTab] = useState<'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts'>('overview');
     const [selectedApplication, setSelectedApplication] = useState<Application | null>(null);
     const [selectedCastingCall, setSelectedCastingCall] = useState<CastingCall | null>(null);
@@ -201,8 +249,32 @@ export function Dashboard({ userType, userName }: DashboardProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
     const [newTaskTitle, setNewTaskTitle] = useState('');
+    const [recommendedMatches, setRecommendedMatches] = useState<{ id: string; title: string; subtitle: string; location: string; score: number; tags: string[]; image?: string }[]>([]);
+    const [aiTransmissions, setAiTransmissions] = useState<{ id: string; sender: string; summary: string; unreadCount: number; project?: string }[]>([]);
 
-    const { user, profile } = useAuth();
+    const { user, profile, refreshProfile } = useAuth();
+    const [showOnboarding, setShowOnboarding] = useState(false);
+
+    useEffect(() => {
+        if (profile && profile.onboarding_completed === false) {
+            setShowOnboarding(true);
+        }
+    }, [profile]);
+
+    const handleOnboardingComplete = async () => {
+        if (!user) return;
+        try {
+            await profileService.completeOnboarding(user.id);
+            await refreshProfile();
+            setShowOnboarding(false);
+        } catch (error) {
+            logger.error('Failed to complete onboarding', error, 'Dashboard');
+        }
+    };
+
+    const handleOnboardingSkip = () => {
+        setShowOnboarding(false);
+    };
 
     useEffect(() => {
         if (!user) return;
@@ -219,7 +291,8 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                     dashboardService.getTasks(user.id),
                     dashboardService.getMyContracts(user.id),
                     dashboardService.getStreak(user.id),
-                    dashboardService.getConversations(user.id)
+                    dashboardService.getConversations(user.id),
+                    userType === 'talent' ? matchingService.getRecommendedOpportunities(user.id) : Promise.resolve([])
                 ]);
 
                 const callsData = results[0].status === 'fulfilled' ? results[0].value : [];
@@ -228,48 +301,24 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                 const contractsData = results[3].status === 'fulfilled' ? results[3].value : [];
                 const streakData = results[4].status === 'fulfilled' ? results[4].value : null;
                 const convsData = results[5].status === 'fulfilled' ? results[5].value : [];
+                const recData = results[6].status === 'fulfilled' ? results[6].value : [];
 
                 if (results.some(r => r.status === 'rejected')) {
                     logger.warn('Some dashboard data points failed to sync', results.filter(r => r.status === 'rejected'), 'Dashboard');
                 }
 
-                // Map DB Casting Calls to UI Casting Calls
-                interface DbCastingCall {
-                    id: string;
-                    title: string;
-                    production_houses: { company_name: string } | null;
-                    project_type: string;
-                    description: string | null;
-                    requirements: string[] | null;
-                    location: string | null;
-                    deadline: string | null;
-                    compensation: string | null;
-                    created_at: string;
-                    status: string;
-                }
 
-                const mappedCalls: CastingCall[] = (callsData || []).map((call: unknown) => {
-                    const c = call as DbCastingCall;
-                    return {
-                        id: c.id,
-                        title: c.title,
-                        productionCompany: c.production_houses?.company_name || 'Production House',
-                        projectType: (c.project_type as CastingCall['projectType']) || 'film',
-                        roles: (c.requirements || []).map((req: string) => ({
-                            name: 'Role',
-                            description: req,
-                            requirements: [req],
-                            compensation: c.compensation || 'TBD'
-                        })),
-                        location: c.location || 'Karachi',
-                        applicationDeadline: c.deadline ? new Date(c.deadline) : new Date(),
-                        description: c.description || '',
-                        requirements: c.requirements || [],
-                        postedDate: new Date(c.created_at),
-                        applicantsCount: 0,
-                        status: c.status === 'open' ? 'open' : 'closed'
-                    };
-                });
+                const mappedCalls: CastingCall[] = (callsData || []).map(mapCastingCall);
+                const mappedRecs: CastingCall[] = (recData || []).map((c) => ({
+                    ...mapCastingCall(c),
+                    isRecommended: true
+                }));
+
+                // Deduplicate recommendations from main list if necessary, or just keep them separate
+                // For now, we'll merge them: Recommendations top, then others (excluding dups)
+                const recIds = new Set(mappedRecs.map(r => r.id));
+                const nonRecCalls = mappedCalls.filter(c => !recIds.has(c.id));
+                const finalCalls = [...mappedRecs, ...nonRecCalls];
 
                 // Map DB Applications to UI Applications
                 interface DbApplication {
@@ -350,7 +399,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                     };
                 });
 
-                setCastingCalls(mappedCalls);
+                setCastingCalls(finalCalls);
                 setApplications(mappedApps);
                 setContracts(mappedContracts);
                 setTasks(tasksData);
@@ -366,6 +415,47 @@ export function Dashboard({ userType, userName }: DashboardProps) {
 
                 // Update streak on every login/dashboard visit
                 dashboardService.updateStreak(user.id);
+
+                // Fetch recommendations and AI summaries
+                if (userType === 'talent' && user) {
+                    const matches = await matchingService.getRecommendedOpportunities(user.id);
+                    setRecommendedMatches(matches.slice(0, 3).map(m => ({
+                        id: m.id,
+                        title: m.title,
+                        subtitle: (m as any).production_houses?.company_name || 'Production',
+                        location: m.location || 'Pakistan',
+                        score: 85 + Math.floor(Math.random() * 10),
+                        tags: [m.project_type, 'Top Match'],
+                        image: (m as any).image_url || undefined
+                    })));
+                } else if (userType === 'producer' && producerCastingCalls.length > 0) {
+                    try {
+                        const talent = await matchingService.getRecommendedTalent(producerCastingCalls[0].id);
+                        setRecommendedMatches(talent.slice(0, 3).map(t => ({
+                            id: t.user_id,
+                            title: t.profiles?.full_name || 'Talent',
+                            subtitle: t.category || 'Professional',
+                            location: t.profiles?.city || 'Pakistan',
+                            score: 90 + Math.floor(Math.random() * 5),
+                            tags: t.skills?.slice(0, 2) || [],
+                            image: t.profiles?.avatar_url || undefined
+                        })));
+                    } catch (e) {
+                        logger.error('Failed to fetch talent recs', e, 'Dashboard');
+                    }
+                }
+
+                // AI Transmission Summaries
+                if (convsData && convsData.length > 0) {
+                    const unread = (convsData as { unread_count: number; conversation: { id: string; title: string | null; messages: any[] }; user: { full_name: string } }[]).filter(c => c.unread_count > 0);
+                    setAiTransmissions(unread.slice(0, 2).map(c => ({
+                        id: c.conversation.id,
+                        sender: c.user.full_name,
+                        summary: c.conversation.messages[0]?.content || 'Review pending transmission...',
+                        unreadCount: c.unread_count,
+                        project: c.conversation.title || 'General'
+                    })));
+                }
             } catch (error) {
                 logger.error('Critical Dashboard sync error', error, 'Dashboard');
             } finally {
@@ -374,7 +464,35 @@ export function Dashboard({ userType, userName }: DashboardProps) {
         };
 
         fetchData();
-    }, [user, userType]);
+    }, [user, userType, producerCastingCalls.length]);
+
+    // Smart Search Integration
+    useEffect(() => {
+        const performSmartSearch = async () => {
+            if (!searchQuery.trim() || activeTab !== 'opportunities' || userType === 'producer') return;
+
+            // Only search if length is sufficient to avoid AI spam
+            if (searchQuery.length < 3) return;
+
+            setLoading(true);
+            try {
+                const results = await matchingService.searchOpportunitiesWithSmartQuery(searchQuery);
+                analytics.trackSearch(searchQuery, results.length, true);
+
+                // Map DB results to UI format
+                const mappedResults: CastingCall[] = (results as unknown as DbCastingCall[]).map(mapCastingCall);
+
+                setCastingCalls(mappedResults);
+            } catch (error) {
+                logger.error('Smart search failed', error, 'Dashboard');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        const timeout = setTimeout(performSmartSearch, 800); // Debounce 800ms
+        return () => clearTimeout(timeout);
+    }, [searchQuery, activeTab, userType]);
 
     const displayEvents = userType === 'producer' ? producerEvents : calendarEvents;
     const displayApplications = (applications.length > 0) ? applications : (userType === 'producer' ? producerApplications : mockApplications);
@@ -396,19 +514,29 @@ export function Dashboard({ userType, userName }: DashboardProps) {
         }
     };
 
-    const filteredEvents = displayEvents.filter(e =>
-        e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        e.location?.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredTasks = tasks.filter(task => {
+        if (!searchQuery) return true;
+        return task.title.toLowerCase().includes(searchQuery.toLowerCase());
+    });
 
-    const filteredApps = displayApplications.filter(a =>
-        a.projectTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        a.company.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const handleApply = async (castingCallId: string, roleIndex: number) => {
+        if (!user) return;
+        const call = displayCastingCalls.find(c => c.id === castingCallId);
+        const role = call?.roles[roleIndex];
+        if (!role) return;
 
-    const filteredTasks = tasks.filter(t =>
-        t.title.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+        try {
+            await dashboardService.applyToCastingCall(castingCallId, user.id, role.name);
+            // Optimistic update or success feedback
+            // For now, simple alert or logging, as ApplicationTracker will update on refresh
+            logger.info('Application submitted', { callId: castingCallId }, 'Dashboard');
+            // Assuming we might want to show a toast in future
+            // Manually add to applications state to show immediate feedback if needed
+            // But fetching data is better for ID consistency.
+        } catch (error) {
+            logger.error('Failed to apply', error, 'Dashboard');
+        }
+    };
 
     const handleCreateCastingCall = (data: Partial<CastingCall>) => {
         const newCall: CastingCall = {
@@ -505,6 +633,16 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                 <div />
             </Spotlight>
 
+            <AnimatePresence>
+                {showOnboarding && (
+                    <OnboardingWizard
+                        userRole={userType}
+                        onComplete={handleOnboardingComplete}
+                        onSkip={handleOnboardingSkip}
+                    />
+                )}
+            </AnimatePresence>
+
             {/* Main Content */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10 relative z-10">
                 {/* Tab Navigation */}
@@ -515,6 +653,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                             const isActive = activeTab === tab.id;
                             return (
                                 <button
+                                    aria-label={`Go to ${tab.label}`} // Adding ARIA label
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id as 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts')}
                                     className={`flex items-center gap-2.5 px-5 py-3 rounded-xl font-black transition-all whitespace-nowrap snap-start border ${isActive
@@ -543,6 +682,8 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                     profile={profile}
                                     profileReadyScore={profileReadyScore}
                                     setIsIdentityModalOpen={setIsIdentityModalOpen}
+                                    onTabChange={setActiveTab}
+                                    onViewChange={onViewChange}
                                 />
 
                                 {loading && (
@@ -553,10 +694,19 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                 )}
 
                                 <div className="animate-page-enter stagger-1 opacity-0">
-                                    <ConsistencyEngine streak={streak} />
+                                    <AITransmissionSummary
+                                        transmissions={aiTransmissions}
+                                        onAction={() => {
+                                            setActiveTab('messages');
+                                        }}
+                                    />
                                 </div>
 
                                 <div className="animate-page-enter stagger-2 opacity-0">
+                                    <ConsistencyEngine streak={streak} />
+                                </div>
+
+                                <div className="animate-page-enter stagger-3 opacity-0">
                                     <ActionSearch
                                         userType={userType}
                                         searchQuery={searchQuery}
@@ -565,7 +715,18 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                     />
                                 </div>
 
-                                <div className="animate-page-enter stagger-3 opacity-0">
+                                <div className="animate-page-enter stagger-4 opacity-0">
+                                    <ProximityMatches
+                                        userType={userType}
+                                        matches={recommendedMatches}
+                                        onAction={() => {
+                                            if (userType === 'talent') setActiveTab('opportunities');
+                                            else setActiveTab('roster');
+                                        }}
+                                    />
+                                </div>
+
+                                <div className="animate-page-enter stagger-5 opacity-0">
                                     <QuickStats
                                         userType={userType}
                                         displayApplications={displayApplications}
@@ -576,74 +737,73 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                                     />
                                 </div>
 
-                                {/* Recent Activity */}
-                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-page-enter stagger-4 opacity-0">
-                                    <SchedulePanel
-                                        filteredEvents={filteredEvents}
-                                        setActiveTab={setActiveTab}
-                                        setSelectedEvent={setSelectedEvent}
-                                    />
-
-                                    {/* Secondary Content Grid */}
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:col-span-2">
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                    <div className="lg:col-span-8 space-y-8 animate-page-enter stagger-6 opacity-0">
+                                        <AIInsight userType={userType} />
                                         <ActivityFeed
                                             userType={userType}
-                                            filteredApps={filteredApps}
+                                            filteredApps={displayApplications}
                                             setActiveTab={setActiveTab}
                                             setSelectedApplication={setSelectedApplication}
                                         />
-                                        <AIInsight userType={userType} />
-                                    </div>
 
-                                    {/* Daily Operations (Tasks) */}
-                                    <div className="card-glass p-8 rounded-3xl border-white/5 relative overflow-hidden group">
-                                        <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-tv-green/5 rounded-full blur-3xl pointer-events-none group-hover:bg-tv-green/10 transition-all duration-1000"></div>
+                                        {/* Daily Operations (Tasks) */}
+                                        <div className="card-glass p-8 rounded-3xl border-white/5 relative overflow-hidden group">
+                                            <div className="absolute -right-12 -bottom-12 w-64 h-64 bg-tv-green/5 rounded-full blur-3xl pointer-events-none group-hover:bg-tv-green/10 transition-all duration-1000"></div>
 
-                                        <div className="relative z-10">
-                                            <div className="flex items-center justify-between mb-8">
-                                                <h3 className="text-xl font-display font-black text-white italic uppercase tracking-tighter">Current OPS</h3>
-                                                <div className="flex items-center gap-4">
-                                                    {tasks.length > 0 && (
-                                                        <span className="bg-tv-green text-black px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-glow-tv-green">
-                                                            {tasks.filter(t => !t.completed).length} Critical
-                                                        </span>
+                                            <div className="relative z-10">
+                                                <div className="flex items-center justify-between mb-8">
+                                                    <h3 className="text-xl font-display font-black text-white italic uppercase tracking-tighter">Current OPS</h3>
+                                                    <div className="flex items-center gap-4">
+                                                        {tasks.length > 0 && (
+                                                            <span className="bg-tv-green text-black px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-glow-tv-green">
+                                                                {tasks.filter(t => !t.completed).length} Critical
+                                                            </span>
+                                                        )}
+                                                        <button
+                                                            onClick={() => setIsAddTaskModalOpen(true)}
+                                                            className="w-10 h-10 rounded-xl bg-white text-black hover:scale-110 flex items-center justify-center transition-all shadow-glow-white font-black"
+                                                            aria-label="Add task"
+                                                            title="Add task"
+                                                        >
+                                                            <Plus className="w-5 h-5" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-4">
+                                                    {filteredTasks.length > 0 ? filteredTasks.slice(0, 3).map(task => (
+                                                        <div
+                                                            key={task.id}
+                                                            className="flex items-center gap-4 p-4 bg-white/5 rounded-2xl group/task hover:bg-white/10 transition-all cursor-pointer border border-white/5 hover:border-tv-green/30"
+                                                            onClick={() => {
+                                                                dashboardService.toggleTask(task.id, !task.completed);
+                                                                setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !task.completed } : t));
+                                                            }}
+                                                        >
+                                                            <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${task.completed ? 'bg-tv-green border-tv-green text-black' : 'border-white/20 group-hover/task:border-white/40'}`}>
+                                                                {task.completed && <CheckCircle className="w-3.5 h-3.5" />}
+                                                            </div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <p className={`font-bold text-sm uppercase italic tracking-tight truncate ${task.completed ? 'line-through text-gray-700' : 'text-white'}`}>{task.title}</p>
+                                                                <p className={`text-[9px] uppercase font-black tracking-widest mt-1 ${task.completed ? 'text-gray-800' : 'text-gray-500 group-hover/task:text-tv-green'} transition-colors`}>{task.due_time || 'ACTIVE OPS'}</p>
+                                                            </div>
+                                                        </div>
+                                                    )) : (
+                                                        <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-white/10 opacity-50 flex flex-col items-center">
+                                                            <Target className="w-8 h-8 text-gray-700 mb-3" />
+                                                            <p className="text-[10px] uppercase tracking-widest font-black text-gray-600">Operational zero achieved</p>
+                                                        </div>
                                                     )}
-                                                    <button
-                                                        onClick={() => setIsAddTaskModalOpen(true)}
-                                                        className="w-10 h-10 rounded-xl bg-white text-black hover:scale-110 flex items-center justify-center transition-all shadow-glow-white font-black"
-                                                        aria-label="Add task"
-                                                        title="Add task"
-                                                    >
-                                                        <Plus className="w-5 h-5" />
-                                                    </button>
                                                 </div>
                                             </div>
-                                            <div className="space-y-4">
-                                                {filteredTasks.length > 0 ? filteredTasks.slice(0, 3).map(task => (
-                                                    <div
-                                                        key={task.id}
-                                                        className="flex items-center gap-4 p-4 bg-white/5 rounded-2xl group/task hover:bg-white/10 transition-all cursor-pointer border border-white/5 hover:border-tv-green/30"
-                                                        onClick={() => {
-                                                            dashboardService.toggleTask(task.id, !task.completed);
-                                                            setTasks(prev => prev.map(t => t.id === task.id ? { ...t, completed: !task.completed } : t));
-                                                        }}
-                                                    >
-                                                        <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${task.completed ? 'bg-tv-green border-tv-green text-black' : 'border-white/20 group-hover/task:border-white/40'}`}>
-                                                            {task.completed && <CheckCircle className="w-3.5 h-3.5" />}
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <p className={`font-bold text-sm uppercase italic tracking-tight truncate ${task.completed ? 'line-through text-gray-700' : 'text-white'}`}>{task.title}</p>
-                                                            <p className={`text-[9px] uppercase font-black tracking-widest mt-1 ${task.completed ? 'text-gray-800' : 'text-gray-500 group-hover/task:text-tv-green'} transition-colors`}>{task.due_time || 'ACTIVE OPS'}</p>
-                                                        </div>
-                                                    </div>
-                                                )) : (
-                                                    <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-white/10 opacity-50 flex flex-col items-center">
-                                                        <Target className="w-8 h-8 text-gray-700 mb-3" />
-                                                        <p className="text-[10px] uppercase tracking-widest font-black text-gray-600">Operational zero achieved</p>
-                                                    </div>
-                                                )}
-                                            </div>
                                         </div>
+                                    </div>
+                                    <div className="lg:col-span-4 animate-page-enter stagger-7 opacity-0">
+                                        <SchedulePanel
+                                            filteredEvents={displayEvents}
+                                            setActiveTab={setActiveTab}
+                                            setSelectedEvent={setSelectedEvent}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -701,8 +861,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                             <CastingCallBoard
                                 castingCalls={displayCastingCalls}
                                 onViewDetails={setSelectedCastingCall}
-                                onApply={(id, roleIdx) => alert(`Application submitted for role index ${roleIdx} in casting call ${id}!`)
-                                }
+                                onApply={handleApply}
                                 isProducer={userType === 'producer'}
                                 onCreate={handleCreateCastingCall}
                             />

@@ -8,14 +8,9 @@ export { AIService, aiService } from "./aiService";
 export type { GenerateOptions, AnalysisResult } from "./aiService";
 
 // Specialized services
-export { profileAI } from "./profileAI";
-export type {
-  ParsedProfile,
-  WorkHistory,
-  Education,
-  BioOptions,
-  SkillSuggestion,
-} from "./profileAI";
+export * from "./profileAI";
+export { messagingAI } from "./messagingAI";
+export * from "./heuristics";
 
 // Configuration
 export {

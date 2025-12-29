@@ -26,6 +26,7 @@ export interface CastingCall {
     postedDate: Date;
     applicantsCount?: number;
     status: 'open' | 'closed' | 'filled';
+    isRecommended?: boolean;
 }
 
 interface CastingCallBoardProps {
@@ -134,9 +135,16 @@ export function CastingCallBoard({ castingCalls, onViewDetails, isProducer, onCr
                             <h3 className="text-xl font-display font-black text-white group-hover:text-tv-green transition-colors leading-tight mb-1 uppercase italic">
                                 {call.title}
                             </h3>
-                            <p className="text-[10px] sm:text-xs font-black text-script uppercase tracking-widest mb-4">
-                                By {call.productionCompany}
-                            </p>
+                            <div className="flex items-center justify-between mb-4">
+                                <p className="text-[10px] sm:text-xs font-black text-script uppercase tracking-widest">
+                                    By {call.productionCompany}
+                                </p>
+                                {call.isRecommended && (
+                                    <span className="bg-tv-green text-black text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded shadow-glow-tv-green animate-pulse">
+                                        Best Match
+                                    </span>
+                                )}
+                            </div>
 
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase tracking-tighter">

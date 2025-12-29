@@ -146,7 +146,7 @@ class ProfileAIService extends AIService {
   async suggestSkills(
     category: string,
     currentSkills: string[] = []
-  ): Promise<string[]> {
+  ): Promise<SkillSuggestion[]> {
     try {
       logger.info(
         "Suggesting skills",
@@ -158,18 +158,23 @@ class ProfileAIService extends AIService {
       const response = await this.generateText(prompt, {
         temperature: 0.5,
         systemPrompt:
-          "You are a career advisor. Always return a valid JSON array of strings.",
+          "You are a career advisor. Always return a valid JSON array of skill objects.",
       });
 
-      const suggestions = this.parseJSON(response) as string[];
+      const suggestions = this.parseJSON(response) as SkillSuggestion[];
 
       if (!Array.isArray(suggestions)) {
         throw new Error("Invalid suggestions format");
       }
 
-      // Filter out duplicates and current skills
+      // Filter out current skills
       const uniqueSuggestions = suggestions
-        .filter((skill) => !currentSkills.includes(skill))
+        .filter(
+          (item) =>
+            !currentSkills.some(
+              (curr) => curr.toLowerCase() === item.skill.toLowerCase()
+            )
+        )
         .slice(0, 10);
 
       logger.info(
@@ -184,8 +189,13 @@ class ProfileAIService extends AIService {
     } catch (error) {
       logger.error("Skill suggestion failed", { error }, "ProfileAI");
 
-      // Return category-specific fallback skills
-      return this.getFallbackSkills(category);
+      // Return category-specific fallback skills mapped to objects
+      return this.getFallbackSkills(category).map((skill) => ({
+        skill,
+        relevance: 80,
+        marketDemand: "medium",
+        category: "General",
+      }));
     }
   }
 
@@ -307,6 +317,52 @@ Requirements:
         "Time Management",
       ]
     );
+  }
+
+  /**
+   * Parse a natural language search query into structured filters.
+   */
+  async parseSearchQuery(query: string): Promise<{
+    keywords: string[];
+    location?: string;
+    role?: string;
+    budget?: number;
+  }> {
+    const prompt = `
+    You are a search query parser for a casting platform.
+    Extract distinct filters from this query: "${query}"
+
+    Extract:
+    - Keywords (skills, descriptors, genre)
+    - Location (city, country)
+    - Role (Specific job title like Actor, Model, etc.)
+    - Budget (if mentioned, normalized to number)
+
+    Return JSON:
+    {
+      "keywords": ["..."],
+      "location": "...",
+      "role": "...",
+      "budget": 1000
+    }
+    `;
+
+    try {
+      const response = await this.generateText(prompt, {
+        temperature: 0.1, // High precision
+        systemPrompt: "You are a precise search parser.",
+      });
+
+      return this.parseJSON(response) as {
+        keywords: string[];
+        location?: string;
+        role?: string;
+        budget?: number;
+      };
+    } catch (error) {
+      logger.error("Search query parsing failed", error, "ProfileAI");
+      return { keywords: [query] };
+    }
   }
 }
 

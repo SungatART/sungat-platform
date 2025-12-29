@@ -1,8 +1,5 @@
-// Enhanced AI integration with fallback to client-side heuristics
-// Uses new AI service layer when API key is available, otherwise uses heuristics
-
-import { profileAI } from "./ai/profileAI";
-import { logger } from "./logger";
+import { profileAI } from "./profileAI";
+import { logger } from "../logger";
 
 interface ParsedProfile {
   bio: string;
@@ -134,7 +131,7 @@ export async function parseResumeText(text: string): Promise<ParsedProfile> {
   };
 }
 
-export async function suggestSkills(role: string): Promise<string[]> {
+export async function legacySuggestSkills(role: string): Promise<string[]> {
   const skillsMap: Record<string, string[]> = {
     actor: [
       "Method Acting",
@@ -251,7 +248,7 @@ export async function generateCreativeIdeas(role: string): Promise<string[]> {
   return ideaTemplates[normalizedRole] || ideaTemplates.default;
 }
 
-export async function smartSearch(query: string) {
+export async function smartSearchHeuristic(query: string) {
   // Simulate network delay for realism
   await new Promise((resolve) => setTimeout(resolve, 800));
 

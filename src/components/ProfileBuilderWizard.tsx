@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, FileText, Check, Wand2, ArrowRight } from 'lucide-react';
-import { parseResumeText, suggestSkills } from '../lib/ai';
+import { profileAI, SkillSuggestion } from '../lib/ai';
 
 interface AnalyzedData {
     email?: string;
@@ -21,7 +21,7 @@ export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: P
     const [step, setStep] = useState<'upload' | 'analyzing' | 'review'>('upload');
     const [resumeText, setResumeText] = useState('');
     const [analyzedData, setAnalyzedData] = useState<AnalyzedData | null>(null);
-    const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
+    const [suggestedSkills, setSuggestedSkills] = useState<SkillSuggestion[]>([]);
     const [selectedCategory, setSelectedCategory] = useState(initialCategory || '');
 
     const handleAnalyze = async () => {
@@ -31,12 +31,12 @@ export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: P
 
         try {
             // 1. Parse text
-            const parsed = await parseResumeText(resumeText);
+            const parsed = await profileAI.parseResume(resumeText);
             setAnalyzedData(parsed);
 
             // 2. Get suggested skills
             if (selectedCategory) {
-                const skills = await suggestSkills(selectedCategory);
+                const skills = await profileAI.suggestSkills(selectedCategory);
                 setSuggestedSkills(skills);
             }
 
@@ -52,10 +52,10 @@ export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: P
         if (!analyzedData) return;
 
         // Merge parsed data with selected suggested skills
-        // For now, we just pass the parsed data + any user-selected extra skills logic if we added it
+        // For now, we just pass the parsed data + top 3 skills
         onComplete({
             ...analyzedData,
-            skills: [...new Set([...analyzedData.skills, ...suggestedSkills.slice(0, 3)])] // Auto-add top 3 suggestions
+            skills: [...new Set([...analyzedData.skills, ...suggestedSkills.slice(0, 3).map(s => s.skill)])]
         });
     };
 
@@ -235,10 +235,18 @@ export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: P
                                         <div>
                                             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">Recommended Skills</label>
                                             <div className="flex flex-wrap gap-2">
-                                                {suggestedSkills.slice(0, 5).map((skill) => (
-                                                    <span key={skill} className="px-3 py-1 bg-purple-500/20 text-purple-300 rounded-lg text-sm border border-purple-500/30 border-dashed">
-                                                        + {skill}
-                                                    </span>
+                                                {suggestedSkills.slice(0, 5).map((suggestion) => (
+                                                    <div key={suggestion.skill} className="group relative">
+                                                        <button
+                                                            className={`px-3 py-1 rounded-lg text-sm border border-dashed transition-all flex items-center gap-1
+                                                                ${suggestion.marketDemand === 'high' ? 'bg-purple-500/20 text-purple-300 border-purple-500/30' : 'bg-gray-800 text-gray-400 border-gray-700'}`}
+                                                        >
+                                                            <span>+ {suggestion.skill}</span>
+                                                            {suggestion.marketDemand === 'high' && (
+                                                                <span className="text-[9px] bg-purple-500 text-black px-1 rounded font-bold ml-1">HOT</span>
+                                                            )}
+                                                        </button>
+                                                    </div>
                                                 ))}
                                             </div>
                                         </div>

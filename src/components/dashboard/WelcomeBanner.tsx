@@ -4,12 +4,16 @@ import { BorderBeam } from '../BorderBeam';
 
 import { Profile } from '../../contexts/AuthContext';
 
+type DashboardTab = 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts';
+
 interface WelcomeBannerProps {
     userType: 'talent' | 'producer';
     userName: string;
     profile: Profile | null;
     profileReadyScore: number;
     setIsIdentityModalOpen: (open: boolean) => void;
+    onTabChange: (tab: DashboardTab) => void;
+    onViewChange?: (view: string) => void;
 }
 
 export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function WelcomeBanner({
@@ -18,7 +22,16 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
     profile,
     profileReadyScore,
     setIsIdentityModalOpen,
+    onTabChange,
+    onViewChange
 }) {
+    const greeting = (() => {
+        const hour = new Date().getHours();
+        if (hour < 12) return 'Good Morning';
+        if (hour < 17) return 'Good Afternoon';
+        return 'Good Evening';
+    })();
+
     return (
         <div className="card-glass p-8 sm:p-12 rounded-3xl border-white/5 overflow-hidden relative group">
             <BorderBeam size={400} duration={20} colorFrom="#22c55e" colorTo="#ffffff" />
@@ -36,7 +49,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
                     </div>
 
                     <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-black text-white leading-[0.9] tracking-tighter uppercase italic">
-                        Welcome back, <br className="sm:hidden" />
+                        {greeting}, <br className="sm:hidden" />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">{userName}</span>
                         {profile?.is_verified && (
                             <span className="inline-flex ml-4 align-middle">
@@ -58,7 +71,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
                         )}
                         <div className="hidden sm:flex items-center gap-2 bg-tv-green text-black px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
                             <Trophy className="w-3 h-3" />
-                            Elite Status
+                            {profileReadyScore >= 80 ? 'Elite Status' : 'Rising Star'}
                         </div>
                     </div>
 
@@ -67,6 +80,41 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
                             ? 'Your productions are currently in high demand. Review new applications and finalize contracts.'
                             : 'The media landscape is evolving. Your profile is trending in the top 5% of active creators.'}
                     </p>
+
+                    {/* Quick Actions */}
+                    <div className="flex flex-wrap gap-3 pt-6 border-t border-white/5">
+                        {userType === 'producer' ? (
+                            <>
+                                <button
+                                    onClick={() => onTabChange('opportunities')}
+                                    className="px-6 py-2 bg-white text-black rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-tv-green transition-all shadow-glow-white hover:shadow-glow-tv-green"
+                                >
+                                    Post Casting Call
+                                </button>
+                                <button
+                                    onClick={() => onTabChange('contracts')}
+                                    className="px-6 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all"
+                                >
+                                    Draft Protocol
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                <button
+                                    onClick={() => onViewChange?.('profiles')}
+                                    className="px-6 py-2 bg-white text-black rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-tv-green transition-all shadow-glow-white hover:shadow-glow-tv-green"
+                                >
+                                    Update Portfolio
+                                </button>
+                                <button
+                                    onClick={() => onTabChange('opportunities')}
+                                    className="px-6 py-2 bg-white/5 border border-white/10 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all"
+                                >
+                                    Scout Opportunities
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
 
                 {/* Profile Readiness Gauge */}

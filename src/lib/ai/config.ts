@@ -118,9 +118,13 @@ Current skills: ${currentSkills.join(", ") || "None"}
 Requirements:
 - Suggest complementary skills
 - Include both technical and soft skills
-- Consider market demand
+- Estimate market demand (high/medium/low) based on current industry trends
+- Assign a relevance score (0-100)
 - Avoid duplicating current skills
-- Return as a JSON array of strings
+- Return as a JSON array of objects with format:
+  [
+    { "skill": "Skill Name", "relevance": 95, "marketDemand": "high", "category": "technical" }
+  ]
 
 Return only the JSON array, no additional text.`,
 

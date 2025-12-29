@@ -14,6 +14,7 @@ export interface Profile {
   is_verified?: boolean;
   streak_count?: number;
   last_activity_date?: string | null;
+  onboarding_completed?: boolean;
 }
 
 interface AuthContextType {
@@ -26,6 +27,7 @@ interface AuthContextType {
   resetPassword: (email: string) => Promise<void>;
   updatePassword: (password: string) => Promise<void>;
   resendVerificationEmail: (email: string) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -100,6 +102,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           phone: null,
           city: null,
           bio: null,
+          onboarding_completed: false,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         } as Profile;
@@ -171,8 +174,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
   };
 
+  const refreshProfile = async () => {
+    if (user) {
+      await fetchProfile(user);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signUp, signIn, signOut, resetPassword, updatePassword, resendVerificationEmail }}>
+    <AuthContext.Provider value={{
+      user,
+      profile,
+      loading,
+      signUp,
+      signIn,
+      signOut,
+      resetPassword,
+      updatePassword,
+      resendVerificationEmail,
+      refreshProfile
+    }}>
       {children}
     </AuthContext.Provider>
   );

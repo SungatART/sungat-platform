@@ -526,4 +526,33 @@ export const dashboardService = {
       logger.error("Error marking messages as read", error, "dashboardService");
     }
   },
+
+  async applyToCastingCall(
+    castingCallId: string,
+    applicantId: string,
+    roleName: string
+  ): Promise<void> {
+    try {
+      const { error } = await supabase.from("applications").insert({
+        casting_call_id: castingCallId,
+        applicant_id: applicantId,
+        status: "pending",
+        note: `Applied for ${roleName}`,
+      });
+
+      if (error) throw error;
+      logger.action(
+        "Applied to casting call",
+        { castingCallId, applicantId },
+        "dashboardService"
+      );
+    } catch (error) {
+      logger.error(
+        "Failed to apply to casting call",
+        error,
+        "dashboardService"
+      );
+      throw error;
+    }
+  },
 };

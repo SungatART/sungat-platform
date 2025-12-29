@@ -14,6 +14,7 @@ import ExploreScreen from '../screens/ExploreScreen';
 import OpportunitiesScreen from '../screens/OpportunitiesScreen';
 import MessagesScreen from '../screens/MessagesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import CommunityScreen from '../screens/CommunityScreen';
 import TalentDetailScreen from '../screens/TalentDetailScreen';
 import LocationDetailScreen from '../screens/LocationDetailScreen';
 import ProductionDetailScreen from '../screens/ProductionDetailScreen';
@@ -31,6 +32,7 @@ import PaymentsScreen from '../screens/PaymentsScreen';
 import WithdrawScreen from '../screens/WithdrawScreen';
 import MyApplicationsScreen from '../screens/MyApplicationsScreen';
 import SocialConnectionsScreen from '../screens/SocialConnectionsScreen';
+import CreatePostScreen from '../screens/CreatePostScreen';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -46,6 +48,8 @@ function MainTabs() {
                         iconName = focused ? 'home' : 'home-outline';
                     } else if (route.name === 'Explore') {
                         iconName = focused ? 'search' : 'search-outline';
+                    } else if (route.name === 'Community') {
+                        iconName = focused ? 'people' : 'people-outline';
                     } else if (route.name === 'Opportunities') {
                         iconName = focused ? 'briefcase' : 'briefcase-outline';
                     } else if (route.name === 'Messages') {
@@ -79,6 +83,7 @@ function MainTabs() {
         >
             <Tab.Screen name="Home" component={HomeScreen} />
             <Tab.Screen name="Explore" component={ExploreScreen} />
+            <Tab.Screen name="Community" component={CommunityScreen} />
             <Tab.Screen name="Opportunities" component={OpportunitiesScreen} />
             <Tab.Screen name="Messages" component={MessagesScreen} />
             <Tab.Screen name="Profile" component={ProfileScreen} />
@@ -158,6 +163,11 @@ export default function AppNavigator() {
                             options={({ route }) => ({ title: route.params.name })}
                         />
                         <Stack.Screen
+                            name="Community"
+                            component={CommunityScreen}
+                            options={{ title: 'Community' }}
+                        />
+                        <Stack.Screen
                             name="EditProfile"
                             component={EditProfileScreen}
                             options={{ headerShown: false }}
@@ -211,6 +221,11 @@ export default function AppNavigator() {
                             name="SocialConnections"
                             component={SocialConnectionsScreen}
                             options={{ headerShown: false }}
+                        />
+                        <Stack.Screen
+                            name="CreatePost"
+                            component={CreatePostScreen}
+                            options={{ headerShown: false, presentation: 'modal' }}
                         />
                     </>
                 )}

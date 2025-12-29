@@ -1,5 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, Paperclip, MoreVertical, Search, ArrowLeft } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Send, Paperclip, MoreVertical, Search, ArrowLeft, Sparkles, X as CloseIcon } from 'lucide-react';
+import { messagingAI } from '../lib/ai/messagingAI';
+import { analytics } from '../services/analyticsService';
 
 export interface Message {
     id: string;
@@ -46,6 +49,8 @@ export function MessagingSystem({
     const [searchQuery, setSearchQuery] = useState('');
     const [isSending, setIsSending] = useState(false);
     const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+    const [conversationSummary, setConversationSummary] = useState<string | null>(null);
+    const [isSummarizing, setIsSummarizing] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
@@ -74,8 +79,53 @@ export function MessagingSystem({
         scrollToBottom();
     }, [messages]);
 
-    const handleSendMessage = async () => {
-        if (!newMessage.trim() || !selectedConversation || isSending) return;
+    const [smartReplies, setSmartReplies] = useState<string[]>([]);
+    const [isGeneratingReplies, setIsGeneratingReplies] = useState(false);
+
+    useEffect(() => {
+        // Generate smart replies if last message is from counterparty
+        const generate = async () => {
+            if (!messages.length) return;
+            const lastMsg = messages[messages.length - 1];
+
+            if (lastMsg.senderId !== currentUserId) {
+                setIsGeneratingReplies(true);
+                try {
+                    // Context could be project name or previous messages
+                    const context = selectedConversation?.projectContext || '';
+                    const replies = await messagingAI.suggestReplies(lastMsg.content, context);
+                    setSmartReplies(replies);
+                } catch (error) {
+                    console.error('Failed to generate replies', error);
+                } finally {
+                    setIsGeneratingReplies(false);
+                }
+            } else {
+                setSmartReplies([]);
+            }
+        };
+
+        generate();
+    }, [messages, currentUserId, selectedConversation]);
+
+    const handleSummarize = async () => {
+        if (!messages.length || isSummarizing) return;
+        setIsSummarizing(true);
+        try {
+            const history = messages.map(m => `${m.senderName}: ${m.content}`).join('\n');
+            const summary = await messagingAI.summarizeConversation(history);
+            setConversationSummary(summary);
+            analytics.trackSummarization(selectedConversation?.id || '', messages.length);
+        } catch (error) {
+            console.error('Failed to summarize', error);
+        } finally {
+            setIsSummarizing(false);
+        }
+    };
+
+    const handleSendMessage = async (content?: string) => {
+        const msgContent = content || newMessage;
+        if (!msgContent.trim() || !selectedConversation || isSending) return;
 
         setIsSending(true);
         const tempId = Date.now().toString();
@@ -83,17 +133,17 @@ export function MessagingSystem({
             id: tempId,
             senderId: currentUserId,
             senderName: 'You',
-            content: newMessage,
+            content: msgContent,
             timestamp: new Date(),
             read: true,
         };
 
         setMessages(prev => [...prev, message]);
-        const contentSent = newMessage;
         setNewMessage('');
+        setSmartReplies([]); // Clear replies after sending
 
         try {
-            await onSendMessage?.(selectedConversation.id, contentSent);
+            await onSendMessage?.(selectedConversation.id, msgContent);
         } catch (error) {
             console.error('Failed to send message:', error);
             // Optionally remove the message or show error
@@ -227,11 +277,62 @@ export function MessagingSystem({
                                         </div>
                                     </div>
                                 </div>
-                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Settings" aria-label="Settings">
-                                    <MoreVertical className="w-5 h-5 text-gray-500" />
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={handleSummarize}
+                                        disabled={isSummarizing || messages.length === 0}
+                                        className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all text-[10px] font-black uppercase tracking-widest text-tv-green disabled:opacity-50 disabled:cursor-not-allowed group"
+                                        title="AI Summarize Transmission"
+                                    >
+                                        <Sparkles className={`w-3.5 h-3.5 ${isSummarizing ? 'animate-spin' : 'group-hover:scale-110 transition-transform'}`} />
+                                        {isSummarizing ? 'Processing...' : 'Summarize'}
+                                    </button>
+                                    <button className="p-2 hover:bg-white/10 rounded-lg transition-colors" title="Settings" aria-label="Settings">
+                                        <MoreVertical className="w-5 h-5 text-gray-500" />
+                                    </button>
+                                </div>
                             </div>
                         </div>
+
+                        {/* AI Summary Banner */}
+                        <AnimatePresence>
+                            {conversationSummary && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -20, height: 0 }}
+                                    animate={{ opacity: 1, y: 0, height: 'auto' }}
+                                    exit={{ opacity: 0, y: -20, height: 0 }}
+                                    className="mx-4 sm:mx-8 mt-4 overflow-hidden"
+                                >
+                                    <div className="p-4 bg-tv-green/10 border border-tv-green/20 rounded-xl relative group backdrop-blur-md">
+                                        {/* Cinematic Scanline Effect */}
+                                        <div className="absolute inset-0 pointer-events-none opacity-20 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] bg-[length:100%_2px,3px_100%]" />
+
+                                        <div className="flex items-start gap-3 relative z-10">
+                                            <div className="w-8 h-8 rounded-lg bg-tv-green/20 flex items-center justify-center flex-shrink-0 border border-tv-green/30 shadow-glow-tv-green/20">
+                                                <Sparkles className="w-4 h-4 text-tv-green" />
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-tv-green">AI Transmission Summary</h4>
+                                                    <div className="h-[1px] flex-1 bg-tv-green/20" />
+                                                </div>
+                                                <p className="text-xs text-white/90 leading-relaxed font-medium">
+                                                    {conversationSummary}
+                                                </p>
+                                            </div>
+                                            <button
+                                                onClick={() => setConversationSummary(null)}
+                                                className="p-1.5 hover:bg-tv-green/20 rounded-lg text-tv-green flex-shrink-0 transition-colors"
+                                                aria-label="Close summary"
+                                                title="Close summary"
+                                            >
+                                                <CloseIcon className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
 
                         {/* Messages */}
                         <div className="flex-1 overflow-y-auto p-4 sm:p-8 space-y-6 luxury-scroll bg-black/10">
@@ -275,6 +376,54 @@ export function MessagingSystem({
                                     </div>
                                 );
                             })}
+
+                            {/* Smart Reply Actions */}
+                            <AnimatePresence>
+                                {(smartReplies.length > 0 || isGeneratingReplies) && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 10 }}
+                                        className="flex flex-wrap justify-end gap-2 px-4 pb-4"
+                                    >
+                                        <div className="flex items-center gap-2 mb-1 w-full justify-end opacity-60">
+                                            <div className="h-[1px] w-8 bg-purple-500/30" />
+                                            <Sparkles className="w-3 h-3 text-purple-400" />
+                                            <span className="text-[9px] uppercase tracking-widest text-purple-400 font-bold">AI Response Signal</span>
+                                        </div>
+                                        {isGeneratingReplies ? (
+                                            <motion.div
+                                                animate={{ opacity: [0.4, 0.7, 0.4] }}
+                                                transition={{ duration: 1.5, repeat: Infinity }}
+                                                className="bg-purple-500/5 h-9 w-32 rounded-xl border border-purple-500/10 flex items-center justify-center"
+                                            >
+                                                <div className="flex gap-1">
+                                                    <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                                                    <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                                                    <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce" />
+                                                </div>
+                                            </motion.div>
+                                        ) : (
+                                            smartReplies.map((reply, idx) => (
+                                                <motion.button
+                                                    key={idx}
+                                                    initial={{ opacity: 0, scale: 0.9, x: 10 }}
+                                                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                                                    transition={{ delay: idx * 0.1 }}
+                                                    whileHover={{ scale: 1.05, backgroundColor: 'rgba(168, 85, 247, 0.2)' }}
+                                                    whileTap={{ scale: 0.95 }}
+                                                    onClick={() => handleSendMessage(reply)}
+                                                    className="px-4 py-2.5 bg-purple-500/10 text-purple-200 border border-purple-500/20 rounded-xl text-xs font-bold transition-all backdrop-blur-sm flex items-center gap-2 group/reply"
+                                                >
+                                                    <span className="w-1 h-1 bg-purple-400 rounded-full group-hover/reply:animate-ping" />
+                                                    {reply}
+                                                </motion.button>
+                                            ))
+                                        )}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+
                             <div ref={messagesEndRef} />
                         </div>
 
@@ -300,7 +449,7 @@ export function MessagingSystem({
                                     />
                                 </div>
                                 <button
-                                    onClick={handleSendMessage}
+                                    onClick={() => handleSendMessage()}
                                     disabled={!newMessage.trim()}
                                     className="p-3 sm:px-6 sm:py-3 bg-tv-green text-black font-black rounded-xl hover:bg-white transition-all disabled:opacity-30 disabled:cursor-not-allowed flex-shrink-0 shadow-glow-white active:scale-95"
                                 >

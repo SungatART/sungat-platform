@@ -13,10 +13,17 @@ import {
     CheckCircle,
     ArrowRight,
     ArrowLeft,
-    X
+    X,
+    ShieldCheck,
+    Settings,
+    Wand2,
+    Loader2
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { logger } from '../lib/logger';
+import { ProfileBuilderWizard } from './ProfileBuilderWizard';
+import { PortfolioMediaCenter } from './PortfolioMediaCenter';
+import { profileService } from '../services/profileService';
 
 export interface OnboardingStep {
     id: string;
@@ -104,10 +111,18 @@ const producerSteps: OnboardingStep[] = [
 ];
 
 export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWizardProps) {
-    const { user } = useAuth();
+    const { user, profile } = useAuth();
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
     const [showTutorial, setShowTutorial] = useState(true);
+    const [showAIWizard, setShowAIWizard] = useState(false);
+
+    // Profile State
+    const [fullName, setFullName] = useState(profile?.full_name || '');
+    const [companyName, setCompanyName] = useState('');
+    const [bio, setBio] = useState(profile?.bio || '');
+    const [portfolioImages, setPortfolioImages] = useState<string[]>([]);
+    const [isSaving, setIsSaving] = useState(false);
 
     const steps = userRole === 'talent' ? talentSteps : producerSteps;
     const currentStep = steps[currentStepIndex];
@@ -117,7 +132,20 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         logger.info('Onboarding started', { userRole, userId: user?.id }, 'Onboarding');
     }, [user?.id, userRole]);
 
-    const handleNext = () => {
+    const handleNext = async () => {
+        // Save data if we're on a step that provides it
+        if (currentStep.id === 'profile-basics') {
+            await saveProfileBasics();
+        }
+
+        if (currentStep.id === 'portfolio') {
+            await savePortfolio();
+        }
+
+        if (currentStep.id === 'company-info') {
+            await saveCompanyInfo();
+        }
+
         if (currentStepIndex < steps.length - 1) {
             setCompletedSteps(prev => new Set([...prev, currentStep.id]));
             setCurrentStepIndex(prev => prev + 1);
@@ -125,6 +153,58 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         } else {
             handleComplete();
         }
+    };
+
+    const saveProfileBasics = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        try {
+            await profileService.updateProfile(user.id, {
+                full_name: fullName,
+                bio: bio
+            });
+        } catch (error) {
+            logger.error('Failed to save profile basics', error, 'Onboarding');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const savePortfolio = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        try {
+            await profileService.updatePortfolio(user.id, portfolioImages);
+        } catch (error) {
+            logger.error('Failed to save portfolio', error, 'Onboarding');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const saveCompanyInfo = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        try {
+            // Update profile basics first
+            await profileService.updateProfile(user.id, {
+                full_name: fullName,
+                bio: bio
+            });
+            // Ideally we would save specific company fields to a production_houses table
+            // referencing user.id. For now, we'll store basic info in the profile.
+            // In a real implementation, call a service to create/update production_house record.
+        } catch (error) {
+            logger.error('Failed to save company info', error, 'Onboarding');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleAIComplete = (data: { bio?: string }) => {
+        if (data.bio) setBio(data.bio);
+        setShowAIWizard(false);
+        handleNext();
     };
 
     const handleBack = () => {
@@ -155,8 +235,192 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         onSkip();
     };
 
+    const renderStepContent = (stepId: string) => {
+        switch (stepId) {
+            case 'welcome':
+                return (
+                    <div className="space-y-6 text-center py-4">
+                        <div className="flex justify-center">
+                            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center border border-green-500/30">
+                                <Sparkles className="w-12 h-12 text-green-400" />
+                            </div>
+                        </div>
+                        <p className="text-gray-300 text-lg leading-relaxed">
+                            {userRole === 'talent'
+                                ? "Welcome to Pakistan's premier talent platform! We're here to help you showcase your skills and connect with Pakistan's best production houses."
+                                : "Welcome to Pakistan's premier talent platform! Reach thousands of verified actors, models, and creative professionals for your projects."}
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-8">
+                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all">
+                                <div className="text-2xl font-black text-white mb-1">10K+</div>
+                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Active Talent</div>
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all">
+                                <div className="text-2xl font-black text-white mb-1">500+</div>
+                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Productions</div>
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all col-span-2 sm:col-span-1">
+                                <div className="text-2xl font-black text-white mb-1">95%</div>
+                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Match Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+
+            case 'profile-basics':
+            case 'company-info':
+                return (
+                    <div className="space-y-6 py-2">
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">
+                                    {currentStep.id === 'company-info' ? 'Company Name' : 'Full Name'}
+                                </label>
+                                <input
+                                    type="text"
+                                    value={currentStep.id === 'company-info' ? companyName : fullName}
+                                    onChange={(e) => currentStep.id === 'company-info' ? setCompanyName(e.target.value) : setFullName(e.target.value)}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                                    placeholder={currentStep.id === 'company-info' ? "Enter production house name" : "Enter your professional name"}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">
+                                    {currentStep.id === 'company-info' ? 'Company Description' : 'Professional Bio'}
+                                </label>
+                                <textarea
+                                    value={bio}
+                                    onChange={(e) => setBio(e.target.value)}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all resize-none"
+                                    placeholder={currentStep.id === 'company-info' ? "Describe your company and services..." : "Tell us about your experience and passion..."}
+                                />
+                            </div>
+                            <div className="flex items-center gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
+                                <ShieldCheck className="w-5 h-5 text-green-400" />
+                                <span className="text-xs text-gray-400 font-medium italic">Verified profiles receive priority listing in search results.</span>
+                            </div>
+                        </div>
+                    </div>
+                );
+
+            case 'ai-assistant':
+                return (
+                    <div className="space-y-6 text-center py-8">
+                        <div className="inline-flex w-20 h-20 rounded-full bg-purple-500/10 items-center justify-center p-4 border border-purple-500/20 animate-pulse">
+                            <Wand2 className="w-10 h-10 text-purple-400" />
+                        </div>
+                        <div className="space-y-2">
+                            <h4 className="text-xl font-bold text-white uppercase italic tracking-tighter">Instant Identity Build</h4>
+                            <p className="text-gray-400 max-w-sm mx-auto text-sm leading-relaxed">
+                                Our neural engine can synthesize a professional profile from your existing resume or LinkedIn bio in seconds.
+                            </p>
+                        </div>
+                        <button
+                            onClick={() => setShowAIWizard(true)}
+                            className="bg-purple-600 hover:bg-purple-500 text-white font-black uppercase tracking-widest text-xs px-8 py-4 rounded-xl shadow-glow-purple transition-all hover:scale-105"
+                        >
+                            Launch Neural Assistant
+                        </button>
+                        <p className="text-[10px] text-gray-600 font-black uppercase tracking-[0.2em]">Powered by GPT-4 Optimization</p>
+                    </div>
+                );
+
+            case 'portfolio':
+                return (
+                    <div className="space-y-6">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <h4 className="text-lg font-black text-white italic uppercase tracking-tighter">Media Vault</h4>
+                                <p className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Upload your best captures</p>
+                            </div>
+                            <div className="px-3 py-1 bg-green-500/10 text-green-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-green-500/20">
+                                10MB Limit
+                            </div>
+                        </div>
+                        <div className="bg-black/30 p-2 rounded-2xl border border-white/10">
+                            <PortfolioMediaCenter
+                                images={portfolioImages}
+                                onImagesChange={setPortfolioImages}
+                            />
+                        </div>
+                    </div>
+                );
+
+            case 'first-project':
+                return (
+                    <div className="space-y-6 text-center py-8">
+                        <div className="inline-flex w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-600/20 items-center justify-center border border-blue-500/30">
+                            <Briefcase className="w-10 h-10 text-blue-400" />
+                        </div>
+                        <div className="space-y-2">
+                            <h4 className="text-xl font-bold text-white uppercase italic tracking-tighter">Ready to Cast?</h4>
+                            <p className="text-gray-400 max-w-sm mx-auto text-sm leading-relaxed">
+                                You can post your first casting call right after onboarding.
+                            </p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 mt-6">
+                            <div className="p-4 bg-white/5 rounded-xl border border-white/10 text-left hover:border-green-500/30 transition-all cursor-pointer">
+                                <User className="w-6 h-6 text-green-400 mb-2" />
+                                <div className="text-sm font-bold text-white">Find Talent</div>
+                                <div className="text-xs text-gray-500">Actors, Models, Crew</div>
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-xl border border-white/10 text-left hover:border-purple-500/30 transition-all cursor-pointer">
+                                <ImageIcon className="w-6 h-6 text-purple-400 mb-2" />
+                                <div className="text-sm font-bold text-white">Scout Locations</div>
+                                <div className="text-xs text-gray-500">Studios, Sets, Outdoor</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+
+            case 'preferences':
+                return (
+                    <div className="space-y-6 py-4">
+                        <div className="grid grid-cols-1 gap-4">
+                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between group hover:border-green-500/30 transition-all cursor-pointer">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
+                                        <ShieldCheck className="w-5 h-5 text-orange-400" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-white uppercase italic tracking-tight">Identity Verification</p>
+                                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest">Connect CNIC/Passport</p>
+                                    </div>
+                                </div>
+                                <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-green-500 transition-colors" />
+                            </div>
+                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between group hover:border-green-500/30 transition-all cursor-pointer">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
+                                        <Settings className="w-5 h-5 text-blue-400" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-white uppercase italic tracking-tight">OPS Alerts</p>
+                                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest">WhatsApp & Push Intel</p>
+                                    </div>
+                                </div>
+                                <input type="checkbox" defaultChecked className="w-5 h-5 rounded-lg border-white/20 bg-transparent text-green-500 focus:ring-green-500" title="Enable alerts" />
+                            </div>
+                        </div>
+                    </div>
+                );
+
+            default:
+                return <div className="text-gray-400 text-center py-12">System operational. Proceed to next frequency.</div>;
+        }
+    };
+
     return (
-        <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+            <AnimatePresence>
+                {showAIWizard && (
+                    <ProfileBuilderWizard
+                        onComplete={handleAIComplete}
+                        onClose={() => setShowAIWizard(false)}
+                        initialCategory={profile?.role === 'talent' ? 'Actor' : undefined}
+                    />
+                )}
+            </AnimatePresence>
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -205,10 +469,10 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                             >
                                 <div
                                     className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${index < currentStepIndex
-                                            ? 'bg-green-500 text-white'
-                                            : index === currentStepIndex
-                                                ? 'bg-white text-black'
-                                                : 'bg-white/10 text-gray-500'
+                                        ? 'bg-green-500 text-white'
+                                        : index === currentStepIndex
+                                            ? 'bg-white text-black'
+                                            : 'bg-white/10 text-gray-500'
                                         }`}
                                 >
                                     {index < currentStepIndex ? (
@@ -263,7 +527,7 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
 
                             {/* Step Content */}
                             <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
-                                {renderStepContent(currentStep.id, userRole)}
+                                {renderStepContent(currentStep.id)}
                             </div>
 
                             {/* Tutorial Tooltip */}
@@ -298,7 +562,7 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                     <div className="flex items-center justify-between">
                         <button
                             onClick={handleBack}
-                            disabled={currentStepIndex === 0}
+                            disabled={currentStepIndex === 0 || isSaving}
                             className="px-6 py-3 text-gray-400 hover:text-white transition-colors font-medium disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
                         >
                             <ArrowLeft className="w-4 h-4" />
@@ -309,17 +573,28 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                             {currentStep.optional && (
                                 <button
                                     onClick={handleSkipStep}
-                                    className="px-6 py-3 text-gray-400 hover:text-white transition-colors font-medium"
+                                    disabled={isSaving}
+                                    className="px-6 py-3 text-gray-400 hover:text-white transition-colors font-medium disabled:opacity-50"
                                 >
                                     Skip
                                 </button>
                             )}
                             <button
                                 onClick={handleNext}
-                                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold hover:shadow-lg hover:shadow-green-500/20 transition-all flex items-center gap-2"
+                                disabled={isSaving}
+                                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold hover:shadow-lg hover:shadow-green-500/20 transition-all flex items-center gap-2 disabled:opacity-50"
                             >
-                                {currentStepIndex === steps.length - 1 ? 'Complete' : 'Continue'}
-                                <ArrowRight className="w-4 h-4" />
+                                {isSaving ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        Saving...
+                                    </>
+                                ) : (
+                                    <>
+                                        {currentStepIndex === steps.length - 1 ? 'Complete' : 'Continue'}
+                                        <ArrowRight className="w-4 h-4" />
+                                    </>
+                                )}
                             </button>
                         </div>
                     </div>
@@ -329,119 +604,3 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
     );
 }
 
-/**
- * Render step-specific content
- */
-function renderStepContent(stepId: string, userRole: 'talent' | 'producer') {
-    switch (stepId) {
-        case 'welcome':
-            return (
-                <div className="space-y-4 text-center">
-                    <p className="text-gray-300">
-                        {userRole === 'talent'
-                            ? "Welcome to Pakistan's premier talent platform! We're here to help you showcase your skills and connect with amazing opportunities."
-                            : "Welcome to Pakistan's premier talent platform! Find the perfect talent for your next project."}
-                    </p>
-                    <div className="grid grid-cols-3 gap-4 mt-6">
-                        <div className="p-4 bg-white/5 rounded-xl">
-                            <div className="text-2xl font-bold text-green-400 mb-1">10K+</div>
-                            <div className="text-xs text-gray-400">Active Talents</div>
-                        </div>
-                        <div className="p-4 bg-white/5 rounded-xl">
-                            <div className="text-2xl font-bold text-green-400 mb-1">500+</div>
-                            <div className="text-xs text-gray-400">Productions</div>
-                        </div>
-                        <div className="p-4 bg-white/5 rounded-xl">
-                            <div className="text-2xl font-bold text-green-400 mb-1">95%</div>
-                            <div className="text-xs text-gray-400">Success Rate</div>
-                        </div>
-                    </div>
-                </div>
-            );
-
-        case 'profile-basics':
-        case 'company-info':
-            return (
-                <div className="space-y-4">
-                    <p className="text-gray-300 text-center">
-                        A complete profile gets 5x more visibility. Let's make yours stand out!
-                    </p>
-                    <div className="space-y-3">
-                        <div className="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
-                            <CheckCircle className="w-5 h-5 text-green-400" />
-                            <span className="text-sm text-gray-300">Add profile photo</span>
-                        </div>
-                        <div className="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
-                            <CheckCircle className="w-5 h-5 text-green-400" />
-                            <span className="text-sm text-gray-300">Write a compelling bio</span>
-                        </div>
-                        <div className="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
-                            <CheckCircle className="w-5 h-5 text-green-400" />
-                            <span className="text-sm text-gray-300">Add your skills</span>
-                        </div>
-                    </div>
-                </div>
-            );
-
-        case 'ai-assistant':
-            return (
-                <div className="space-y-4 text-center">
-                    <p className="text-gray-300">
-                        Our AI can help you create a professional profile in minutes by analyzing your resume or bio.
-                    </p>
-                    <div className="p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl border border-purple-500/20">
-                        <Sparkles className="w-8 h-8 text-purple-400 mx-auto mb-2" />
-                        <p className="text-sm text-purple-300">
-                            AI-powered profile building saves you time and improves your visibility by 3x!
-                        </p>
-                    </div>
-                </div>
-            );
-
-        case 'portfolio':
-        case 'first-project':
-            return (
-                <div className="space-y-4 text-center">
-                    <p className="text-gray-300">
-                        {userRole === 'talent'
-                            ? 'Showcase your best work! Profiles with portfolios get 10x more views.'
-                            : 'Post your first opportunity and start receiving applications from talented professionals.'}
-                    </p>
-                    <div className="grid grid-cols-2 gap-3">
-                        <div className="aspect-video bg-white/5 rounded-lg flex items-center justify-center">
-                            <ImageIcon className="w-8 h-8 text-gray-600" />
-                        </div>
-                        <div className="aspect-video bg-white/5 rounded-lg flex items-center justify-center">
-                            <ImageIcon className="w-8 h-8 text-gray-600" />
-                        </div>
-                    </div>
-                </div>
-            );
-
-        case 'preferences':
-            return (
-                <div className="space-y-4 text-center">
-                    <p className="text-gray-300">
-                        Customize your experience to get the most relevant opportunities.
-                    </p>
-                    <div className="space-y-2 text-left">
-                        <label className="flex items-center gap-3 p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
-                            <input type="checkbox" className="w-4 h-4 rounded border-gray-600" defaultChecked />
-                            <span className="text-sm text-gray-300">Email notifications for new opportunities</span>
-                        </label>
-                        <label className="flex items-center gap-3 p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
-                            <input type="checkbox" className="w-4 h-4 rounded border-gray-600" defaultChecked />
-                            <span className="text-sm text-gray-300">Weekly digest of matches</span>
-                        </label>
-                        <label className="flex items-center gap-3 p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors">
-                            <input type="checkbox" className="w-4 h-4 rounded border-gray-600" />
-                            <span className="text-sm text-gray-300">SMS alerts for urgent opportunities</span>
-                        </label>
-                    </div>
-                </div>
-            );
-
-        default:
-            return <div className="text-gray-400 text-center">Content for {stepId}</div>;
-    }
-}
