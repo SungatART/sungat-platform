@@ -1,4 +1,4 @@
-import{j as e,z as c,N as d,n as x,G as f}from"./ui-BNskqmsq.js";import{r as l}from"./vendor-CyBwq7db.js";import{s as b,d as o}from"./index-Dz6AhaiY.js";import"./supabase-BuonwYnQ.js";function N(){const[n,r]=l.useState([]),[m,h]=l.useState(!0),[a,i]=l.useState(null);l.useEffect(()=>{p()},[]);const p=async()=>{try{const{data:s,error:t}=await b.from("production_houses").select(`
+import{j as e,z as c,N as d,n as x,G as f}from"./ui-DfuY9dqf.js";import{r as l}from"./vendor-CyBwq7db.js";import{s as b,d as o}from"./index-B-l40woZ.js";import"./supabase-BuonwYnQ.js";function N(){const[n,r]=l.useState([]),[m,h]=l.useState(!0),[a,i]=l.useState(null);l.useEffect(()=>{p()},[]);const p=async()=>{try{const{data:s,error:t}=await b.from("production_houses").select(`
           *,
           profiles (
             city,
