@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, memo } from 'react';
 import { Briefcase, Calendar as CalendarIcon, MessageCircle, TrendingUp } from 'lucide-react';
 
 import { Application } from '../ApplicationTracker';
@@ -15,20 +15,21 @@ interface QuickStatsProps {
     setActiveTab: (tab: 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts') => void;
 }
 
-export const QuickStats: React.FC<QuickStatsProps> = ({
+export const QuickStats: React.FC<QuickStatsProps> = memo(function QuickStats({
     userType,
     displayApplications,
     displayEvents,
     conversations,
     displayCastingCalls,
     setActiveTab,
-}) => {
-    const stats = [
+}) {
+    // Memoize stats calculation to prevent recalculation on every render
+    const stats = useMemo(() => [
         { id: 'applications', label: 'Active Apps', icon: Briefcase, count: displayApplications.filter(a => ['pending', 'reviewing', 'shortlisted'].includes(a.status)).length },
         { id: 'calendar', label: 'Schedule', icon: CalendarIcon, count: displayEvents.length },
         { id: 'messages', label: 'Transmissions', icon: MessageCircle, count: conversations.reduce((sum, conv) => sum + conv.unreadCount, 0) },
         { id: 'opportunities', label: userType === 'producer' ? 'Projects' : 'Hiring Now', icon: TrendingUp, count: displayCastingCalls.length }
-    ];
+    ], [userType, displayApplications, displayEvents, conversations, displayCastingCalls]);
 
     return (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
@@ -51,4 +52,4 @@ export const QuickStats: React.FC<QuickStatsProps> = ({
             })}
         </div>
     );
-};
+});

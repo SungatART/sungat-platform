@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, X, Loader2, Image as ImageIcon, Plus } from 'lucide-react';
+import { X, Loader2, Image as ImageIcon, Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -41,9 +41,10 @@ export function PortfolioMediaCenter({ images, onImagesChange }: PortfolioMediaC
 
             const newUrls = await Promise.all(uploadPromises);
             onImagesChange([...images, ...newUrls]);
-        } catch (err: any) {
-            console.error('Upload failed:', err);
-            setError(err.message || 'Failed to upload images. Please try again.');
+        } catch (err: unknown) {
+            const error = err as Error;
+            console.error('Upload failed:', error);
+            setError(error.message || 'Failed to upload images. Please try again.');
         } finally {
             setActiveUploads(0);
         }

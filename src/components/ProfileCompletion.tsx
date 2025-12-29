@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useMemo } from 'react';
 import { CheckCircle, Circle, TrendingUp } from 'lucide-react';
+import { logger } from '../lib/logger';
 
 interface ProfileData {
     full_name?: string | null;
@@ -216,7 +217,7 @@ export function useProfileCompletion(profile: ProfileData, userType: string = 't
 function getCompletionItems(profile: ProfileData, userType: string, onEdit?: () => void) {
     const handleAction = () => {
         if (onEdit) onEdit();
-        else console.log('Edit action triggered, but no handler provided');
+        else logger.debug('Edit action triggered, but no handler provided', undefined, 'ProfileCompletion');
     };
 
     const baseItems = [

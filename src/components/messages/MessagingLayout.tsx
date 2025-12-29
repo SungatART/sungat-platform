@@ -1,12 +1,12 @@
 
-import { useEffect } from 'react';
+
 import { useMessaging } from '../../contexts/MessagingContext';
 import { ConversationList } from './ConversationList';
 import { ChatWindow } from './ChatWindow';
 import { useAuth } from '../../contexts/AuthContext';
 
 export function MessagingLayout() {
-    const { activeConversationId, setActiveConversationId } = useMessaging();
+    const { activeConversationId } = useMessaging();
     const { user } = useAuth();
 
     // Mobile responsive logic

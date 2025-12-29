@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Zap, Sparkles, TrendingUp, Info } from 'lucide-react';
 
 interface AIInsightProps {
     userType: 'talent' | 'producer';
 }
 
-export const AIInsight: React.FC<AIInsightProps> = ({ userType }) => {
+export const AIInsight: React.FC<AIInsightProps> = memo(function AIInsight({ userType }) {
     return (
         <div className="card-glass p-8 rounded-3xl border-tv-green/20 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
@@ -57,4 +57,4 @@ export const AIInsight: React.FC<AIInsightProps> = ({ userType }) => {
             </div>
         </div>
     );
-};
+});

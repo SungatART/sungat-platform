@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { messagingService } from '../services/messagingService';
+import { MessageAttachment } from '../types';
 
 interface Message {
     id: string;
@@ -44,7 +45,7 @@ interface MessagingContextType {
     setActiveConversationId: (id: string | null) => void;
     messages: Message[];
     loading: boolean;
-    sendMessage: (content: string, attachments?: any[]) => Promise<void>;
+    sendMessage: (content: string, attachments?: MessageAttachment[]) => Promise<void>;
     startConversation: (recipientId: string) => Promise<string>;
     unreadTotal: number;
 }
@@ -67,18 +68,18 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(false);
 
     // Helper to add unread counts
-    const transformConversation = useCallback((c: any): Conversation => {
-        const myParticipant = c.participants.find((p: any) => p.user.id === user?.id);
+    const transformConversation = useCallback((c: unknown): Conversation => {
+        const myParticipant = (c as Conversation).participants.find((p) => p.user.id === user?.id);
         const lastReadAt = myParticipant?.last_read_at ? new Date(myParticipant.last_read_at).getTime() : 0;
-        const lastMsgAt = c.last_message ? new Date(c.last_message.created_at).getTime() : 0;
+        const lastMsgAt = (c as Conversation).last_message ? new Date((c as Conversation).last_message!.created_at).getTime() : 0;
 
         // Unread if last message is newer AND I am not the sender
-        const isUnread = c.last_message &&
-            c.last_message.sender_id !== user?.id &&
+        const isUnread = (c as Conversation).last_message &&
+            (c as Conversation).last_message!.sender_id !== user?.id &&
             lastMsgAt > lastReadAt;
 
         return {
-            ...c,
+            ...(c as Conversation),
             unread_count: isUnread ? 1 : 0
         };
     }, [user?.id]);
@@ -190,7 +191,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
         };
     }, [user, activeConversationId, transformConversation]);
 
-    const sendMessage = async (content: string, attachments: any[] = []) => {
+    const sendMessage = async (content: string, attachments: MessageAttachment[] = []) => {
         if (!user || !activeConversationId) return;
 
         await messagingService.sendMessage(activeConversationId, user.id, content, attachments);

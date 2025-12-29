@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Search, ArrowRight } from 'lucide-react';
 import { Application } from '../ApplicationTracker';
 
@@ -9,12 +9,12 @@ interface ActivityFeedProps {
     setSelectedApplication: (app: Application) => void;
 }
 
-export const ActivityFeed: React.FC<ActivityFeedProps> = ({
+export const ActivityFeed: React.FC<ActivityFeedProps> = memo(function ActivityFeed({
     userType,
     filteredApps,
     setActiveTab,
     setSelectedApplication,
-}) => {
+}) {
     return (
         <div className="card-glass p-8 rounded-3xl border-white/5 group">
             <div className="flex items-center justify-between mb-8">
@@ -60,4 +60,4 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = ({
             </div>
         </div>
     );
-};
+});

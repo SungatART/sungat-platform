@@ -1,5 +1,8 @@
-// OpenAI integration removed for security - client-side heuristics used instead
-// These functions provide "magical" experience without backend API costs
+// Enhanced AI integration with fallback to client-side heuristics
+// Uses new AI service layer when API key is available, otherwise uses heuristics
+
+import { profileAI } from "./ai/profileAI";
+import { logger } from "./logger";
 
 interface ParsedProfile {
   bio: string;
@@ -15,7 +18,21 @@ export async function enhanceBio(
   category: string,
   skills: string[]
 ): Promise<string> {
-  // Simulate AI thinking time
+  // Try AI service first
+  try {
+    const enhanced = await profileAI.generateBio(
+      { skills, name: undefined },
+      { tone: "professional" }
+    );
+
+    if (enhanced && enhanced.length > 20) {
+      return enhanced;
+    }
+  } catch (error) {
+    logger.warn("AI bio generation failed, using fallback", { error }, "AI");
+  }
+
+  // Fallback to heuristic approach
   await new Promise((resolve) => setTimeout(resolve, 1500));
 
   const skillsList = skills.slice(0, 5).join(", ");
@@ -33,7 +50,24 @@ export async function enhanceBio(
 }
 
 export async function parseResumeText(text: string): Promise<ParsedProfile> {
-  // Simulate processing time
+  // Try AI service first
+  try {
+    const parsed = await profileAI.parseResume(text);
+
+    // Convert to expected format
+    return {
+      bio: parsed.bio || "",
+      email: parsed.email,
+      phone: parsed.phone,
+      skills: parsed.skills || [],
+      experience_years: parsed.experience_years || 0,
+      languages: parsed.languages || [],
+    };
+  } catch (error) {
+    logger.warn("AI resume parsing failed, using fallback", { error }, "AI");
+  }
+
+  // Fallback to heuristic parsing
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
   const emailRegex = /([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9._-]+)/gi;

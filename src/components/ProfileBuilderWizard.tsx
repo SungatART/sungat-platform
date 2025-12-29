@@ -1,10 +1,18 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, FileText, ChevronRight, Check, Wand2, ArrowRight } from 'lucide-react';
+import { Sparkles, FileText, Check, Wand2, ArrowRight } from 'lucide-react';
 import { parseResumeText, suggestSkills } from '../lib/ai';
 
+interface AnalyzedData {
+    email?: string;
+    phone?: string;
+    experience_years?: number;
+    skills: string[];
+    bio?: string;
+}
+
 interface ProfileBuilderWizardProps {
-    onComplete: (data: any) => void;
+    onComplete: (data: AnalyzedData) => void;
     onClose: () => void;
     initialCategory?: string;
 }
@@ -12,7 +20,7 @@ interface ProfileBuilderWizardProps {
 export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: ProfileBuilderWizardProps) {
     const [step, setStep] = useState<'upload' | 'analyzing' | 'review'>('upload');
     const [resumeText, setResumeText] = useState('');
-    const [analyzedData, setAnalyzedData] = useState<any>(null);
+    const [analyzedData, setAnalyzedData] = useState<AnalyzedData | null>(null);
     const [suggestedSkills, setSuggestedSkills] = useState<string[]>([]);
     const [selectedCategory, setSelectedCategory] = useState(initialCategory || '');
 
@@ -41,6 +49,8 @@ export function ProfileBuilderWizard({ onComplete, onClose, initialCategory }: P
     };
 
     const handleApply = () => {
+        if (!analyzedData) return;
+
         // Merge parsed data with selected suggested skills
         // For now, we just pass the parsed data + any user-selected extra skills logic if we added it
         onComplete({

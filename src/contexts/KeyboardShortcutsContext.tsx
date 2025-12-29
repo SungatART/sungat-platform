@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
+import { logger } from '../lib/logger';
 
 type KeyboardShortcut = {
     key: string;
@@ -256,7 +257,7 @@ export function useCommonShortcuts({
         description: 'Previous',
         action: () => {
             // Implement navigation logic
-            console.log('Navigate previous');
+            logger.debug('Navigate previous', undefined, 'KeyboardShortcuts');
         },
     });
 
@@ -265,7 +266,7 @@ export function useCommonShortcuts({
         description: 'Next',
         action: () => {
             // Implement navigation logic
-            console.log('Navigate next');
+            logger.debug('Navigate next', undefined, 'KeyboardShortcuts');
         },
     });
 }

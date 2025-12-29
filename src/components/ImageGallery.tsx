@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, memo } from 'react';
 import { X, ChevronLeft, ChevronRight, Download, Share2, ZoomIn, ZoomOut } from 'lucide-react';
+import { logger } from '../lib/logger';
 
 interface ImageGalleryProps {
     images: string[];
@@ -8,10 +9,11 @@ interface ImageGalleryProps {
     title?: string;
 }
 
-export function ImageGallery({ images, initialIndex = 0, onClose, title }: ImageGalleryProps) {
+export const ImageGallery = memo(function ImageGallery({ images, initialIndex = 0, onClose, title }: ImageGalleryProps) {
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [zoom, setZoom] = useState(1);
 
+    // Memoize navigation handlers
     const goToPrevious = useCallback(() => {
         setCurrentIndex(prev => (prev === 0 ? images.length - 1 : prev - 1));
         setZoom(1);
@@ -44,7 +46,7 @@ export function ImageGallery({ images, initialIndex = 0, onClose, title }: Image
                     url: images[currentIndex],
                 });
             } catch {
-                console.log('Share cancelled');
+                logger.debug('Share cancelled', undefined, 'ImageGallery');
             }
         }
     };
@@ -166,4 +168,4 @@ export function ImageGallery({ images, initialIndex = 0, onClose, title }: Image
             />
         </div>
     );
-}
+});

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 import { CalendarEvent } from '../Calendar';
 
@@ -8,11 +8,11 @@ interface SchedulePanelProps {
     setSelectedEvent: (event: CalendarEvent) => void;
 }
 
-export const SchedulePanel: React.FC<SchedulePanelProps> = ({
+export const SchedulePanel: React.FC<SchedulePanelProps> = memo(function SchedulePanel({
     filteredEvents,
     setActiveTab,
     setSelectedEvent,
-}) => {
+}) {
     return (
         <div className="card-glass p-6 rounded-2xl border border-white/10 hover:border-white/20 transition-all">
             <div className="flex items-center justify-between mb-4">
@@ -48,4 +48,4 @@ export const SchedulePanel: React.FC<SchedulePanelProps> = ({
             </div>
         </div>
     );
-};
+});

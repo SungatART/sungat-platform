@@ -2,8 +2,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Paperclip } from 'lucide-react';
 
+import { MessageAttachment } from '../../types';
+
 interface MessageInputProps {
-    onSendMessage: (content: string, attachments?: any[]) => Promise<void>;
+    onSendMessage: (content: string, attachments?: MessageAttachment[]) => Promise<void>;
     disabled?: boolean;
 }
 
@@ -73,8 +75,8 @@ export function MessageInput({ onSendMessage, disabled }: MessageInputProps) {
                     disabled={!message.trim() || disabled || isSending}
                     aria-label="Send message"
                     className={`p-2 rounded-full transition-all duration-200 ${message.trim() && !isSending
-                            ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:scale-105 active:scale-95'
-                            : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                        ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:scale-105 active:scale-95'
+                        : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                         }`}
                 >
                     <Send className="w-5 h-5" />

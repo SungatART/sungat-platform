@@ -60,6 +60,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
     navItems.push(
       { id: 'dashboard', label: t('nav.dashboard') },
       { id: 'profiles', label: t('nav.profile') },
+      { id: 'community', label: 'Community' },
       { id: 'messages', label: 'Messages' }
     );
   }

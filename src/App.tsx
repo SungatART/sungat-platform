@@ -5,6 +5,7 @@ import { KeyboardShortcutsProvider, useCommonShortcuts } from './contexts/Keyboa
 import { ToastProvider } from './contexts/ToastContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { MessagingProvider } from './contexts/MessagingContext';
+import { CommunityProvider } from './contexts/CommunityContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
@@ -27,6 +28,7 @@ const OpportunitiesPage = lazy(() => import('./components/OpportunitiesPage').th
 const ProfileDashboard = lazy(() => import('./components/ProfileDashboard').then(m => ({ default: m.ProfileDashboard })));
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 const MessagingLayout = lazy(() => import('./components/messages/MessagingLayout').then(m => ({ default: m.MessagingLayout })));
+const CommunityFeed = lazy(() => import('./components/CommunityFeed').then(m => ({ default: m.CommunityFeed })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
 const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ default: m.CareersPage })));
@@ -69,7 +71,7 @@ function AppContent() {
     }
 
     // Protected Route Check
-    const protectedViews = ['dashboard', 'profiles', 'messages'];
+    const protectedViews = ['dashboard', 'profiles', 'messages', 'community'];
     if (protectedViews.includes(currentView) && !user) {
       setShowAuthModal(true);
     }
@@ -89,7 +91,7 @@ function AppContent() {
     }
 
     // Protected Routes Logic
-    const protectedViews = ['dashboard', 'profiles', 'messages'];
+    const protectedViews = ['dashboard', 'profiles', 'messages', 'community'];
     if (protectedViews.includes(currentView)) {
       if (!user) {
         return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
@@ -135,6 +137,8 @@ function AppContent() {
       }
       case 'messages':
         return <MessagingLayout />;
+      case 'community':
+        return <CommunityFeed />;
       case '404':
         return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
       default:
@@ -202,7 +206,9 @@ function App() {
             <ToastProvider>
               <NotificationProvider>
                 <MessagingProvider>
-                  <AppContent />
+                  <CommunityProvider>
+                    <AppContent />
+                  </CommunityProvider>
                 </MessagingProvider>
               </NotificationProvider>
             </ToastProvider>

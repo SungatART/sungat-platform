@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { ShieldCheck, ArrowRight, Trophy } from 'lucide-react';
 import { BorderBeam } from '../BorderBeam';
 
@@ -12,13 +12,13 @@ interface WelcomeBannerProps {
     setIsIdentityModalOpen: (open: boolean) => void;
 }
 
-export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
+export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function WelcomeBanner({
     userType,
     userName,
     profile,
     profileReadyScore,
     setIsIdentityModalOpen,
-}) => {
+}) {
     return (
         <div className="card-glass p-8 sm:p-12 rounded-3xl border-white/5 overflow-hidden relative group">
             <BorderBeam size={400} duration={20} colorFrom="#22c55e" colorTo="#ffffff" />
@@ -100,4 +100,4 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = ({
             </div>
         </div>
     );
-};
+});

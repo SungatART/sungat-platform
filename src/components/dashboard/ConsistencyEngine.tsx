@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Flame, Trophy, Award } from 'lucide-react';
 import { BorderBeam } from '../BorderBeam';
 
@@ -11,7 +11,7 @@ interface ConsistencyEngineProps {
     };
 }
 
-export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = ({ streak }) => {
+export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = memo(function ConsistencyEngine({ streak }) {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
             {/* Consistency Streak Tracker */}
@@ -98,4 +98,4 @@ export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = ({ streak }) 
             </div>
         </div>
     );
-};
+});

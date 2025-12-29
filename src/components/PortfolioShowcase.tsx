@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback, memo } from 'react';
 import { Share2, Eye } from 'lucide-react';
 import { GridLayout, MasonryLayout, CarouselLayout, MagazineLayout, LayoutSelector } from './PortfolioLayouts';
 import { ImageGallery } from './ImageGallery';
+import { logger } from '../lib/logger';
 
 export interface PortfolioImage {
     id?: string;
@@ -30,7 +31,7 @@ interface PortfolioShowcaseProps {
     enableAnalytics?: boolean;
 }
 
-export function PortfolioShowcase({
+export const PortfolioShowcase = memo(function PortfolioShowcase({
     images,
     layout = 'grid',
     theme = { style: 'light' },
@@ -46,32 +47,37 @@ export function PortfolioShowcase({
     const [galleryStartIndex, setGalleryStartIndex] = useState(0);
     const [viewCount, setViewCount] = useState(0);
 
-    // Sort images by order if specified
-    const sortedImages = [...images].sort((a, b) => {
-        if (a.order !== undefined && b.order !== undefined) {
-            return a.order - b.order;
-        }
-        return 0;
-    });
+    // Memoize sorted images to prevent re-sorting on every render
+    const sortedImages = useMemo(() =>
+        [...images].sort((a, b) => {
+            if (a.order !== undefined && b.order !== undefined) {
+                return a.order - b.order;
+            }
+            return 0;
+        }),
+        [images]
+    );
 
-    const handleImageClick = (index: number) => {
+    // Memoize image click handler
+    const handleImageClick = useCallback((index: number) => {
         setGalleryStartIndex(index);
         setShowGallery(true);
 
         // Track analytics
         if (enableAnalytics) {
             setViewCount(prev => prev + 1);
-            // In production, send to analytics service
-            console.log('Portfolio image viewed:', { index, image: sortedImages[index] });
+            logger.action('Portfolio image viewed', { index, image: sortedImages[index] }, 'PortfolioShowcase');
         }
-    };
+    }, [enableAnalytics, sortedImages]);
 
-    const handleLayoutChange = (newLayout: 'grid' | 'masonry' | 'carousel' | 'magazine') => {
+    // Memoize layout change handler
+    const handleLayoutChange = useCallback((newLayout: 'grid' | 'masonry' | 'carousel' | 'magazine') => {
         setCurrentLayout(newLayout);
         onLayoutChange?.(newLayout);
-    };
+    }, [onLayoutChange]);
 
-    const handleShare = async () => {
+    // Memoize share handler
+    const handleShare = useCallback(async () => {
         if (navigator.share) {
             try {
                 await navigator.share({
@@ -80,14 +86,14 @@ export function PortfolioShowcase({
                     url: window.location.href,
                 });
             } catch (err) {
-                console.log('Share cancelled or failed:', err);
+                logger.debug('Share cancelled or failed', err, 'PortfolioShowcase');
             }
         } else {
             // Fallback: copy link to clipboard
             navigator.clipboard.writeText(window.location.href);
             alert('Portfolio link copied to clipboard!');
         }
-    };
+    }, [talentName, talentCategory]);
 
     if (images.length === 0) {
         return (
@@ -215,7 +221,7 @@ export function PortfolioShowcase({
             )}
         </div>
     );
-}
+});
 
 // Portfolio Preview Card Component (for talent listings)
 export function PortfolioPreviewCard({

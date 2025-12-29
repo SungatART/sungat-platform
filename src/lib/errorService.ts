@@ -3,6 +3,8 @@
  * This implements a fallback for centralized log management (e.g. Sentry/LogRocket style)
  */
 
+import { logger } from "./logger";
+
 interface ErrorMetrics {
   error: Error;
   errorInfo?: React.ErrorInfo;
@@ -26,10 +28,8 @@ export const logErrorToService = async (
     userAgent: navigator.userAgent,
   };
 
-  // Log to console for development verification
-  console.log("--- REMOTE ERROR LOG ---");
-  console.log(metrics);
-  console.log("------------------------");
+  // Log error with structured logging
+  logger.error("Remote error logged", metrics, componentName || "ErrorService");
 
   // Logic: In a real app, this would be an API call to a logging endpoint
   // fetch('/api/logs/error', { method: 'POST', body: JSON.stringify(metrics) });

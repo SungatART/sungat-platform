@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { dashboardService, AgencyTask } from '../services/dashboardService';
+import { logger } from '../lib/logger';
 import {
     Calendar as CalendarIcon,
     Briefcase,
@@ -229,7 +230,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                 const convsData = results[5].status === 'fulfilled' ? results[5].value : [];
 
                 if (results.some(r => r.status === 'rejected')) {
-                    console.warn('Some dashboard data points failed to sync:', results.filter(r => r.status === 'rejected'));
+                    logger.warn('Some dashboard data points failed to sync', results.filter(r => r.status === 'rejected'), 'Dashboard');
                 }
 
                 // Map DB Casting Calls to UI Casting Calls
@@ -366,7 +367,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
                 // Update streak on every login/dashboard visit
                 dashboardService.updateStreak(user.id);
             } catch (error) {
-                console.error('Critical Dashboard sync error:', error);
+                logger.error('Critical Dashboard sync error', error, 'Dashboard');
             } finally {
                 setLoading(false);
             }
@@ -391,7 +392,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
             setNewTaskTitle('');
             setIsAddTaskModalOpen(false);
         } catch (error) {
-            console.error('Failed to add task:', error);
+            logger.error('Failed to add task', error, 'Dashboard');
         }
     };
 
@@ -434,7 +435,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
             app.id === appId ? { ...app, status } : app
         ));
         // In a real app, this would trigger a notification to the talent
-        console.log(`Application ${appId} status updated to ${status}`);
+        logger.action('Application status updated', { appId, status }, 'Dashboard');
     };
 
     const handleAddEvent = (eventData: Omit<CalendarEvent, 'id'>) => {
@@ -493,7 +494,7 @@ export function Dashboard({ userType, userName }: DashboardProps) {
     })();
 
     const handleMessage = (recipientId: string, context?: string) => {
-        console.log(`Starting message with ${recipientId} regarding ${context}`);
+        logger.action('Starting message', { recipientId, context }, 'Dashboard');
         setActiveTab('messages');
         // In a real app, this would set the active conversation
     };
