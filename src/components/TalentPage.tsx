@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Filter, Star, MapPin, User, Calendar, Image as ImageIcon, Briefcase, Zap, X } from 'lucide-react';
+import { useEffect, useState, useMemo, memo } from 'react';
+import { Filter, Star, MapPin, User, Calendar, Image as ImageIcon, X, Sparkles, ChevronRight, Search, Info } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { mockTalents } from '../data/mockData';
-import { NoTalent, NoResultsFound } from './EmptyState';
+import { NoResultsFound } from './EmptyState';
 import { ImageGallery } from './ImageGallery';
-import { SkeletonTalentCard } from './Skeleton';
 import { AdvancedSearch, SearchFilters } from './AdvancedSearch';
+import { logger } from '../lib/logger';
 import { Spotlight } from './Spotlight';
+import { useToast } from '../contexts/ToastContext';
 
 interface TalentProfile {
   id: string;
@@ -29,9 +31,8 @@ interface TalentProfile {
   };
 }
 
-export function TalentPage() {
+export const TalentPage = memo(function TalentPage() {
   const [talents, setTalents] = useState<TalentProfile[]>([]);
-  const [filteredTalents, setFilteredTalents] = useState<TalentProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedTalent, setSelectedTalent] = useState<TalentProfile | null>(null);
@@ -39,6 +40,7 @@ export function TalentPage() {
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [showGallery, setShowGallery] = useState(false);
   const { user } = useAuth();
+  const { showSuccess, showError, showWarning } = useToast();
 
   const categories = [
     { id: 'all', label: 'All Talent' },
@@ -54,15 +56,13 @@ export function TalentPage() {
     fetchTalents();
   }, []);
 
-  useEffect(() => {
-    let filtered = talents;
+  const filteredTalents = useMemo(() => {
+    let filtered = [...talents];
 
-    // Filter by Category
     if (selectedCategory !== 'all') {
       filtered = filtered.filter(t => t.category === selectedCategory);
     }
 
-    // Advanced Filters
     if (searchFilters.query) {
       const query = searchFilters.query.toLowerCase();
       filtered = filtered.filter(t =>
@@ -78,26 +78,23 @@ export function TalentPage() {
     }
 
     if (searchFilters.skills && searchFilters.skills.length > 0) {
-      filtered = filtered.filter(t =>
-        searchFilters.skills.every((s: string) => t.skills.includes(s))
-      );
+      filtered = filtered.filter(t => {
+        const skills = searchFilters.skills || [];
+        return skills.every((s: string) => t.skills.includes(s));
+      });
     }
 
-    if (searchFilters.rating) {
-      filtered = filtered.filter(t => (t.rating || 0) >= searchFilters.rating);
+    if (searchFilters.rating !== undefined) {
+      filtered = filtered.filter(t => (t.rating || 0) >= (searchFilters.rating || 0));
     }
 
-    // Sorting
     if (searchFilters.sortBy === 'rating') {
       filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
     } else if (searchFilters.sortBy === 'price') {
       filtered.sort((a, b) => (a.daily_rate || 0) - (b.daily_rate || 0));
-    } else if (searchFilters.sortBy === 'recent') {
-      // Assuming created_at or just reliable ID sort for now if no date field explicit in interface (mock has it?)
-      // The fetch already sorts by created_at desc, so default is recent.
     }
 
-    setFilteredTalents(filtered);
+    return filtered;
   }, [selectedCategory, searchFilters, talents]);
 
   const fetchTalents = async () => {
@@ -117,24 +114,19 @@ export function TalentPage() {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.warn('Supabase error, using mock data:', error.message);
+        logger.warn('Supabase error, using mock data:', error.message, 'TalentPage');
         setTalents(mockTalents);
-        setFilteredTalents(mockTalents);
         return;
       }
 
       if (!data || data.length === 0) {
         setTalents(mockTalents);
-        setFilteredTalents(mockTalents);
       } else {
         setTalents(data);
-        setFilteredTalents(data);
       }
     } catch (error) {
-      console.error('Error fetching talents:', error);
-      // Fallback to mock data on catastrophic failure too
+      logger.error('Error fetching talents:', error, 'TalentPage');
       setTalents(mockTalents);
-      setFilteredTalents(mockTalents);
     } finally {
       setLoading(false);
     }
@@ -142,14 +134,11 @@ export function TalentPage() {
 
   const handleBooking = async (talentId: string) => {
     if (!user) {
-      alert('Please sign in to book talent');
+      showWarning('Please sign in to book talent');
       return;
     }
-
     const startDate = prompt('Enter start date (YYYY-MM-DD):');
     const endDate = prompt('Enter end date (YYYY-MM-DD):');
-    const message = prompt('Add a message (optional):');
-
     if (!startDate || !endDate) return;
 
     try {
@@ -158,95 +147,159 @@ export function TalentPage() {
         talent_id: talentId,
         start_date: startDate,
         end_date: endDate,
-        message: message || null,
         status: 'pending',
       });
-
-      if (error) throw error;
-      alert('Booking request sent successfully!');
-      setSelectedTalent(null);
+      if (!error) {
+        showSuccess('Booking request sent successfully!');
+        setSelectedTalent(null);
+      } else {
+        throw error;
+      }
     } catch (error) {
-      console.error('Error creating booking:', error);
-      alert('Failed to create booking. Please try again.');
+      logger.error('Error creating booking:', error);
+      showError('Failed to create booking.');
+    }
+  };
+
+  const availableSkills = useMemo(() =>
+    Array.from(new Set(talents.flatMap(t => t.skills))).slice(0, 15),
+    [talents]
+  );
+  const availableLocations = useMemo(() =>
+    Array.from(new Set(talents.map(t => t.profiles.city).filter(Boolean) as string[])),
+    [talents]
+  );
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.05 } }
+  };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 30, scale: 0.95 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1] as [number, number, number, number]
+      }
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-void font-body">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16 mt-20">
-          <div className="mb-10 animate-pulse">
-            <div className="h-12 w-3/4 bg-white/5 rounded-3xl mb-6"></div>
-            <div className="h-8 w-1/2 bg-white/5 rounded-2xl mb-12"></div>
-            <div className="flex gap-4">
-              <div className="h-10 w-32 bg-white/5 rounded-full"></div>
-              <div className="h-10 w-32 bg-white/5 rounded-full"></div>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <SkeletonTalentCard key={i} />
-            ))}
-          </div>
+      <div className="min-h-screen bg-transparent pt-32 px-4 pb-24 flex items-center justify-center">
+        <div className="text-center">
+          <motion.div
+            animate={{
+              rotate: 360,
+              borderTopColor: ["#D4AF37", "#FFFFFF", "#D4AF37"]
+            }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+            className="w-16 h-16 border-4 border-white/5 border-t-brand-gold rounded-full mx-auto mb-6"
+          />
+          <p className="text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] animate-pulse">Loading talent database...</p>
         </div>
       </div>
     );
   }
 
-  // Derive available filters
-  const availableSkills = Array.from(new Set(talents.flatMap(t => t.skills))).slice(0, 15);
-  const availableLocations = Array.from(new Set(talents.map(t => t.profiles.city).filter(Boolean) as string[]));
-
   return (
-    <div className="min-h-screen bg-void font-body relative overflow-hidden">
-      {/* Background */}
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1000} color="rgba(34, 197, 94, 0.05)">
+    <div className="min-h-screen bg-transparent pt-32 pb-24 font-body text-white relative overflow-hidden">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
         <div />
       </Spotlight>
-      <div className="absolute inset-0 pattern-grid-white opacity-[0.02] pointer-events-none"></div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16 relative z-10">
-        {/* Header & Search */}
-        <div className="mb-12">
-          <div className="flex flex-col gap-6 mb-10">
-            <div className="flex items-center gap-3">
-              <div className="p-3 bg-white/5 rounded-2xl border border-white/10">
-                <Briefcase className="w-6 h-6 text-tv-green" />
+      {/* Background Ornaments */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden select-none">
+        <div className="absolute top-[10%] left-[-10%] w-[50%] h-[50%] bg-brand-gold/5 blur-[120px] rounded-full" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-zinc-900 blur-[100px] rounded-full" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+        {/* Header Section */}
+        <div className="mb-24 text-center md:text-left">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-8 shadow-2xl"
+          >
+            <Sparkles className="w-3 h-3 text-brand-gold animate-pulse" />
+            <span className="text-gray-400 font-black uppercase tracking-[0.2em] text-[10px] italic">Verified Professionals</span>
+          </motion.div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div className="max-w-4xl">
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="text-6xl md:text-8xl lg:text-[10rem] font-black mb-10 tracking-tighter leading-[0.8] uppercase"
+              >
+                Talent <br />
+                <span className="text-brand-gold italic">Directory</span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.1 }}
+                className="text-xl md:text-2xl text-gray-500 max-w-2xl font-medium leading-relaxed uppercase tracking-tight"
+              >
+                Connect with the industry's elite professionals.
+                <span className="text-white italic"> A curated database of excellence in Pakistani media.</span>
+              </motion.p>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[3rem] shadow-3xl"
+            >
+              <div className="w-16 h-16 bg-brand-gold rounded-[1.5rem] flex items-center justify-center shadow-2xl shadow-brand-gold/20">
+                <User className="w-8 h-8 text-black" />
               </div>
               <div>
-                <h1 className="text-4xl md:text-5xl font-display font-black text-white italic tracking-tighter uppercase relative inline-block">
-                  Access Talent
-                  <div className="absolute -bottom-2 left-0 w-full h-1 bg-tv-green transform skew-x-[-15deg]"></div>
-                </h1>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-700 mb-1">ACTIVE ROSTER</div>
+                <div className="text-3xl font-black text-white uppercase italic tracking-tighter">{talents.length}+ Verified</div>
               </div>
-            </div>
-            <p className="text-script text-lg max-w-2xl leading-relaxed">
-              Connect with the industry's most elite professionals. Filter by skill, location, and rating to find your perfect cast and crew.
-            </p>
+            </motion.div>
           </div>
-
-          <AdvancedSearch
-            onSearch={setSearchFilters}
-            availableSkills={availableSkills}
-            availableLocations={availableLocations}
-            placeholder="Search by name, production, or skill..."
-          />
         </div>
 
-        {/* Categories */}
-        <div className="mb-10 relative">
-          <div className="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide snap-x luxury-scroll -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div className="flex items-center gap-2 px-4 py-2 bg-white/5 rounded-xl border border-white/10 text-xs font-black uppercase tracking-widest text-gray-400 whitespace-nowrap">
-              <Filter className="w-3.5 h-3.5" />
-              <span>Filter By Role</span>
+        {/* Global Controls */}
+        <div className="mb-20 space-y-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-4 rounded-[3rem] shadow-3xl relative overflow-hidden group"
+          >
+            <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
+              <Search className="w-32 h-32 text-white" />
+            </div>
+            <AdvancedSearch
+              onSearch={setSearchFilters}
+              availableSkills={availableSkills}
+              availableLocations={availableLocations}
+              placeholder="Search talent by name or skill..."
+            />
+          </motion.div>
+
+          <div className="flex items-center gap-3 overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-3 px-6 py-4 bg-zinc-950/60 backdrop-blur-3xl text-gray-400 border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic">
+              <Filter className="w-4 h-4 text-brand-gold" />
+              <span>FILTERS</span>
             </div>
             {categories.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id)}
-                className={`px-5 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-[0.15em] transition-all duration-300 whitespace-nowrap snap-start border ${selectedCategory === category.id
-                  ? 'bg-white text-black border-white shadow-glow-white translate-y-[-2px]'
-                  : 'bg-white/5 text-gray-500 border-white/5 hover:border-white/20 hover:text-white'
+                className={`px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] transition-all duration-700 whitespace-nowrap border italic ${selectedCategory === category.id
+                  ? 'bg-brand-gold text-black border-brand-gold shadow-2xl shadow-brand-gold/20'
+                  : 'bg-black/40 text-gray-600 border-white/5 hover:border-brand-gold/30 hover:text-brand-gold'
                   }`}
               >
                 {category.label}
@@ -255,231 +308,246 @@ export function TalentPage() {
           </div>
         </div>
 
-
-
-        {talents.length === 0 ? (
-          <NoTalent />
-        ) : filteredTalents.length === 0 ? (
-          <NoResultsFound onClear={() => setSelectedCategory('all')} />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredTalents.map((talent) => (
-              <div
-                key={talent.id}
-                className="group bg-white/5 rounded-3xl border border-white/5 hover:border-tv-green/30 transition-all duration-500 overflow-hidden cursor-pointer relative hover:transform hover:scale-[1.02] shadow-lg hover:shadow-tv-green/10"
-                onClick={() => setSelectedTalent(talent)}
-              >
-                <div className="aspect-[3/4] bg-white/5 relative overflow-hidden">
-                  {talent.portfolio_images[0] ? (
-                    <img
-                      src={talent.portfolio_images[0]}
-                      alt={talent.profiles.full_name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-white/5">
-                      <User className="w-16 h-16 text-white/20" />
-                    </div>
-                  )}
-                  {talent.featured && (
-                    <div className="absolute top-3 right-3 bg-tv-green text-black px-3 py-1 rounded-full flex items-center gap-1 text-[10px] font-black uppercase tracking-widest shadow-glow-tv-green">
-                      <Star className="w-3 h-3 fill-black" />
-                      <span>Elite</span>
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-void via-void/50 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-300"></div>
-                </div>
-
-                <div className="absolute bottom-0 left-0 w-full p-6">
-                  <div className="transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-[9px] font-black text-black bg-white/90 backdrop-blur px-2 py-0.5 rounded uppercase tracking-wider">
-                        {talent.category.replace('_', ' ')}
-                      </span>
-                      {talent.experience_years && (
-                        <span className="text-[9px] font-bold text-tv-green uppercase tracking-wider">
-                          {talent.experience_years}Y Exp
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-display font-black text-xl text-white mb-1 group-hover:text-tv-green transition-colors">
-                      {talent.profiles.full_name}
-                    </h3>
-
-                    {talent.profiles.city && (
-                      <div className="flex items-center gap-1.5 text-gray-400 mb-4">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span className="text-xs font-bold uppercase tracking-wide">{talent.profiles.city}</span>
+        {/* Results Grid */}
+        <AnimatePresence mode="wait">
+          {filteredTalents.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="text-center py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-3xl"
+            >
+              <NoResultsFound onClear={() => setSelectedCategory('all')} />
+            </motion.div>
+          ) : (
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10"
+            >
+              {filteredTalents.map((talent) => (
+                <motion.div
+                  key={talent.id}
+                  variants={cardVariants}
+                  whileHover={{ y: -10 }}
+                  className="group relative bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 overflow-hidden cursor-pointer shadow-3xl"
+                  onClick={() => setSelectedTalent(talent)}
+                >
+                  <div className="aspect-[4/5] relative overflow-hidden">
+                    {talent.portfolio_images[0] ? (
+                      <img
+                        src={talent.portfolio_images[0]}
+                        alt={talent.profiles.full_name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110 group-hover:grayscale-0 grayscale opacity-70 group-hover:opacity-100"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-zinc-900/50">
+                        <User className="w-20 h-20 text-white/5" />
                       </div>
                     )}
 
-                    <div className="flex flex-wrap gap-1.5 mb-0 h-0 group-hover:h-auto overflow-hidden group-hover:mb-4 opacity-0 group-hover:opacity-100 transition-all duration-500">
+                    {talent.featured && (
+                      <div className="absolute top-6 right-6 bg-brand-gold text-black px-4 py-1.5 rounded-full flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.2em] shadow-2xl italic">
+                        <Star className="w-3 h-3 fill-black" />
+                        ELITE
+                      </div>
+                    )}
+
+                    <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700 group-hover:opacity-100"></div>
+
+                    <div className="absolute bottom-10 left-10 right-10">
+                      <div className="flex items-center gap-3 mb-4">
+                        <span className="text-[8px] font-black text-black bg-brand-gold px-2.5 py-1 rounded-lg uppercase tracking-[0.2em] italic">
+                          {talent.category.replace('_', ' ')}
+                        </span>
+                        <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest italic group-hover:text-white/60 transition-colors">
+                          {talent.experience_years}Y EXPERIENCE
+                        </span>
+                      </div>
+                      <h3 className="text-3xl font-black text-white leading-[0.9] tracking-tighter uppercase group-hover:text-brand-gold transition-colors duration-500 mb-3">
+                        {talent.profiles.full_name}
+                      </h3>
+                      <div className="flex items-center gap-2 text-[10px] text-gray-600 font-black tracking-widest uppercase italic group-hover:text-gray-400">
+                        <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+                        {talent.profiles.city || 'Regional'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Hover Details Expansion */}
+                  <div className="px-10 pb-10 pt-0 h-0 group-hover:h-auto overflow-hidden opacity-0 group-hover:opacity-100 transition-all duration-700">
+                    <div className="flex flex-wrap gap-2 mb-8">
                       {talent.skills.slice(0, 3).map((skill, idx) => (
-                        <span key={idx} className="px-2 py-0.5 bg-white/10 text-white/80 text-[9px] font-bold uppercase tracking-wider rounded border border-white/10">
+                        <span key={idx} className="text-[9px] font-black text-gray-600 uppercase tracking-[0.2em] border border-white/5 px-3 py-1.5 rounded-xl group-hover:border-brand-gold/20 group-hover:text-white transition-all">
                           {skill}
                         </span>
                       ))}
                     </div>
-
-                    <div className="flex items-center justify-between pt-4 border-t border-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
-                      <div>
-                        <p className="text-[8px] font-black text-gray-500 uppercase tracking-widest">Rate</p>
-                        <p className="text-sm font-black text-white">PKR {talent.daily_rate?.toLocaleString()}</p>
+                    <div className="flex items-center justify-between pt-8 border-t border-white/5">
+                      <div className="flex flex-col">
+                        <span className="text-[8px] text-gray-700 uppercase tracking-widest font-black mb-1 italic">Day Rate</span>
+                        <span className="font-black text-brand-gold text-xl italic tracking-tighter">
+                          {talent.daily_rate ? `PKR ${talent.daily_rate.toLocaleString()}` : 'RESERVED'}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-1 bg-white/10 px-2 py-1 rounded-lg">
-                        <Star className="w-3 h-3 text-tv-green fill-tv-green" />
-                        <span className="text-xs font-bold text-white">4.9</span>
+                      <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-black group-hover:bg-brand-gold transition-colors duration-500 shadow-2xl">
+                        <ChevronRight className="w-6 h-6" />
                       </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {selectedTalent && (
-        <div
-          className="fixed inset-0 bg-black/90 backdrop-blur-xl flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 transition-all"
-          onClick={() => setSelectedTalent(null)}
-        >
-          <div
-            className="bg-cinema rounded-t-[2.5rem] sm:rounded-3xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden animate-slide-up sm:animate-scale-in border border-white/10"
-            onClick={(e) => e.stopPropagation()}
+      {/* Talent Profile Modal */}
+      <AnimatePresence>
+        {selectedTalent && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/95 backdrop-blur-2xl flex items-center justify-center z-[100] p-0 sm:p-10"
+            onClick={() => setSelectedTalent(null)}
           >
-            {/* Mobile Pull Bar */}
-            <div className="sm:hidden flex justify-center py-4 absolute top-0 inset-x-0 z-10">
-              <div className="w-12 h-1.5 bg-white/40 rounded-full" />
-            </div>
-
-            <div className="aspect-[4/5] sm:aspect-video bg-gray-900 relative">
-              {selectedTalent.portfolio_images[0] ? (
-                <img
-                  src={selectedTalent.portfolio_images[0]}
-                  alt={selectedTalent.profiles.full_name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <User className="w-32 h-32 text-white/20" />
-                </div>
-              )}
-
-              <button
-                className="absolute top-4 right-4 z-20 bg-black/50 backdrop-blur-md p-2 rounded-full hover:bg-black/80 transition-colors border border-white/10"
-                onClick={() => setSelectedTalent(null)}
-                aria-label="Close"
-              >
-                <X className="w-6 h-6 text-white" />
-              </button>
-
-              <div className="absolute inset-0 bg-gradient-to-t from-cinema via-transparent to-transparent"></div>
-
-              <div className="absolute bottom-0 left-0 w-full p-8">
-                <h3 className="text-4xl sm:text-5xl font-display font-black text-white mb-2 tracking-tighter">
-                  {selectedTalent.profiles.full_name}
-                </h3>
-                <div className="inline-flex items-center gap-3">
-                  <span className="bg-tv-green text-black px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest shadow-glow-tv-green">
-                    {selectedTalent.category.replace('_', ' ')}
-                  </span>
-                  <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">
-                    ID: #{selectedTalent.id.slice(0, 5)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-8 space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="space-y-8">
-                  {/* Experience Section */}
-                  <div className="bg-white/5 p-6 rounded-2xl border border-white/5">
-                    <div className="flex items-center gap-3 mb-4">
-                      <Zap className="w-5 h-5 text-tv-green" />
-                      <h4 className="font-black text-white uppercase text-xs tracking-[0.2em]">Experience</h4>
+            <motion.div
+              initial={{ scale: 0.95, y: 100, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.95, y: 100, opacity: 0 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="bg-black/60 border border-white/10 rounded-[4rem] max-w-7xl w-full max-h-[95vh] lg:max-h-[90vh] overflow-hidden shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 h-full overflow-y-auto lg:overflow-hidden">
+                {/* Profile Visuals */}
+                <div className="lg:col-span-6 relative aspect-[4/5] lg:aspect-auto overflow-hidden">
+                  {selectedTalent.portfolio_images[0] ? (
+                    <motion.img
+                      initial={{ scale: 1.2, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 0.6 }}
+                      src={selectedTalent.portfolio_images[0]}
+                      alt={selectedTalent.profiles.full_name}
+                      className="w-full h-full object-cover grayscale brightness-75 transition-all duration-1000"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-zinc-900 flex items-center justify-center">
+                      <User className="w-32 h-32 text-white/5" />
                     </div>
-                    <p className="text-white text-2xl font-display font-bold">
-                      {selectedTalent.experience_years} <span className="text-sm text-gray-500 font-normal">Years in Industry</span>
-                    </p>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+
+                  <div className="absolute top-12 left-12">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-12 h-px bg-brand-gold/50" />
+                      <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.5em] italic">PROFILE ID #{selectedTalent.id.slice(0, 8)}</span>
+                    </div>
                   </div>
 
-                  {/* Languages */}
-                  {selectedTalent.languages && selectedTalent.languages.length > 0 && (
-                    <div>
-                      <h4 className="font-black text-gray-500 mb-4 uppercase text-xs tracking-[0.2em] px-2">Languages</h4>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedTalent.languages.map((lang, idx) => (
-                          <span key={idx} className="text-xs font-bold text-white bg-white/5 px-4 py-2 rounded-xl border border-white/5 uppercase tracking-wider">
-                            {lang}
-                          </span>
-                        ))}
+                  <div className="absolute bottom-16 left-16 right-16">
+                    <motion.div
+                      initial={{ opacity: 0, x: -40 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 }}
+                    >
+                      <h2 className="text-6xl sm:text-8xl lg:text-9xl font-black text-white leading-[0.85] tracking-[ -0.05em] uppercase mb-8 italic">
+                        {selectedTalent.profiles.full_name.split(' ')[0]} <br />
+                        <span className="text-brand-gold not-italic">{selectedTalent.profiles.full_name.split(' ')[1] || ''}</span>
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-6">
+                        <span className="bg-brand-gold text-black px-6 py-2 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic shadow-2xl">
+                          {selectedTalent.category.replace('_', ' ')}
+                        </span>
+                        <div className="h-6 w-px bg-white/10 mx-2" />
+                        <span className="flex items-center gap-3 text-gray-500 font-black text-[10px] uppercase tracking-[0.4em] italic">
+                          <MapPin className="w-4 h-4 text-brand-gold" />
+                          {selectedTalent.profiles.city || 'PAKISTAN'}
+                        </span>
                       </div>
-                    </div>
-                  )}
+                    </motion.div>
+                  </div>
                 </div>
 
-                <div className="space-y-8">
-                  {/* Rate */}
-                  {selectedTalent.daily_rate && (
-                    <div className="bg-white/5 p-6 rounded-2xl border border-white/5">
-                      <div className="flex items-center gap-3 mb-4">
-                        <Briefcase className="w-5 h-5 text-tv-green" />
-                        <h4 className="font-black text-white uppercase text-xs tracking-[0.2em]">Day Rate</h4>
-                      </div>
-                      <p className="text-white text-3xl font-display font-black">
-                        PKR {selectedTalent.daily_rate.toLocaleString()}
-                      </p>
-                    </div>
-                  )}
+                {/* Professional Details */}
+                <div className="lg:col-span-6 p-12 lg:p-24 overflow-y-auto luxury-scroll bg-transparent relative flex flex-col justify-center">
+                  <button
+                    onClick={() => setSelectedTalent(null)}
+                    className="absolute right-8 top-8 z-20 rounded-full border border-white/10 bg-black/50 p-4 text-white shadow-2xl transition-all group hover:bg-brand-gold hover:text-black backdrop-blur-xl"
+                    title="Close Member View"
+                    aria-label="Close"
+                  >
+                    <X className="h-6 w-6 transition-transform duration-500 group-hover:rotate-90" />
+                  </button>
 
-                  {/* Skills */}
-                  {selectedTalent.skills && selectedTalent.skills.length > 0 && (
-                    <div>
-                      <h4 className="font-black text-gray-500 mb-4 uppercase text-xs tracking-[0.2em] px-2">Expertise</h4>
-                      <div className="flex flex-wrap gap-2">
+                  <div className="space-y-16">
+                    <div className="grid grid-cols-2 gap-12">
+                      <div>
+                        <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] mb-4 italic">Experience</h4>
+                        <div className="text-5xl font-black text-white italic tracking-tighter uppercase leading-none">
+                          {selectedTalent.experience_years}Y <span className="text-xs font-black not-italic text-brand-gold/40 block mt-2">Verified Years</span>
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] mb-4 italic">Estimated Rate</h4>
+                        <div className="text-4xl font-black text-brand-gold italic tracking-tighter uppercase leading-none">
+                          {selectedTalent.daily_rate ? `PKR ${selectedTalent.daily_rate.toLocaleString()}` : "RESERVED"}
+                          <span className="text-[10px] font-black not-italic text-gray-600 block mt-2 uppercase tracking-widest">Base Daily Rate</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-8">
+                      <div className="flex items-center gap-4">
+                        <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Skills & Expertise</h4>
+                        <div className="h-px flex-1 bg-white/5" />
+                      </div>
+                      <div className="flex flex-wrap gap-4">
                         {selectedTalent.skills.map((skill, idx) => (
-                          <span
-                            key={idx}
-                            className="px-3 py-1.5 bg-white text-black text-[10px] font-black uppercase tracking-widest rounded-lg shadow-glow-white"
-                          >
+                          <span key={idx} className="px-6 py-3 bg-white/5 text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl border border-white/5 hover:border-brand-gold/30 hover:text-white transition-all duration-500">
                             {skill}
                           </span>
                         ))}
                       </div>
                     </div>
-                  )}
+
+                    <div className="space-y-8">
+                      <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Actions</h4>
+                      <div className="flex flex-col sm:flex-row gap-6">
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => { setGalleryImages(selectedTalent.portfolio_images); setShowGallery(true); }}
+                          className="flex-1 px-10 py-6 bg-black/40 border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.3em] text-[10px] hover:bg-white/5 transition-all flex items-center justify-center gap-4 group italic shadow-3xl"
+                        >
+                          <ImageIcon className="w-4 h-4 text-brand-gold group-hover:scale-110 transition-transform" />
+                          View Portfolio
+                        </motion.button>
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleBooking(selectedTalent.id)}
+                          className="flex-1 px-10 py-6 bg-white text-black rounded-[2rem] font-black uppercase tracking-[0.3em] text-[10px] shadow-3xl hover:bg-brand-gold transition-all flex items-center justify-center gap-4 italic"
+                        >
+                          <Calendar className="w-4 h-4" />
+                          Book Talent
+                        </motion.button>
+                      </div>
+                    </div>
+
+                    <div className="pt-10 flex items-center gap-4 opacity-30">
+                      <Info className="w-4 h-4 text-brand-gold" />
+                      <p className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-500">Subject to standard industry contracts. All talent verified by Sungat.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-                {selectedTalent.portfolio_images && selectedTalent.portfolio_images.length > 0 && (
-                  <button
-                    onClick={() => {
-                      setGalleryImages(selectedTalent.portfolio_images);
-                      setShowGallery(true);
-                    }}
-                    className="group relative bg-transparent text-white py-4 rounded-xl font-black transition-all duration-300 border border-white/20 hover:border-white flex items-center justify-center space-x-3 text-sm uppercase tracking-widest overflow-hidden hover:bg-white/5"
-                  >
-                    <ImageIcon className="w-5 h-5" />
-                    <span>View Portfolio</span>
-                  </button>
-                )}
-                <button
-                  onClick={() => handleBooking(selectedTalent.id)}
-                  className="bg-white text-black py-4 rounded-xl font-black hover:scale-[1.02] transition-all duration-300 shadow-glow-white flex items-center justify-center space-x-3 text-sm uppercase tracking-widest relative group overflow-hidden"
-                >
-                  <div className="absolute inset-0 bg-tv-green translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-                  <Calendar className="w-5 h-5 relative z-10" />
-                  <span className="relative z-10">Instant Book</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Image Gallery */}
       {showGallery && galleryImages.length > 0 && (
@@ -491,4 +559,4 @@ export function TalentPage() {
       )}
     </div>
   );
-}
+});

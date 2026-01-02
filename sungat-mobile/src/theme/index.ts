@@ -3,23 +3,24 @@ export const theme = {
     black: "#000000",
     white: "#FFFFFF",
     void: "#020202",
-    cinema: "#0a0a0b",
-    primary: "#22c55e", // TV Green
+    cinema: "#050505",
+    primary: "#D4AF37", // Set primary to Brand Gold instead of TV Green
     tvGreen: "#22c55e",
     electricBlue: "#3b82f6",
     talentPurple: "#8b5cf6",
     recordRed: "#ef4444",
     brand: {
-      accent: "#22c55e", // TV Green for CTAs
+      accent: "#D4AF37", // Set accent to Brand Gold
       gold: "#D4AF37",
     },
     gray: {
+      950: "#050505",
       900: "#0A0A0A",
       800: "#1A1A1A",
       700: "#2A2A2A",
       600: "#404040",
       500: "#666666",
-      400: "#94a3b8", // Script color
+      400: "#94a3b8",
       300: "#CCCCCC",
       200: "#E1E1E1",
       100: "#F0F0F0",
@@ -60,46 +61,72 @@ export const theme = {
     bodySemiBold: "Poppins-SemiBold",
   },
   roundness: {
+    none: 0,
+    xs: 4,
     sm: 8,
     md: 12,
     lg: 16,
     xl: 24,
+    xxl: 32,
+    huge: 48,
     full: 9999,
   },
   elevation: {
     xs: {
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
+      shadowOpacity: 0.1,
       shadowRadius: 2,
-      elevation: 1,
+      elevation: 2,
     },
     sm: {
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.07,
-      shadowRadius: 10,
-      elevation: 3,
+      shadowOpacity: 0.15,
+      shadowRadius: 8,
+      elevation: 4,
     },
     md: {
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.2,
       shadowRadius: 16,
-      elevation: 6,
+      elevation: 8,
     },
     lg: {
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.15,
+      shadowOpacity: 0.25,
       shadowRadius: 24,
-      elevation: 10,
+      elevation: 12,
+    },
+    xl: {
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 20 },
+      shadowOpacity: 0.3,
+      shadowRadius: 36,
+      elevation: 20,
     },
     glow: {
-      shadowColor: "#22c55e",
+      shadowColor: "#D4AF37",
       shadowOffset: { width: 0, height: 0 },
       shadowOpacity: 0.5,
       shadowRadius: 15,
+      elevation: 10,
+    },
+    brutal: {
+      // Legacy - softened for comfort
+      shadowColor: "#000",
+      shadowOffset: { width: 4, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    gold: {
+      shadowColor: "#D4AF37",
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.2,
+      shadowRadius: 20,
       elevation: 10,
     },
   },
@@ -107,7 +134,7 @@ export const theme = {
 
 export const spotlightStyles = {
   container: {
-    backgroundColor: "#020202",
+    backgroundColor: "#050505",
     overflow: "hidden" as const,
   },
   glow: {
@@ -115,6 +142,6 @@ export const spotlightStyles = {
     width: 600,
     height: 600,
     borderRadius: 300,
-    backgroundColor: "rgba(34, 197, 94, 0.08)",
+    backgroundColor: "rgba(212, 175, 55, 0.05)", // Soft Brand Gold glow
   },
 };

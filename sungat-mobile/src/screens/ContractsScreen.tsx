@@ -90,7 +90,7 @@ export default function ContractsScreen({ navigation }: Props) {
             <SafeAreaView style={styles.container} edges={['top']}>
                 <View style={styles.header}>
                     <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-                        <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.black} />
+                        <Ionicons name="close" size={scale(24)} color={theme.colors.black} />
                     </TouchableOpacity>
                     <Typography variant="h3">My Contracts</Typography>
                     <View style={{ width: scale(40) }} />
@@ -139,7 +139,14 @@ const styles = StyleSheet.create({
         borderBottomColor: theme.colors.gray[100],
     },
     backBtn: {
-        padding: scale(5),
+        width: scale(44),
+        height: scale(44),
+        borderRadius: theme.roundness.none,
+        backgroundColor: theme.colors.gray[50],
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     listContent: {
         padding: scale(20),
@@ -148,6 +155,10 @@ const styles = StyleSheet.create({
     contractCard: {
         padding: scale(20),
         marginBottom: verticalScale(15),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(0,0,0,0.1)',
+        ...theme.elevation.sm,
     },
     cardHeader: {
         flexDirection: 'row',
@@ -158,15 +169,19 @@ const styles = StyleSheet.create({
     iconCircle: {
         width: scale(36),
         height: scale(36),
-        borderRadius: scale(18),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: theme.colors.gray[200],
     },
     statusBadge: {
         paddingHorizontal: scale(10),
         paddingVertical: verticalScale(4),
-        borderRadius: scale(20),
+        borderRadius: theme.roundness.none,
+        borderWidth: 1,
+        borderColor: 'rgba(0,0,0,0.1)',
     },
     title: {
         marginBottom: verticalScale(8),

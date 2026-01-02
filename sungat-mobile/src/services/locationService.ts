@@ -1,5 +1,6 @@
 import { LocationProfile } from "../types";
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 const MOCK_LOCATIONS: LocationProfile[] = [
   {
@@ -40,9 +41,10 @@ export const locationService = {
         .limit(10);
 
       if (error || !data || data.length === 0) {
-        console.warn(
-          "Supabase fetch error or empty, using mock locations:",
-          error
+        logger.warn(
+          "Supabase fetch error or empty, using mock locations",
+          error,
+          "locationService"
         );
         return MOCK_LOCATIONS;
       }
@@ -63,7 +65,7 @@ export const locationService = {
         rating: 4.8,
       }));
     } catch (error) {
-      console.error(error);
+      logger.error("Error fetching locations", error, "locationService");
       return MOCK_LOCATIONS;
     }
   },
@@ -96,7 +98,7 @@ export const locationService = {
         rating: 4.8,
       };
     } catch (error) {
-      console.error(error);
+      logger.error("Error fetching location by id", error, "locationService");
       return null;
     }
   },

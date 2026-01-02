@@ -81,7 +81,7 @@ export default function ContractDetailScreen({ route, navigation }: Props) {
         <SafeAreaView style={styles.container} edges={['top']}>
             <View style={styles.header}>
                 <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-                    <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.black} />
+                    <Ionicons name="close" size={scale(24)} color={theme.colors.black} />
                 </TouchableOpacity>
                 <Typography variant="h3">Contract View</Typography>
                 <View style={{ width: scale(40) }} />
@@ -179,7 +179,14 @@ const styles = StyleSheet.create({
         borderBottomColor: theme.colors.gray[100],
     },
     backBtn: {
-        padding: scale(5),
+        width: scale(44),
+        height: scale(44),
+        borderRadius: theme.roundness.none,
+        backgroundColor: theme.colors.gray[50],
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     scrollContent: {
         padding: scale(20),
@@ -196,7 +203,9 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         backgroundColor: theme.colors.gray[50],
         padding: scale(15),
-        borderRadius: scale(10),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(0,0,0,0.1)',
         marginBottom: verticalScale(25),
     },
     metaRow: {
@@ -227,7 +236,9 @@ const styles = StyleSheet.create({
         marginBottom: verticalScale(20),
         padding: scale(15),
         backgroundColor: theme.colors.gray[50],
-        borderRadius: scale(12),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(0,0,0,0.05)',
     },
     signedBadge: {
         flexDirection: 'row',
@@ -235,7 +246,9 @@ const styles = StyleSheet.create({
         backgroundColor: theme.colors.accent.greenText + '15',
         paddingHorizontal: scale(10),
         paddingVertical: verticalScale(4),
-        borderRadius: scale(20),
+        borderRadius: theme.roundness.none,
+        borderWidth: 1,
+        borderColor: theme.colors.accent.greenText + '30',
     },
     footer: {
         position: 'absolute',

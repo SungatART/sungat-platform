@@ -21,7 +21,7 @@ export const Badge: React.FC<BadgeProps> = ({
         const base: ViewStyle = {
             paddingHorizontal: scale(10),
             paddingVertical: verticalScale(4),
-            borderRadius: scale(8),
+            borderRadius: theme.roundness.none,
             alignSelf: 'flex-start',
             justifyContent: 'center',
             alignItems: 'center',
@@ -38,15 +38,15 @@ export const Badge: React.FC<BadgeProps> = ({
             return {
                 ...base,
                 backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                borderWidth: 1,
-                borderColor: color + '30',
+                borderWidth: 2,
+                borderColor: color + '50',
             };
         }
 
         if (variant === 'outline') {
             return {
                 ...base,
-                borderWidth: 1.5,
+                borderWidth: 2,
                 borderColor: color,
             };
         }

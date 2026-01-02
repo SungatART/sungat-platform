@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
+import { Spotlight } from './Spotlight';
 
 interface LocationProfile {
   id?: string;
@@ -48,6 +50,7 @@ const EQUIPMENT_OPTIONS = [
 
 export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
   const { user } = useAuth();
+  const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState<LocationProfile>({
     name: '',
@@ -107,11 +110,12 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
       if (error) throw error;
 
+      showSuccess('Location node configured successfully');
       onSave();
       onClose();
     } catch (error) {
       console.error('Error saving location:', error);
-      alert('Failed to save location. Please try again.');
+      showError('Failed to synchronize location data');
     } finally {
       setLoading(false);
     }
@@ -137,7 +141,7 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
       if (error) {
         console.error('Upload error:', error);
-        alert(`Upload failed: ${error.message}`);
+        showError(`Asset transmission failed: ${error.message}`);
         continue;
       }
 
@@ -152,6 +156,7 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
       ...prev,
       images: [...prev.images, ...uploadedUrls]
     }));
+    showSuccess(`${uploadedUrls.length} assets integrated into node`);
     setImageUploadProgress(0);
     setLoading(false);
   };
@@ -182,87 +187,93 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-start justify-center overflow-y-auto font-montserrat">
+    <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] flex items-start justify-center overflow-y-auto font-body">
       <div className="w-full min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
-        <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-6xl my-4 sm:my-8 animate-scale-in border-2 border-black shadow-brutal">
-          <div className="p-4 sm:p-6 md:p-8 lg:p-10 max-h-[90vh] overflow-y-auto">
+        <div className="bg-zinc-900 border border-white/5 rounded-[2.5rem] w-full max-w-6xl my-4 sm:my-8 animate-scale-in shadow-2xl relative overflow-hidden">
+          <Spotlight className="-top-40 left-0" fill="gray" />
+
+          <div className="p-6 sm:p-8 md:p-10 lg:p-12 max-h-[90vh] overflow-y-auto relative z-10">
             {/* Header - Sticky */}
-            <div className="sticky top-0 bg-white z-10 pb-4 sm:pb-6 mb-4 sm:mb-6 border-b-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
+            <div className="sticky top-0 bg-zinc-900/80 backdrop-blur-md z-20 pb-6 mb-8 border-b border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-black truncate">Location Profile</h2>
-                  <p className="text-sm sm:text-base text-gray-600 mt-1">Showcase your location for productions</p>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-px bg-brand-gold/50" />
+                    <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.4em]">Location Configuration</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight text-glow">Spatial Asset</h2>
+                  <p className="text-sm sm:text-base text-gray-500 mt-2 font-medium">Calibrate location parameters for the production network</p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5"
                   aria-label="Close"
                 >
-                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <X className="w-6 h-6 text-white" />
                 </button>
               </div>
             </div>
 
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-12 sm:space-y-16">
               {/* Basic Information */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Home className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Location Details</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Home className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Spatial Identity</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Location Name *</label>
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Location Name *</label>
                     <input
                       type="text"
                       value={profile.name}
                       onChange={(e) => setProfile(prev => ({ ...prev, name: e.target.value }))}
-                      className="input-modern text-sm sm:text-base"
-                      placeholder="e.g., Sunset Beach Studio"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="e.g., Nexus Industrial Studio"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">Location Type *</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Location Type *</label>
                       <select
                         value={profile.location_type}
                         onChange={(e) => setProfile(prev => ({ ...prev, location_type: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all appearance-none cursor-pointer"
                       >
-                        <option value="">Select Type</option>
+                        <option value="" className="bg-zinc-900">Select Domain Type</option>
                         {LOCATION_TYPES.map(type => (
-                          <option key={type} value={type}>{type}</option>
+                          <option key={type} value={type} className="bg-zinc-900">{type}</option>
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">City *</label>
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">City *</label>
                       <input
                         type="text"
                         value={profile.city}
                         onChange={(e) => setProfile(prev => ({ ...prev, city: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="e.g., Karachi"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                        placeholder="e.g., Islamabad"
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Full Address *</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Geospatial Address *</label>
                     <input
                       type="text"
                       value={profile.address}
                       onChange={(e) => setProfile(prev => ({ ...prev, address: e.target.value }))}
-                      className="input-modern text-sm sm:text-base"
-                      placeholder="Complete address"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="Complete physical coordinates"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Description</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Spatial Description</label>
                     <textarea
                       value={profile.description}
                       onChange={(e) => setProfile(prev => ({ ...prev, description: e.target.value }))}
-                      className="input-modern min-h-[100px] sm:min-h-[120px] text-sm sm:text-base"
-                      placeholder="Describe your location and its unique features..."
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-6 text-white font-medium focus:border-brand-gold/50 outline-none transition-all min-h-[160px] leading-relaxed"
+                      placeholder="Describe the atmosphere, lighting, acoustics, and architectural nuances..."
                     />
                   </div>
                 </div>
@@ -270,52 +281,48 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
               {/* Capacity & Pricing */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Capacity & Pricing</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <DollarSign className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Operational Flux</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Capacity (People)</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Max Capacity (Personnel)</label>
                     <input
                       type="number"
                       value={profile.capacity || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, capacity: parseInt(e.target.value) || null }))}
-                      className="input-modern text-sm sm:text-base"
-                      min="0"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
                       placeholder="0"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Hourly Rate (PKR)</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Hourly Rate (PKR)</label>
                     <input
                       type="number"
                       value={profile.hourly_rate || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, hourly_rate: parseInt(e.target.value) || null }))}
-                      className="input-modern text-sm sm:text-base"
-                      min="0"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
                       placeholder="Optional"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Daily Rate (PKR)</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Daily Rate (PKR)</label>
                     <input
                       type="number"
                       value={profile.daily_rate || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, daily_rate: parseInt(e.target.value) || null }))}
-                      className="input-modern text-sm sm:text-base"
-                      min="0"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
                       placeholder="Optional"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Square Footage</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Area (SQ FT)</label>
                     <input
                       type="number"
                       value={profile.square_footage || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, square_footage: parseInt(e.target.value) || undefined }))}
-                      className="input-modern text-sm sm:text-base"
-                      min="0"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
                       placeholder="Optional"
                     />
                   </div>
@@ -324,92 +331,87 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
               {/* Amenities */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Coffee className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Amenities & Facilities</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Coffee className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Base Infrastructure</span>
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-8">
                   {COMMON_AMENITIES.map(amenity => (
                     <button
                       key={amenity}
                       onClick={() => toggleAmenity(amenity)}
-                      className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.amenities.includes(amenity)
-                        ? 'bg-black text-white border-black shadow-brutal'
-                        : 'bg-white text-black border-gray-200 hover:border-black'
+                      className={`p-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest transition-all border ${profile.amenities.includes(amenity)
+                        ? 'bg-white text-black border-white shadow-lg'
+                        : 'bg-white/5 text-gray-500 border-white/5 hover:border-white/20 hover:text-white'
                         }`}
                     >
                       {amenity}
                     </button>
                   ))}
                 </div>
-                <div className="mt-3 sm:mt-4 space-y-2 sm:space-y-3">
-                  <label className="flex items-start sm:items-center space-x-3 cursor-pointer p-2 sm:p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-                    <div className="relative flex-shrink-0 mt-0.5 sm:mt-0">
-                      <input
-                        type="checkbox"
-                        checked={profile.parking_available}
-                        onChange={(e) => setProfile(prev => ({ ...prev, parking_available: e.target.checked }))}
-                        className="sr-only"
-                      />
-                      <div className={`w-10 h-5 sm:w-12 sm:h-6 rounded-full transition-colors ${profile.parking_available ? 'bg-black' : 'bg-gray-300'}`}>
-                        <div className={`w-4 h-4 sm:w-5 sm:h-5 bg-white rounded-full shadow-md transform transition-transform ${profile.parking_available ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0.5'} mt-0.5`}></div>
-                      </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <label className="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/10 cursor-pointer hover:bg-white/[0.07] transition-all group">
+                    <div className="flex items-center gap-3">
+                      <Car className="w-4 h-4 text-brand-gold" />
+                      <span className="text-white font-bold uppercase tracking-widest text-[10px]">Parking</span>
                     </div>
-                    <span className="text-black font-bold text-xs sm:text-sm flex items-center gap-1 sm:gap-2">
-                      <Car className="w-3 h-3 sm:w-4 sm:h-4" />
-                      Parking Available
-                    </span>
+                    <input
+                      type="checkbox"
+                      checked={profile.parking_available}
+                      onChange={(e) => setProfile(prev => ({ ...prev, parking_available: e.target.checked }))}
+                      className="sr-only"
+                    />
+                    <div className={`w-10 h-6 rounded-full transition-colors duration-300 ${profile.parking_available ? 'bg-brand-gold' : 'bg-zinc-800'}`}>
+                      <div className={`w-4 h-4 bg-white rounded-full mt-1 ml-1 transition-transform duration-300 ${profile.parking_available ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
                   </label>
-                  <label className="flex items-start sm:items-center space-x-3 cursor-pointer p-2 sm:p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-                    <div className="relative flex-shrink-0 mt-0.5 sm:mt-0">
-                      <input
-                        type="checkbox"
-                        checked={profile.catering_available}
-                        onChange={(e) => setProfile(prev => ({ ...prev, catering_available: e.target.checked }))}
-                        className="sr-only"
-                      />
-                      <div className={`w-10 h-5 sm:w-12 sm:h-6 rounded-full transition-colors ${profile.catering_available ? 'bg-black' : 'bg-gray-300'}`}>
-                        <div className={`w-4 h-4 sm:w-5 sm:h-5 bg-white rounded-full shadow-md transform transition-transform ${profile.catering_available ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0.5'} mt-0.5`}></div>
-                      </div>
+                  <label className="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/10 cursor-pointer hover:bg-white/[0.07] transition-all group">
+                    <div className="flex items-center gap-3">
+                      <Coffee className="w-4 h-4 text-brand-gold" />
+                      <span className="text-white font-bold uppercase tracking-widest text-[10px]">Catering</span>
                     </div>
-                    <span className="text-black font-bold text-xs sm:text-sm flex items-center gap-1 sm:gap-2">
-                      <Coffee className="w-3 h-3 sm:w-4 sm:h-4" />
-                      Catering Available
-                    </span>
+                    <input
+                      type="checkbox"
+                      checked={profile.catering_available}
+                      onChange={(e) => setProfile(prev => ({ ...prev, catering_available: e.target.checked }))}
+                      className="sr-only"
+                    />
+                    <div className={`w-10 h-6 rounded-full transition-colors duration-300 ${profile.catering_available ? 'bg-brand-gold' : 'bg-zinc-800'}`}>
+                      <div className={`w-4 h-4 bg-white rounded-full mt-1 ml-1 transition-transform duration-300 ${profile.catering_available ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
                   </label>
-                  <label className="flex items-start sm:items-center space-x-3 cursor-pointer p-2 sm:p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-                    <div className="relative flex-shrink-0 mt-0.5 sm:mt-0">
-                      <input
-                        type="checkbox"
-                        checked={profile.outdoor_space}
-                        onChange={(e) => setProfile(prev => ({ ...prev, outdoor_space: e.target.checked }))}
-                        className="sr-only"
-                      />
-                      <div className={`w-10 h-5 sm:w-12 sm:h-6 rounded-full transition-colors ${profile.outdoor_space ? 'bg-black' : 'bg-gray-300'}`}>
-                        <div className={`w-4 h-4 sm:w-5 sm:h-5 bg-white rounded-full shadow-md transform transition-transform ${profile.outdoor_space ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0.5'} mt-0.5`}></div>
-                      </div>
+                  <label className="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/10 cursor-pointer hover:bg-white/[0.07] transition-all group">
+                    <div className="flex items-center gap-3">
+                      <Package className="w-4 h-4 text-brand-gold" />
+                      <span className="text-white font-bold uppercase tracking-widest text-[10px]">Outdoors</span>
                     </div>
-                    <span className="text-black font-bold text-xs sm:text-sm">
-                      Outdoor Space Available
-                    </span>
+                    <input
+                      type="checkbox"
+                      checked={profile.outdoor_space}
+                      onChange={(e) => setProfile(prev => ({ ...prev, outdoor_space: e.target.checked }))}
+                      className="sr-only"
+                    />
+                    <div className={`w-10 h-6 rounded-full transition-colors duration-300 ${profile.outdoor_space ? 'bg-brand-gold' : 'bg-zinc-800'}`}>
+                      <div className={`w-4 h-4 bg-white rounded-full mt-1 ml-1 transition-transform duration-300 ${profile.outdoor_space ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
                   </label>
                 </div>
               </section>
 
               {/* Equipment */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Package className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Available Equipment</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Package className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Hardware Inventory</span>
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   {EQUIPMENT_OPTIONS.map(equipment => (
                     <button
                       key={equipment}
                       onClick={() => toggleEquipment(equipment)}
-                      className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.equipment_available.includes(equipment)
-                        ? 'bg-gray-900 text-white border-gray-900 shadow-brutal'
-                        : 'bg-white text-black border-gray-200 hover:border-black'
+                      className={`p-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest transition-all border ${profile.equipment_available.includes(equipment)
+                        ? 'bg-electric-blue text-white border-electric-blue shadow-lg shadow-electric-blue/20'
+                        : 'bg-white/5 text-gray-500 border-white/5 hover:border-white/20 hover:text-white'
                         }`}
                     >
                       {equipment}
@@ -420,12 +422,12 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
               {/* Location Images */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Location Gallery</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <ImageIcon className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Spatial Archive</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-center hover:border-black transition-colors">
+                <div className="space-y-6">
+                  <div className="border border-dashed border-white/10 bg-white/5 rounded-[2.5rem] p-12 text-center hover:border-brand-gold/50 transition-all group">
                     <input
                       type="file"
                       multiple
@@ -435,34 +437,27 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
                       id="location-upload"
                     />
                     <label htmlFor="location-upload" className="cursor-pointer">
-                      <Camera className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-gray-400 mb-3 sm:mb-4" />
-                      <p className="text-gray-900 font-semibold text-sm sm:text-base">Click to upload images</p>
-                      <p className="text-xs sm:text-sm text-gray-500 mt-1">Show different angles and features</p>
-                    </label>
-                    {imageUploadProgress > 0 && (
-                      <div className="mt-4">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className="bg-black h-2 rounded-full transition-all"
-                            style={{ width: `${imageUploadProgress}%` }}
-                          />
-                        </div>
+                      <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <Camera className="w-8 h-8 text-gray-500" />
                       </div>
-                    )}
+                      <p className="text-white font-bold text-sm tracking-tight">Transmit Spatial Data</p>
+                      <p className="text-[10px] text-gray-600 mt-2 uppercase font-black tracking-widest">High-res perspective renders (MAX 10)</p>
+                    </label>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     {profile.images.map((url, index) => (
                       <div key={index} className="relative group aspect-square">
                         <img
                           src={url}
-                          alt={`Location ${index + 1}`}
-                          className="w-full h-full object-cover rounded-lg sm:rounded-xl border-2 border-gray-200 group-hover:border-black transition-colors"
+                          alt={`Asset render ${index + 1}`}
+                          loading="lazy"
+                          className="w-full h-full object-cover rounded-2xl border border-white/10 group-hover:border-brand-gold/50 transition-all"
                         />
                         <button
                           onClick={() => removeImage(index)}
-                          className="absolute top-1 right-1 sm:top-2 sm:right-2 p-1 sm:p-1.5 bg-black text-white rounded-md sm:rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute top-3 right-3 p-2 bg-black/80 text-white rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
                         >
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
@@ -472,76 +467,62 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
 
               {/* Contact Information */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Contact Information</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <MapPin className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Comms Channel</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  <input
-                    type="text"
-                    value={profile.contact_person}
-                    onChange={(e) => setProfile(prev => ({ ...prev, contact_person: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Contact Person Name"
-                  />
-                  <input
-                    type="tel"
-                    value={profile.contact_phone}
-                    onChange={(e) => setProfile(prev => ({ ...prev, contact_phone: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Phone Number"
-                  />
-                  <input
-                    type="email"
-                    value={profile.contact_email}
-                    onChange={(e) => setProfile(prev => ({ ...prev, contact_email: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Email Address"
-                  />
-                </div>
-              </section>
-
-              {/* Availability */}
-              <section>
-                <label className="flex items-start sm:items-center space-x-3 cursor-pointer p-3 sm:p-4 bg-gray-100 rounded-lg sm:rounded-xl hover:bg-gray-200 transition-colors">
-                  <div className="relative flex-shrink-0 mt-0.5 sm:mt-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Contact Officer</label>
                     <input
-                      type="checkbox"
-                      checked={profile.available}
-                      onChange={(e) => setProfile(prev => ({ ...prev, available: e.target.checked }))}
-                      className="sr-only"
+                      type="text"
+                      value={profile.contact_person}
+                      onChange={(e) => setProfile(prev => ({ ...prev, contact_person: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="Personnel Name"
                     />
-                    <div className={`w-10 h-5 sm:w-12 sm:h-6 rounded-full transition-colors ${profile.available ? 'bg-black' : 'bg-gray-300'}`}>
-                      <div className={`w-4 h-4 sm:w-5 sm:h-5 bg-white rounded-full shadow-md transform transition-transform ${profile.available ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0.5'} mt-0.5`}></div>
-                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-black font-bold text-sm sm:text-base block">Available for bookings</span>
-                    <p className="text-xs sm:text-sm text-gray-600">Toggle to show availability</p>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Secure Line</label>
+                    <input
+                      type="tel"
+                      value={profile.contact_phone}
+                      onChange={(e) => setProfile(prev => ({ ...prev, contact_phone: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="+92 XXX XXXXXXX"
+                    />
                   </div>
-                </label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Secure Email</label>
+                    <input
+                      type="email"
+                      value={profile.contact_email}
+                      onChange={(e) => setProfile(prev => ({ ...prev, contact_email: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="transmission@node.com"
+                    />
+                  </div>
+                </div>
               </section>
             </div>
 
             {/* Actions - Sticky */}
-            <div className="sticky bottom-0 bg-white pt-4 sm:pt-6 mt-6 sm:mt-8 border-t-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <button
-                  onClick={onClose}
-                  className="btn-secondary flex-1 order-2 sm:order-1 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="btn-primary flex-1 flex items-center justify-center gap-2 order-1 sm:order-2 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading || !profile.name || !profile.location_type}
-                >
-                  <Save className="w-4 h-4 sm:w-5 sm:h-5" />
-                  {loading ? 'Saving...' : 'Save Location'}
-                </button>
-              </div>
+            <div className="sticky bottom-0 bg-zinc-900 pt-8 mt-16 border-t border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12 flex flex-col sm:flex-row gap-4 pb-4">
+              <button
+                onClick={onClose}
+                className="flex-1 px-8 py-5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+                disabled={loading}
+              >
+                Abort Sync
+              </button>
+              <button
+                onClick={handleSave}
+                className="flex-1 px-8 py-5 bg-white text-black rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-brand-gold transition-all shadow-xl shadow-white/5 flex items-center justify-center gap-3"
+                disabled={loading || !profile.name || !profile.location_type}
+              >
+                <Save className="w-4 h-4" />
+                {loading ? 'Synchronizing...' : 'Finalize Calibration'}
+              </button>
             </div>
           </div>
         </div>

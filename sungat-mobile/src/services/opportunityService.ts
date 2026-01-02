@@ -1,5 +1,6 @@
 import { CastingCall, Application } from "../types";
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 const MOCK_OPPORTUNITIES: CastingCall[] = [
   {
@@ -62,9 +63,10 @@ export const opportunityService = {
 
       if (error || !data || data.length === 0) {
         // Fallback to mock data if no real data found or error occurs
-        console.warn(
-          "Using mock opportunities due to:",
-          error?.message || "No data"
+        logger.warn(
+          "Using mock opportunities due to error or empty data",
+          error?.message || "No data",
+          "opportunityService"
         );
         return MOCK_OPPORTUNITIES;
       }
@@ -103,7 +105,7 @@ export const opportunityService = {
         })
       );
     } catch (error) {
-      console.error("Error fetching opportunities:", error);
+      logger.error("Error fetching opportunities", error, "opportunityService");
       return MOCK_OPPORTUNITIES;
     }
   },
@@ -147,7 +149,11 @@ export const opportunityService = {
         producerId: data.producer_id,
       };
     } catch (error) {
-      console.error(error);
+      logger.error(
+        "Error fetching opportunity by id",
+        error,
+        "opportunityService"
+      );
       return MOCK_OPPORTUNITIES.find((o) => o.id === id) || null;
     }
   },
@@ -181,7 +187,11 @@ export const opportunityService = {
         throw error;
       }
     } catch (error) {
-      console.error("Error applying for casting call:", error);
+      logger.error(
+        "Error applying for casting call",
+        error,
+        "opportunityService"
+      );
       throw error;
     }
   },
@@ -211,7 +221,7 @@ export const opportunityService = {
         .order("created_at", { ascending: false });
 
       if (error || !data) {
-        console.warn("Error fetching applications:", error);
+        logger.warn("Error fetching applications", error, "opportunityService");
         return [];
       }
 
@@ -251,7 +261,11 @@ export const opportunityService = {
         };
       });
     } catch (error) {
-      console.error(error);
+      logger.error(
+        "Error fetching my applications",
+        error,
+        "opportunityService"
+      );
       return [];
     }
   },

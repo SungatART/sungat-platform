@@ -63,7 +63,7 @@ export default function CreatePostScreen() {
 
             const { error: uploadError } = await supabase.storage
                 .from('community-images')
-                .upload(filePath, blob as any); // Type assertion needed for RN Blob
+                .upload(filePath, blob as Blob); // Type assertion needed for RN Blob
 
             if (uploadError) throw uploadError;
 

@@ -37,6 +37,11 @@ export type CommunityComment =
   };
 
 export const communityService = {
+  /**
+   * Fetches all community posts with author profiles, like counts, and comment counts.
+   * Also identifies if the current user has liked each post.
+   * @returns {Promise<{ data: CommunityPost[] | null; error: PostgrestError | null }>}
+   */
   async getPosts(): Promise<{
     data: CommunityPost[] | null;
     error: PostgrestError | null;
@@ -94,6 +99,14 @@ export const communityService = {
     }
   },
 
+  /**
+   * Creates a new community post for the authenticated user.
+   * @param {string} content - The text content of the post.
+   * @param {string} type - The type of post (e.g., 'general', 'achievement', 'casting').
+   * @param {string} [location] - Optional location associated with the post.
+   * @param {string} [image_url] - Optional image URL for the post.
+   * @returns {Promise<any>} The result of the insert operation.
+   */
   async createPost(
     content: string,
     type: string,
@@ -137,6 +150,12 @@ export const communityService = {
     }
   },
 
+  /**
+   * Toggles the like status of a post for the authenticated user.
+   * If already liked, it removes the like; otherwise, it adds one.
+   * @param {string} postId - The ID of the post to toggle.
+   * @returns {Promise<any>} The result of the toggle operation.
+   */
   async toggleLike(postId: string) {
     try {
       const {
@@ -175,6 +194,11 @@ export const communityService = {
     }
   },
 
+  /**
+   * Fetches all comments for a specific community post.
+   * @param {string} postId - The ID of the post.
+   * @returns {Promise<any>} The result containing the comments and author profiles.
+   */
   async getComments(postId: string) {
     try {
       const result = await supabase
@@ -206,6 +230,12 @@ export const communityService = {
     }
   },
 
+  /**
+   * Adds a new comment to a community post for the authenticated user.
+   * @param {string} postId - The ID of the post.
+   * @param {string} content - The text content of the comment.
+   * @returns {Promise<any>} The result of the insert operation.
+   */
   async addComment(postId: string, content: string) {
     try {
       const {

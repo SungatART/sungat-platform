@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { messagingService } from '../services/messagingService';
+import { logger } from '../lib/logger';
 import { MessageAttachment } from '../types';
 
 interface Message {
@@ -68,18 +69,18 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(false);
 
     // Helper to add unread counts
-    const transformConversation = useCallback((c: unknown): Conversation => {
-        const myParticipant = (c as Conversation).participants.find((p) => p.user.id === user?.id);
+    const transformConversation = useCallback((c: Conversation): Conversation => {
+        const myParticipant = c.participants.find((p) => p.user.id === user?.id);
         const lastReadAt = myParticipant?.last_read_at ? new Date(myParticipant.last_read_at).getTime() : 0;
-        const lastMsgAt = (c as Conversation).last_message ? new Date((c as Conversation).last_message!.created_at).getTime() : 0;
+        const lastMsgAt = c.last_message ? new Date(c.last_message.created_at).getTime() : 0;
 
         // Unread if last message is newer AND I am not the sender
-        const isUnread = (c as Conversation).last_message &&
-            (c as Conversation).last_message!.sender_id !== user?.id &&
+        const isUnread = c.last_message &&
+            c.last_message.sender_id !== user?.id &&
             lastMsgAt > lastReadAt;
 
         return {
-            ...(c as Conversation),
+            ...c,
             unread_count: isUnread ? 1 : 0
         };
     }, [user?.id]);
@@ -112,7 +113,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
                 const data = await messagingService.getConversations(user.id);
                 setConversations(data.map(transformConversation));
             } catch (error) {
-                console.error('Error fetching conversations:', error);
+                logger.error('Error fetching conversations:', error, 'MessagingContext');
             } finally {
                 setLoading(false);
             }
@@ -146,7 +147,7 @@ export function MessagingProvider({ children }: { children: ReactNode }) {
                     return c;
                 }));
             } catch (error) {
-                console.error('Error fetching messages:', error);
+                logger.error('Error fetching messages:', error, 'MessagingContext');
             }
         };
 

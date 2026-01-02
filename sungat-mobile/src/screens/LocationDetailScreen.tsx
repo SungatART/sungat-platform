@@ -69,7 +69,7 @@ export default function LocationDetailScreen({ route, navigation }: Props) {
           />
           <SafeAreaView style={styles.navBar} edges={['top']}>
             <TouchableOpacity style={styles.navBtn} onPress={() => navigation.goBack()}>
-              <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.white} />
+              <Ionicons name="close" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
             <TouchableOpacity style={styles.navBtn}>
               <Ionicons name="heart-outline" size={scale(24)} color={theme.colors.white} />
@@ -214,10 +214,12 @@ const styles = StyleSheet.create({
   navBtn: {
     width: scale(44),
     height: scale(44),
-    borderRadius: scale(22),
+    borderRadius: theme.roundness.none,
     backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   heroInfo: {
     position: 'absolute',
@@ -231,12 +233,13 @@ const styles = StyleSheet.create({
     gap: scale(10),
   },
   mainContent: {
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
+    borderTopWidth: 2,
+    borderTopColor: theme.colors.black,
     marginTop: verticalScale(-40),
     backgroundColor: theme.colors.white,
     paddingHorizontal: scale(25),
     paddingTop: verticalScale(35),
+    ...theme.elevation.md,
   },
   headerRow: {
     flexDirection: 'row',
@@ -253,9 +256,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.gray[50],
     paddingHorizontal: scale(12),
     paddingVertical: verticalScale(8),
-    borderRadius: scale(12),
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderRadius: theme.roundness.none,
+    borderWidth: 2,
+    borderColor: theme.colors.black,
   },
   ratingText: {
     marginLeft: scale(6),
@@ -263,11 +266,12 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     backgroundColor: theme.colors.gray[50],
-    borderRadius: scale(25),
+    borderRadius: theme.roundness.none,
     paddingVertical: verticalScale(20),
     marginTop: verticalScale(30),
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderWidth: 2,
+    borderColor: theme.colors.black,
+    ...theme.elevation.sm,
   },
   statItem: {
     flex: 1,
@@ -300,9 +304,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.gray[50],
     paddingHorizontal: scale(15),
     paddingVertical: verticalScale(10),
-    borderRadius: scale(10),
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderRadius: theme.roundness.none,
+    borderWidth: 2,
+    borderColor: 'rgba(0,0,0,0.1)',
   },
   galleryScroll: {
     marginHorizontal: scale(-25),
@@ -314,9 +318,11 @@ const styles = StyleSheet.create({
   galleryItem: {
     width: scale(280),
     height: verticalScale(180),
-    borderRadius: scale(20),
+    borderRadius: theme.roundness.none,
     overflow: 'hidden',
     backgroundColor: theme.colors.gray[100],
+    borderWidth: 2,
+    borderColor: theme.colors.black,
   },
   galleryImg: {
     width: '100%',
@@ -353,11 +359,11 @@ const styles = StyleSheet.create({
   messageBtn: {
     width: scale(64),
     height: scale(64),
-    borderRadius: theme.roundness.md,
+    borderRadius: theme.roundness.none,
     backgroundColor: theme.colors.gray[50],
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderWidth: 2,
+    borderColor: theme.colors.black,
   },
 });

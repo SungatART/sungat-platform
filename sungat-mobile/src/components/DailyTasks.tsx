@@ -127,14 +127,16 @@ const styles = StyleSheet.create({
     refreshBtn: {
         width: scale(40),
         height: scale(40),
-        borderRadius: scale(12),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     listCard: {
         padding: scale(8),
-        borderRadius: scale(25),
+        borderRadius: theme.roundness.none,
     },
     taskItem: {
         flexDirection: 'row',
@@ -142,8 +144,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     borderBottom: {
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(0,0,0,0.03)',
+        borderBottomWidth: 1.5,
+        borderBottomColor: 'rgba(0,0,0,0.1)',
     },
     timeColumn: {
         width: scale(65),
@@ -153,12 +155,14 @@ const styles = StyleSheet.create({
     typeBadge: {
         paddingHorizontal: scale(8),
         paddingVertical: verticalScale(4),
-        borderRadius: scale(6),
+        borderRadius: theme.roundness.none,
+        borderWidth: 1,
+        borderColor: 'rgba(0,0,0,0.1)',
     },
     typeDot: {
         width: scale(6),
         height: scale(6),
-        borderRadius: scale(3),
+        borderRadius: 0,
     },
     contentColumn: {
         flex: 1,
@@ -177,9 +181,9 @@ const styles = StyleSheet.create({
     checkBox: {
         width: scale(26),
         height: scale(26),
-        borderRadius: scale(13),
+        borderRadius: theme.roundness.none,
         borderWidth: 2,
-        borderColor: theme.colors.gray[100],
+        borderColor: theme.colors.black,
         justifyContent: 'center',
         alignItems: 'center',
     },

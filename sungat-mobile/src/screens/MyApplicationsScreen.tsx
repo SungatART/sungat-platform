@@ -145,10 +145,12 @@ const styles = StyleSheet.create({
     backBtn: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(22),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     headerTitle: {
         letterSpacing: 2,
@@ -161,7 +163,10 @@ const styles = StyleSheet.create({
     card: {
         marginBottom: verticalScale(15),
         padding: scale(20),
-        borderRadius: scale(25),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.15)',
+        ...theme.elevation.sm,
     },
     cardHeader: {
         flexDirection: 'row',

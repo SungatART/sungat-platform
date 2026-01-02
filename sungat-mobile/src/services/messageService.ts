@@ -1,6 +1,7 @@
 import { supabase } from "../config/supabase";
 import { Message, Conversation } from "../types";
 import { RealtimePostgresInsertPayload } from "@supabase/supabase-js";
+import { logger } from "../utils/logger";
 
 export interface MessageRow {
   id: string;
@@ -143,7 +144,7 @@ export const messageService = {
 
       return conversations.filter(Boolean) as Conversation[];
     } catch (e) {
-      console.error("Error fetching conversations:", e);
+      logger.error("Error fetching conversations", e, "messageService");
       return [];
     }
   },
@@ -184,7 +185,7 @@ export const messageService = {
 
       return conv.id;
     } catch (e) {
-      console.error("Error getting/creating conversation:", e);
+      logger.error("Error getting/creating conversation", e, "messageService");
       return null;
     }
   },
@@ -209,7 +210,7 @@ export const messageService = {
         read: msg.is_read,
       }));
     } catch (e) {
-      console.error("Error fetching messages:", e);
+      logger.error("Error fetching messages", e, "messageService");
       return [];
     }
   },
@@ -247,7 +248,7 @@ export const messageService = {
         read: msgData.is_read,
       };
     } catch (e) {
-      console.error("Error sending message:", e);
+      logger.error("Error sending message", e, "messageService");
       return null;
     }
   },
@@ -285,7 +286,7 @@ export const messageService = {
         .neq("sender_id", user.id)
         .eq("is_read", false);
     } catch (e) {
-      console.error("Error marking messages as read:", e);
+      logger.error("Error marking messages as read", e, "messageService");
     }
   },
 };

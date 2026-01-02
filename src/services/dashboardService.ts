@@ -55,6 +55,11 @@ export interface ConversationData {
 }
 
 export const dashboardService = {
+  /**
+   * Fetches all casting calls with their associated production house details.
+   * ordered by creation date (newest first).
+   * @returns {Promise<CastingCallWithProduction[]>} List of casting calls with production details.
+   */
   async getCastingCalls(): Promise<CastingCallWithProduction[]> {
     try {
       const { data, error } = await supabase
@@ -70,6 +75,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches applications for a specific user.
+   * @param {string} userId - The ID of the applicant.
+   * @returns {Promise<ApplicationWithCastingCall[]>} List of applications with casting call details.
+   */
   async getMyApplications(
     userId: string
   ): Promise<ApplicationWithCastingCall[]> {
@@ -88,6 +98,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches applications received by a producer for their casting calls.
+   * @param {string} producerId - The ID of the producer.
+   * @returns {Promise<ApplicationWithCastingCall[]>} List of applications with casting call details.
+   */
   async getProducerApplications(
     producerId: string
   ): Promise<ApplicationWithCastingCall[]> {
@@ -110,6 +125,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches agency tasks for a user.
+   * @param {string} userId - The ID of the user (agent/talent).
+   * @returns {Promise<AgencyTask[]>} List of tasks ordered by time.
+   */
   async getTasks(userId: string): Promise<AgencyTask[]> {
     try {
       const { data, error } = await supabase
@@ -126,6 +146,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Toggles the completion status of a task.
+   * @param {string} taskId - The ID of the task to toggle.
+   * @param {boolean} completed - The new completion status.
+   */
   async toggleTask(taskId: string, completed: boolean): Promise<void> {
     try {
       const { error } = await supabase
@@ -141,6 +166,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches notifications for a user.
+   * @param {string} userId - The ID of the user.
+   * @returns {Promise<Notification[]>} List of notifications (newest first).
+   */
   async getNotifications(userId: string): Promise<Notification[]> {
     try {
       const { data, error } = await supabase
@@ -157,6 +187,10 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Marks a notification as read.
+   * @param {string} notificationId - The ID of the notification.
+   */
   async markNotificationRead(notificationId: string): Promise<void> {
     try {
       const { error } = await supabase
@@ -180,6 +214,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches contracts associated with a user (as producer or talent).
+   * @param {string} userId - The ID of the user.
+   * @returns {Promise<ContractWithParties[]>} List of contracts with participant details.
+   */
   async getMyContracts(userId: string): Promise<ContractWithParties[]> {
     try {
       const { data, error } = await supabase
@@ -202,6 +241,12 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Signs a contract for a specific role (talent/producer).
+   * Updates the status to 'signed' if both parties have signed.
+   * @param {string} contractId - The ID of the contract.
+   * @param {"talent" | "producer"} role - The role of the signer.
+   */
   async signContract(
     contractId: string,
     role: "talent" | "producer"
@@ -251,6 +296,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches the daily streak count for a user.
+   * @param {string} userId - The ID of the user.
+   * @returns {Promise<{ streak_count: number; last_activity_date: string | null }>} Streak info.
+   */
   async getStreak(
     userId: string
   ): Promise<{ streak_count: number; last_activity_date: string | null }> {
@@ -269,6 +319,12 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Updates the user's daily streak based on activity.
+   * Logic: Increments if 1 day passed, resets if >1 day passed.
+   * @param {string} userId - The ID of the user.
+   * @returns {Promise<number | undefined>} The new streak count.
+   */
   async updateStreak(userId: string): Promise<number | undefined> {
     try {
       const { data: profile } = await supabase
@@ -323,6 +379,12 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Adds a new task for a user.
+   * @param {string} userId - The ID of the user (agent).
+   * @param {Partial<AgencyTask>} task - The task object to create.
+   * @returns {Promise<AgencyTask>} The created task.
+   */
   async addTask(
     userId: string,
     task: Partial<AgencyTask>
@@ -355,6 +417,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Updates the status of an application.
+   * @param {string} applicationId - The ID of the application.
+   * @param {string} status - The new status (e.g., 'accepted', 'rejected').
+   */
   async updateApplicationStatus(
     applicationId: string,
     status: string
@@ -381,6 +448,10 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Verifies a user's identity (sets is_verified to true).
+   * @param {string} userId - The ID of the user to verify.
+   */
   async verifyIdentity(userId: string): Promise<void> {
     try {
       const { error } = await supabase
@@ -396,6 +467,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches conversation summaries for the user, including unread counts.
+   * @param {string} userId - The ID of the user.
+   * @returns {Promise<ConversationData[]>} List of conversation data.
+   */
   async getConversations(userId: string): Promise<ConversationData[]> {
     try {
       // 1. Get the conversation IDs the current user is part of
@@ -466,6 +542,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Fetches messages for a specific conversation.
+   * @param {string} conversationId - The ID of the conversation.
+   * @returns {Promise<any[]>} List of messages (ordered by creation time).
+   */
   async getMessages(conversationId: string) {
     try {
       const { data, error } = await supabase
@@ -482,6 +563,13 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Sends a message in a conversation.
+   * @param {string} conversationId - The ID of the conversation.
+   * @param {string} senderId - The ID of the sender.
+   * @param {string} content - The message content.
+   * @returns {Promise<any>} The created message object.
+   */
   async sendMessage(conversationId: string, senderId: string, content: string) {
     try {
       const { data, error } = await supabase
@@ -507,6 +595,11 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Marks all unread messages in a conversation as read for the user.
+   * @param {string} conversationId - The ID of the conversation.
+   * @param {string} userId - The ID of the user reading the messages.
+   */
   async markAsRead(conversationId: string, userId: string): Promise<void> {
     try {
       const { error } = await supabase
@@ -527,6 +620,12 @@ export const dashboardService = {
     }
   },
 
+  /**
+   * Creates a new application for a casting call.
+   * @param {string} castingCallId - The ID of the casting call.
+   * @param {string} applicantId - The ID of the applicant.
+   * @param {string} roleName - The name of the role applied for.
+   */
   async applyToCastingCall(
     castingCallId: string,
     applicantId: string,

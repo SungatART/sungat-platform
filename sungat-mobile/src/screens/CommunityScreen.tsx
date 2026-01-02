@@ -61,9 +61,16 @@ export default function CommunityScreen() {
                 .select('post_id')
                 .eq('user_id', user?.id || '');
 
-            const likedIds = new Set(userLikes?.map((l: any) => l.post_id));
+            interface CommunityPostWithCount {
+                likes_count?: number;
+                comments_count?: number;
+                community_post_likes?: { count: number }[];
+                community_post_comments?: { count: number }[];
+            }
 
-            const formattedPosts = (data as any[]).map((post: any) => ({
+            const likedIds = new Set(userLikes?.map((l) => (l as { post_id: string }).post_id));
+
+            const formattedPosts = (data as (Post & CommunityPostWithCount)[]).map((post) => ({
                 ...post,
                 likes_count: post.community_post_likes?.[0]?.count || 0,
                 comments_count: post.community_post_comments?.[0]?.count || 0,
@@ -254,10 +261,10 @@ const styles = StyleSheet.create({
     filterChip: {
         paddingHorizontal: 15,
         paddingVertical: 8,
-        borderRadius: 20,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.05)',
         marginRight: 10,
-        borderWidth: 1,
+        borderWidth: 2,
         borderColor: 'rgba(255,255,255,0.1)',
     },
     activeFilterChip: {
@@ -285,8 +292,8 @@ const styles = StyleSheet.create({
     avatar: {
         width: 45,
         height: 45,
-        borderRadius: 22.5,
-        borderWidth: 1,
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
         borderColor: 'rgba(255,255,255,0.2)',
     },
     headerContent: {
@@ -319,7 +326,7 @@ const styles = StyleSheet.create({
     typeBadge: {
         paddingHorizontal: 8,
         paddingVertical: 4,
-        borderRadius: 4,
+        borderRadius: theme.roundness.none,
     },
     typeText: {
         color: '#fff',
@@ -335,8 +342,10 @@ const styles = StyleSheet.create({
     postImage: {
         width: '100%',
         height: 250,
-        borderRadius: 12,
+        borderRadius: theme.roundness.none,
         marginBottom: 12,
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.1)',
     },
     actionRow: {
         flexDirection: 'row',
@@ -359,14 +368,12 @@ const styles = StyleSheet.create({
         right: 20,
         width: 56,
         height: 56,
-        borderRadius: 28,
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.tvGreen,
         justifyContent: 'center',
         alignItems: 'center',
-        elevation: 5,
-        shadowColor: theme.colors.tvGreen,
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 10,
+        borderWidth: 2,
+        borderColor: '#000',
+        ...theme.elevation.brutal,
     },
 });

@@ -1,5 +1,6 @@
 import React, { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { LucideIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // ============================================================================
 // BUTTON COMPONENTS
@@ -24,46 +25,57 @@ export const Button: React.FC<ButtonProps> = ({
     ...props
 }) => {
     const variants = {
-        primary: 'bg-tv-green text-black hover:shadow-glow-tv-green',
-        secondary: 'bg-white/10 text-white hover:bg-white/20 border border-white/20',
+        primary: 'bg-brand-gold text-black shadow-lg shadow-brand-gold/20',
+        secondary: 'bg-white/5 text-white border border-white/10 backdrop-blur-md hover:bg-white/10',
         ghost: 'bg-transparent text-white hover:bg-white/5',
-        danger: 'bg-red-500 text-white hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]'
+        danger: 'bg-red-500 text-white shadow-lg shadow-red-500/20'
     };
 
     const sizes = {
-        sm: 'px-4 py-2 text-xs',
-        md: 'px-6 py-3 text-sm',
-        lg: 'px-8 py-4 text-base'
+        sm: 'px-5 py-2 text-[10px] font-black uppercase tracking-widest',
+        md: 'px-8 py-3.5 text-xs font-black uppercase tracking-widest',
+        lg: 'px-10 py-4.5 text-sm font-black uppercase tracking-widest'
     };
 
+    const { onDrag, ...motionProps } = props as any;
+
     return (
-        <button
+        <motion.button
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98, y: 0 }}
             className={`
         ${variants[variant]}
         ${sizes[size]}
-        font-black uppercase tracking-widest
-        rounded-xl
-        transition-all duration-200
-        hover:scale-[1.02] active:scale-[0.98]
+        rounded-2xl
+        transition-all duration-300
         disabled:opacity-50 disabled:cursor-not-allowed
         disabled:hover:scale-100
         relative overflow-hidden
         group
-        inline-flex items-center justify-center gap-2
+        inline-flex items-center justify-center gap-3
         ${className}
       `}
             disabled={disabled || loading}
-            {...props}
+            {...motionProps}
         >
-            {/* Ripple effect */}
-            <span className="absolute inset-0 bg-white/20 scale-0 group-active:scale-100 transition-transform rounded-xl" />
+            {/* Magnetic Gloss Shine */}
+            <motion.span
+                initial={{ x: '-100%' }}
+                whileHover={{ x: '100%' }}
+                transition={{ duration: 0.6, ease: "easeInOut" }}
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"
+            />
 
-            <span className="relative flex items-center gap-2">
+            <span className="relative flex items-center gap-2 z-10">
                 {loading ? (
-                    <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+                    <motion.svg
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                        className="h-4 w-4" viewBox="0 0 24 24"
+                    >
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
+                    </motion.svg>
                 ) : (
                     <>
                         {Icon && <Icon className="w-4 h-4" />}
@@ -71,7 +83,7 @@ export const Button: React.FC<ButtonProps> = ({
                     </>
                 )}
             </span>
-        </button>
+        </motion.button>
     );
 };
 
@@ -94,41 +106,49 @@ export const Input: React.FC<InputProps> = ({
     className = '',
     ...props
 }) => (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
         {label && (
-            <label className="text-xs font-black uppercase tracking-widest text-gray-400">
+            <label className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 ml-1 italic">
                 {label}
             </label>
         )}
-        <div className="relative">
+        <div className="relative group">
             {Icon && (
-                <Icon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                <Icon className="absolute left-5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 group-focus-within:text-brand-gold transition-colors duration-300" />
             )}
             <input
                 className={`
           w-full
-          ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3
-          bg-white/5 border-2 border-white/10
-          rounded-xl
-          text-white placeholder-gray-500
-          font-medium
-          transition-all duration-200
-          focus:border-tv-green focus:bg-white/10
-          focus:outline-none focus:ring-2 focus:ring-tv-green/20
+          ${Icon ? 'pl-16' : 'pl-6'} pr-6 py-4.5
+          bg-zinc-900/50 border border-white/5
+          rounded-2xl
+          text-white placeholder-gray-700
+          font-bold text-sm
+          transition-all duration-300
+          focus:bg-black focus:border-brand-gold/40 focus:ring-8 focus:ring-brand-gold/5
+          focus:outline-none 
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20' : ''}
+          shadow-inner
+          ${error ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/5' : ''}
           ${className}
         `}
                 {...props}
             />
         </div>
-        {error && (
-            <p className="text-xs text-red-400 font-medium flex items-center gap-2">
-                <span>⚠</span> {error}
-            </p>
-        )}
+        <AnimatePresence>
+            {error && (
+                <motion.p
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="text-[10px] text-red-500 font-bold flex items-center gap-2 mt-1 ml-1 italic"
+                >
+                    <span>⚠</span> {error}
+                </motion.p>
+            )}
+        </AnimatePresence>
         {helperText && !error && (
-            <p className="text-xs text-gray-500 font-medium">
+            <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest italic mt-1 ml-1">
                 {helperText}
             </p>
         )}
@@ -152,23 +172,23 @@ export const Card: React.FC<CardProps> = ({
     onClick,
     className = ''
 }) => (
-    <div
+    <motion.div
+        whileHover={interactive ? { y: -8, scale: 1.01 } : {}}
+        transition={{ type: "spring", stiffness: 300, damping: 20 }}
         className={`
-      card-glass p-6 rounded-3xl border-white/5
-      transition-all duration-300
+      bg-zinc-900/40 backdrop-blur-xl p-10 rounded-[2.5rem] border border-white/10
+      transition-all duration-500
       ${interactive ? `
         cursor-pointer
-        hover:border-tv-green/30
-        hover:shadow-2xl
-        hover:-translate-y-1
-        active:translate-y-0
+        hover:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)]
+        hover:border-white/20
       ` : ''}
       ${className}
     `}
         onClick={onClick}
     >
         {children}
-    </div>
+    </motion.div>
 );
 
 // ============================================================================
@@ -194,33 +214,48 @@ export const Toast: React.FC<ToastProps> = ({
     };
 
     const colors = {
-        success: 'from-tv-green to-green-400',
-        error: 'from-red-500 to-red-400',
-        warning: 'from-yellow-500 to-yellow-400',
-        info: 'from-blue-500 to-blue-400'
+        success: 'from-brand-gold to-yellow-600',
+        error: 'from-red-600 to-red-400',
+        warning: 'from-orange-500 to-orange-400',
+        info: 'from-blue-600 to-blue-400'
     };
 
     return (
-        <div className="fixed top-4 right-4 z-50 animate-slide-in-right">
-            <div className="card-glass p-4 rounded-2xl border-white/10 flex items-center gap-3 shadow-2xl">
+        <motion.div
+            initial={{ opacity: 0, x: 100, scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
+            className="fixed top-12 right-12 z-50"
+        >
+            <div className="bg-zinc-950/90 backdrop-blur-3xl p-7 rounded-[2.5rem] border border-white/15 flex items-center gap-6 shadow-2xl relative overflow-hidden">
                 <div className={`
-          w-10 h-10 rounded-xl
-          bg-gradient-to-br ${colors[type]}
-          flex items-center justify-center
-          text-white font-black text-lg
-        `}>
+                  w-14 h-14 rounded-[1.25rem]
+                  bg-gradient-to-br ${colors[type]}
+                  flex items-center justify-center
+                  text-black font-black text-2xl shadow-xl
+                `}>
                     {icons[type]}
                 </div>
-                <p className="text-white font-medium">{message}</p>
+                <div>
+                    <p className="text-white font-bold text-base tracking-tight leading-none">{message}</p>
+                    <p className="text-[10px] text-gray-500 font-black uppercase tracking-[0.2em] mt-2 italic">Platform Signal</p>
+                </div>
                 <button
                     onClick={onClose}
-                    className="ml-4 text-gray-400 hover:text-white transition-colors"
+                    className="ml-8 w-12 h-12 flex items-center justify-center text-gray-600 hover:text-white hover:bg-white/5 rounded-full transition-all"
                     aria-label="Close notification"
                 >
                     ✕
                 </button>
+                {/* Progress bar for auto-close visual */}
+                <motion.div
+                    initial={{ width: '100%' }}
+                    animate={{ width: '0%' }}
+                    transition={{ duration: 5, ease: "linear" }}
+                    className="absolute bottom-0 left-0 h-1 bg-brand-gold/30"
+                />
             </div>
-        </div>
+        </motion.div>
     );
 };
 
@@ -229,33 +264,43 @@ export const Toast: React.FC<ToastProps> = ({
 // ============================================================================
 
 export const ProgressBar: React.FC<{ progress: number }> = ({ progress }) => (
-    <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-        <div
-            className="h-full bg-gradient-to-r from-tv-green to-white transition-all duration-500"
-            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+    <div className="w-full h-2.5 bg-white/5 rounded-full overflow-hidden shadow-inner border border-white/5">
+        <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+            transition={{ duration: 1, ease: "circOut" }}
+            className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-brand-gold shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+            style={{ backgroundSize: '200% 100%' }}
         />
     </div>
 );
 
-export const CircularProgress: React.FC<{ size?: number }> = ({ size = 40 }) => (
+export const CircularProgress: React.FC<{ size?: number }> = ({ size = 56 }) => (
     <div className="relative" style={{ width: size, height: size }}>
-        <svg className="animate-spin" viewBox="0 0 24 24">
+        <motion.svg
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+            viewBox="0 0 24 24"
+        >
             <circle
-                className="opacity-25 stroke-white/20"
+                className="opacity-10 stroke-white/5"
                 cx="12" cy="12" r="10"
                 fill="none"
-                strokeWidth="3"
+                strokeWidth="2"
             />
-            <circle
-                className="stroke-tv-green"
+            <motion.circle
+                initial={{ strokeDashoffset: 60 }}
+                animate={{ strokeDashoffset: [60, 20, 60] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                className="stroke-brand-gold"
                 cx="12" cy="12" r="10"
                 fill="none"
                 strokeWidth="3"
                 strokeDasharray="60"
-                strokeDashoffset="15"
                 strokeLinecap="round"
+                style={{ filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.6))' }}
             />
-        </svg>
+        </motion.svg>
     </div>
 );
 
@@ -280,27 +325,35 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     actionLabel,
     illustration
 }) => (
-    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-        {illustration ? (
-            <img src={illustration} alt="" className="w-64 h-64 mb-6 opacity-50" />
-        ) : Icon ? (
-            <div className="w-24 h-24 rounded-full bg-white/5 flex items-center justify-center mb-6">
-                <Icon className="w-12 h-12 text-gray-500" />
-            </div>
-        ) : null}
+    <div className="flex flex-col items-center justify-center py-32 px-10 text-center relative overflow-hidden">
+        <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="relative"
+        >
+            {illustration ? (
+                <img src={illustration} alt="" className="w-96 h-96 mb-12 opacity-20 grayscale scale-110" />
+            ) : Icon ? (
+                <div className="w-40 h-40 rounded-[3rem] bg-zinc-900 border border-white/10 flex items-center justify-center mb-12 shadow-2xl relative group">
+                    <div className="absolute inset-0 bg-brand-gold/5 blur-[50px] opacity-100 group-hover:bg-brand-gold/10 transition-colors" />
+                    <Icon className="w-20 h-20 text-gray-700 group-hover:text-brand-gold transition-all duration-500 relative z-10" />
+                </div>
+            ) : null}
 
-        <h3 className="text-2xl font-black text-white mb-2 uppercase italic tracking-tight">
-            {title}
-        </h3>
-        <p className="text-gray-400 max-w-md mb-8 font-medium leading-relaxed">
-            {description}
-        </p>
+            <h3 className="text-4xl font-bold text-white mb-6 tracking-tight italic">
+                {title}
+            </h3>
+            <p className="text-gray-500 max-w-sm mb-14 font-medium leading-relaxed">
+                {description}
+            </p>
 
-        {action && actionLabel && (
-            <Button onClick={action} variant="primary">
-                {actionLabel}
-            </Button>
-        )}
+            {action && actionLabel && (
+                <Button onClick={action} variant="primary" size="lg">
+                    {actionLabel}
+                </Button>
+            )}
+        </motion.div>
     </div>
 );
 
@@ -309,37 +362,37 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 // ============================================================================
 
 export const DashboardSkeleton: React.FC = () => (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-12">
         {/* Welcome Banner Skeleton */}
-        <div className="h-64 bg-white/5 rounded-3xl" />
+        <div className="h-96 bg-zinc-900/50 rounded-[4rem] border border-white/5 animate-pulse" />
 
         {/* Quick Stats Skeleton */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
             {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-32 bg-white/5 rounded-2xl" />
+                <div key={i} className="h-48 bg-zinc-900/50 rounded-[2.5rem] border border-white/5 animate-pulse" />
             ))}
         </div>
 
         {/* Content Grid Skeleton */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="h-96 bg-white/5 rounded-3xl" />
-            <div className="h-96 bg-white/5 rounded-3xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div className="h-[600px] bg-zinc-900/50 rounded-[4rem] border border-white/5 animate-pulse" />
+            <div className="h-[600px] bg-zinc-900/50 rounded-[4rem] border border-white/5 animate-pulse" />
         </div>
     </div>
 );
 
 export const PortfolioSkeleton: React.FC = () => (
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 animate-pulse">
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
         {[...Array(9)].map((_, i) => (
-            <div key={i} className="aspect-square bg-white/5 rounded-xl" />
+            <div key={i} className="aspect-square bg-zinc-900/50 rounded-[3rem] border border-white/5 animate-pulse" />
         ))}
     </div>
 );
 
 export const CardSkeleton: React.FC = () => (
-    <div className="card-glass p-6 rounded-3xl border-white/5 animate-pulse">
-        <div className="h-4 bg-white/10 rounded w-3/4 mb-4" />
-        <div className="h-4 bg-white/10 rounded w-1/2 mb-2" />
-        <div className="h-4 bg-white/10 rounded w-2/3" />
+    <div className="bg-zinc-900/40 p-12 rounded-[3rem] border border-white/5 animate-pulse">
+        <div className="h-5 bg-zinc-800 rounded-full w-3/4 mb-8" />
+        <div className="h-3.5 bg-zinc-800 rounded-full w-1/2 mb-4" />
+        <div className="h-3.5 bg-zinc-800 rounded-full w-2/3" />
     </div>
 );

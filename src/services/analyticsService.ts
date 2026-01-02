@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { logger } from "../lib/logger";
 
 // Define event types based on the strategy
 export type AnalyticsEventType =
@@ -10,7 +11,8 @@ export type AnalyticsEventType =
   | "send_message"
   | "smart_reply_generated"
   | "smart_reply_used"
-  | "summarize_conversation";
+  | "summarize_conversation"
+  | "safety_intervention";
 
 export interface AnalyticsEvent {
   event_type: AnalyticsEventType;
@@ -55,14 +57,12 @@ class AnalyticsService {
 
       if (error) {
         // Fallback to console if DB fails, don't crash app
-        console.warn("[Analytics] Failed to log:", error);
+        logger.warn("Analytics: Failed to log", error, "analyticsService");
       } else {
-        if (import.meta.env.DEV) {
-          console.debug("[Analytics] Logged:", payload);
-        }
+        logger.debug("Analytics: Logged", payload, "analyticsService");
       }
     } catch (err) {
-      console.warn("[Analytics] Error:", err);
+      logger.warn("Analytics: Error", err, "analyticsService");
     }
   }
 
@@ -102,6 +102,54 @@ class AnalyticsService {
       conversation_id: conversationId,
       message_count: messageCount,
     });
+  }
+
+  async trackSafetyIntervention(component: string, score: number) {
+    await this.track("safety_intervention", {
+      component,
+      score,
+    });
+  }
+
+  /**
+   * Fetch aggregated stats for the current user.
+   */
+  async getUserStats() {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.user) return null;
+
+      const { data, error } = await supabase
+        .from("analytics_events")
+        .select("event_type, created_at, metadata")
+        .eq("user_id", session.user.id);
+
+      if (error) throw error;
+
+      // Basic aggregation
+      const stats = {
+        totalViews:
+          data?.filter((e) => e.event_type === "view_profile")?.length || 0,
+        searches:
+          data?.filter(
+            (e) =>
+              e.event_type === "search_performed" ||
+              e.event_type === "smart_search_performed"
+          )?.length || 0,
+        engagements:
+          data?.filter((e) =>
+            ["send_message", "apply_opportunity"].includes(e.event_type)
+          )?.length || 0,
+        recentActivity: data?.slice(-10) || [],
+      };
+
+      return stats;
+    } catch (err) {
+      logger.error("Failed to fetch user stats", err, "analyticsService");
+      return null;
+    }
   }
 }
 

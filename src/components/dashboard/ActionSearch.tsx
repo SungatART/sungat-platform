@@ -10,7 +10,7 @@ interface ActionSearchProps {
     setActiveTab: (tab: 'overview' | 'calendar' | 'applications' | 'messages' | 'opportunities' | 'roster' | 'community' | 'contracts') => void;
 }
 
-export const ActionSearch: React.FC<ActionSearchProps> = ({
+export const ActionSearch: React.FC<ActionSearchProps> = React.memo(({
     userType,
     searchQuery,
     setSearchQuery,
@@ -132,4 +132,4 @@ export const ActionSearch: React.FC<ActionSearchProps> = ({
             </div>
         </div>
     );
-};
+});

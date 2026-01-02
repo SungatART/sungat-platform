@@ -211,10 +211,12 @@ const styles = StyleSheet.create({
     backBtn: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(22),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     addBtn: {
         marginLeft: 'auto',
@@ -222,9 +224,11 @@ const styles = StyleSheet.create({
     addGradient: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(15),
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     infoBox: {
         flexDirection: 'row',
@@ -232,7 +236,9 @@ const styles = StyleSheet.create({
         marginHorizontal: scale(25),
         padding: scale(15),
         backgroundColor: 'rgba(212, 175, 55, 0.05)',
-        borderRadius: scale(15),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(212, 175, 55, 0.3)',
         marginBottom: verticalScale(20),
     },
     grid: {
@@ -242,11 +248,13 @@ const styles = StyleSheet.create({
     itemContainer: {
         width: (SCREEN_WIDTH - scale(60)) / 3,
         height: verticalScale(140),
-        borderRadius: scale(12),
+        borderRadius: theme.roundness.none,
         overflow: 'hidden',
         margin: scale(4),
         position: 'relative',
         backgroundColor: theme.colors.gray[50],
+        borderWidth: 2,
+        borderColor: theme.colors.gray[200],
     },
     image: {
         width: '100%',
@@ -280,6 +288,6 @@ const styles = StyleSheet.create({
     },
     doneBtn: {
         height: verticalScale(60),
-        borderRadius: scale(15),
+        borderRadius: theme.roundness.none,
     },
 });

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
-import { Mail, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { Mail, CheckCircle, AlertCircle, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 
 export function EmailVerification() {
     const { user } = useAuth();
@@ -33,7 +33,7 @@ export function EmailVerification() {
             if (error) throw error;
 
             toast.success('Verification email sent! Please check your inbox.');
-            setCountdown(60); // 60 second cooldown
+            setCountdown(60);
         } catch (error) {
             console.error('Error sending verification email:', error);
             toast.error('Failed to send verification email. Please try again.');
@@ -42,17 +42,21 @@ export function EmailVerification() {
         }
     };
 
-    // Check if email is verified
     const isVerified = user?.email_confirmed_at != null;
 
     if (isVerified) {
         return (
-            <div className="bg-green-50 border-2 border-green-200 rounded-lg p-4 flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                <div>
-                    <h3 className="font-semibold text-green-900">Email Verified</h3>
-                    <p className="text-sm text-green-700 mt-1">
-                        Your email address has been verified.
+            <div className="bg-zinc-900/50 backdrop-blur-xl border border-green-500/10 rounded-3xl p-8 flex items-start gap-5 shadow-2xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <CheckCircle className="w-12 h-12 text-green-500" />
+                </div>
+                <div className="w-12 h-12 bg-green-500/10 text-green-500 rounded-2xl flex items-center justify-center flex-shrink-0 border border-green-500/20">
+                    <CheckCircle className="w-6 h-6" />
+                </div>
+                <div className="relative z-10">
+                    <h3 className="font-bold text-xl text-white tracking-tight">Identity Confirmed</h3>
+                    <p className="text-sm text-gray-400 mt-2 font-medium leading-relaxed">
+                        Your email address has been successfully verified in our global registry.
                     </p>
                 </div>
             </div>
@@ -60,63 +64,68 @@ export function EmailVerification() {
     }
 
     return (
-        <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-4">
-            <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-[2.5rem] p-8 sm:p-10 shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <ShieldCheck className="w-12 h-12 text-brand-gold" />
+            </div>
+
+            <div className="flex items-start gap-6 relative z-10 mb-10">
+                <div className="w-14 h-14 bg-brand-gold/10 text-brand-gold rounded-2xl flex items-center justify-center flex-shrink-0 border border-brand-gold/20 shadow-lg">
+                    <AlertCircle className="w-7 h-7" />
+                </div>
                 <div className="flex-1">
-                    <h3 className="font-semibold text-yellow-900">Email Not Verified</h3>
-                    <p className="text-sm text-yellow-700 mt-1">
-                        Please verify your email address to access all features.
+                    <h3 className="font-bold text-2xl text-white tracking-tight">Email Not Verified</h3>
+                    <p className="text-sm text-gray-500 mt-2 font-medium leading-relaxed">
+                        Complete your authentication to unlock the full platform matrix and premium discovery features.
                     </p>
-                    <p className="text-sm text-yellow-600 mt-2">
-                        We sent a verification link to <strong>{user?.email}</strong>
+                    <p className="text-sm text-brand-gold font-bold italic mt-4 flex items-center gap-2">
+                        <Mail className="w-4 h-4" />
+                        Awaiting link at: {user?.email}
                     </p>
                 </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-6 relative z-10">
                 <button
                     onClick={sendVerificationEmail}
                     disabled={loading || countdown > 0}
-                    className="flex items-center gap-2 px-4 py-2 bg-yellow-600 text-white rounded-lg font-medium hover:bg-yellow-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                    className="flex items-center gap-3 px-8 py-4 bg-white text-black rounded-2xl font-bold uppercase tracking-widest text-[11px] hover:bg-brand-gold hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xl active:scale-95"
                 >
                     {loading ? (
                         <>
                             <RefreshCw className="w-4 h-4 animate-spin" />
-                            Sending...
+                            Transmitting...
                         </>
                     ) : countdown > 0 ? (
                         <>
                             <Mail className="w-4 h-4" />
-                            Resend in {countdown}s
+                            Retry in {countdown}s
                         </>
                     ) : (
                         <>
                             <Mail className="w-4 h-4" />
-                            Resend Verification Email
+                            Request New Link
                         </>
                     )}
                 </button>
 
                 {countdown > 0 && (
-                    <span className="text-sm text-yellow-600">
-                        You can resend the email in {countdown} seconds
+                    <span className="text-[10px] font-bold text-gray-600 uppercase tracking-widest italic animate-pulse">
+                        Throttling active: {countdown}s
                     </span>
                 )}
             </div>
 
-            <div className="mt-4 pt-4 border-t border-yellow-200">
-                <p className="text-xs text-yellow-600">
-                    <strong>Didn't receive the email?</strong> Check your spam folder or try resending.
+            <div className="mt-10 pt-8 border-t border-white/5 relative z-10">
+                <p className="text-[10px] font-bold text-gray-600 uppercase tracking-widest italic flex items-center gap-2">
+                    <Sparkles className="w-3.5 h-3.5 text-brand-gold/40" />
+                    Check your spam protocols or request a resend if the link hasn't arrived.
                 </p>
             </div>
         </div>
     );
 }
 
-/**
- * Email Verification Banner - Shows at top of pages when email is not verified
- */
 export function EmailVerificationBanner() {
     const { user } = useAuth();
     const [dismissed, setDismissed] = useState(false);
@@ -128,35 +137,34 @@ export function EmailVerificationBanner() {
     }
 
     return (
-        <div className="bg-yellow-500 text-white py-3 px-4 relative">
+        <div className="bg-brand-gold text-black py-3 px-6 relative shadow-2xl">
             <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                    <p className="text-sm font-medium">
-                        Please verify your email address to unlock all features.{' '}
+                <div className="flex items-center gap-4">
+                    <div className="w-6 h-6 bg-black/10 rounded-lg flex items-center justify-center">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                    </div>
+                    <p className="text-xs font-bold uppercase tracking-widest italic">
+                        Action Required: Verify email to unlock full profile potential.{' '}
                         <a
                             href="/profile"
-                            className="underline hover:no-underline font-semibold"
+                            className="bg-black text-white px-3 py-1 rounded-lg ml-2 hover:bg-white hover:text-black transition-all"
                         >
-                            Verify now
+                            Verify
                         </a>
                     </p>
                 </div>
                 <button
                     onClick={() => setDismissed(true)}
-                    className="text-white hover:bg-yellow-600 rounded p-1 transition-colors"
-                    aria-label="Dismiss"
+                    className="hover:bg-black/10 rounded-full p-2 transition-all"
+                    aria-label="Dismiss banner"
                 >
-                    ✕
+                    <CheckCircle className="w-5 h-5" />
                 </button>
             </div>
         </div>
     );
 }
 
-/**
- * Email Verification Badge - Shows verification status in profile
- */
 export function EmailVerificationBadge() {
     const { user } = useAuth();
     const isVerified = user?.email_confirmed_at != null;
@@ -164,25 +172,23 @@ export function EmailVerificationBadge() {
     if (!user) return null;
 
     return (
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium">
+        <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-widest border shadow-lg ${isVerified ? 'bg-green-500/10 text-green-500 border-green-500/20' : 'bg-brand-gold/10 text-brand-gold border-brand-gold/20'
+            }`}>
             {isVerified ? (
                 <>
-                    <CheckCircle className="w-4 h-4 text-green-600" />
-                    <span className="text-green-700">Verified</span>
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    <span>Verified</span>
                 </>
             ) : (
                 <>
-                    <AlertCircle className="w-4 h-4 text-yellow-600" />
-                    <span className="text-yellow-700">Unverified</span>
+                    <AlertCircle className="w-3.5 h-3.5 animate-pulse" />
+                    <span>Awaiting Sync</span>
                 </>
             )}
         </div>
     );
 }
 
-/**
- * Hook to check if email is verified and show toast if not
- */
 export function useRequireEmailVerification() {
     const { user } = useAuth();
     const toast = useToast();

@@ -34,32 +34,35 @@ export const Card: React.FC<CardProps> = ({
 
 const styles = StyleSheet.create({
     base: {
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         overflow: 'visible',
     },
     elevated: {
         backgroundColor: 'rgba(255,255,255,0.03)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.15)',
         ...theme.elevation.sm,
     },
     flat: {
         backgroundColor: 'rgba(255,255,255,0.02)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.05)',
     },
     outline: {
         backgroundColor: 'transparent',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     glass: {
         backgroundColor: 'rgba(255, 255, 255, 0.04)',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderWidth: 2,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        ...theme.elevation.xs,
     },
     void: {
         backgroundColor: '#050505',
-        borderWidth: 1,
-        borderColor: 'rgba(22, 197, 94, 0.1)',
+        borderWidth: 2,
+        borderColor: 'rgba(22, 197, 94, 0.3)',
         ...theme.elevation.glow,
     }
 });

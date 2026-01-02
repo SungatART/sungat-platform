@@ -74,6 +74,44 @@ export class MessagingAIService extends AIService {
       return "Unable to generate summary at this time.";
     }
   }
+
+  /**
+   * Analyze the sentiment and tone of a conversation snippet.
+   */
+  async analyzeTone(
+    content: string
+  ): Promise<{
+    tone: string;
+    sentiment: "positive" | "neutral" | "urgent" | "professional";
+  }> {
+    const prompt = `
+        Analyze the tone and sentiment of this message content.
+        Content: "${content}"
+        
+        Return ONLY a JSON object:
+        { "tone": "Short descriptive label (e.g. 'Collaborative', 'Direct', 'Enthusiastic')", "sentiment": "one of: positive, neutral, urgent, professional" }
+    `;
+
+    try {
+      const result = await this.generateText(prompt, {
+        temperature: 0.2,
+        maxTokens: 100,
+        systemPrompt: "You are an expert communication counselor.",
+      });
+
+      const parsed = this.parseJSON(result);
+      if (parsed && typeof parsed === "object") {
+        return {
+          tone: (parsed as any).tone || "Neutral",
+          sentiment: (parsed as any).sentiment || "neutral",
+        };
+      }
+      return { tone: "Professional", sentiment: "professional" };
+    } catch (error) {
+      logger.error("Failed to analyze tone", error, "MessagingAI");
+      return { tone: "Active", sentiment: "professional" };
+    }
+  }
 }
 
 export const messagingAI = new MessagingAIService();

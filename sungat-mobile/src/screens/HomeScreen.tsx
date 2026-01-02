@@ -21,6 +21,7 @@ import { scale, verticalScale } from '../utils/responsive';
 import { Typography, Layout, AgencyRoster, DailyTasks, Card, Logo, Badge } from '../components';
 import { talentService } from '../services/talentService';
 import { useAuth } from '../context/AuthContext';
+import { logger } from '../utils/logger';
 
 type Props = CompositeScreenProps<
     BottomTabScreenProps<MainTabParamList, 'Home'>,
@@ -86,7 +87,7 @@ export default function HomeScreen({ navigation }: Props) {
             }
             setFeaturedTalent(data);
         } catch (error) {
-            console.error(error);
+            logger.error("Error fetching featured talent", error, "HomeScreen");
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -385,10 +386,12 @@ const styles = StyleSheet.create({
     heroSection: {
         backgroundColor: '#020202',
         paddingBottom: verticalScale(30),
-        borderBottomLeftRadius: theme.roundness.xl,
-        borderBottomRightRadius: theme.roundness.xl,
+        borderBottomLeftRadius: 0,
+        borderBottomRightRadius: 0,
         paddingHorizontal: scale(25),
         overflow: 'hidden',
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(255,255,255,0.1)',
     },
     header: {
         flexDirection: 'row',
@@ -412,12 +415,12 @@ const styles = StyleSheet.create({
     modeToggle: {
         width: scale(44),
         height: scale(44),
-        borderRadius: theme.roundness.md,
+        borderRadius: 0,
         backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: '#ffffff',
     },
     modeToggleActive: {
         backgroundColor: theme.colors.tvGreen,
@@ -426,10 +429,12 @@ const styles = StyleSheet.create({
     notificationBtn: {
         width: scale(44),
         height: scale(44),
-        borderRadius: theme.roundness.md,
+        borderRadius: 0,
         backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     unreadBadge: {
         position: 'absolute',
@@ -445,12 +450,13 @@ const styles = StyleSheet.create({
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255,255,255,0.05)',
+        backgroundColor: '#000000',
         paddingHorizontal: scale(16),
         paddingVertical: verticalScale(12),
-        borderRadius: theme.roundness.md,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 0,
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        ...theme.elevation.sm,
     },
     searchPlaceholder: {
         marginLeft: scale(10),
@@ -477,10 +483,11 @@ const styles = StyleSheet.create({
     checklistCard: {
         marginHorizontal: scale(25),
         padding: scale(20),
-        borderRadius: theme.roundness.lg,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.03)',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.15)',
+        ...theme.elevation.sm,
     },
     checklistHeader: {
         flexDirection: 'row',
@@ -492,10 +499,11 @@ const styles = StyleSheet.create({
         width: scale(44),
         height: scale(44),
         borderRadius: scale(22),
-        borderWidth: 2,
-        borderColor: theme.colors.tvGreen + '30',
+        borderWidth: 3,
+        borderColor: theme.colors.tvGreen,
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: 'rgba(34,197,94,0.1)',
     },
     checklistItems: {
         gap: verticalScale(10),
@@ -515,19 +523,21 @@ const styles = StyleSheet.create({
         width: scale(100),
         backgroundColor: 'rgba(255,255,255,0.02)',
         padding: scale(12),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         marginRight: scale(10),
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     categoryIcon: {
         width: scale(40),
         height: scale(40),
-        borderRadius: scale(12),
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: verticalScale(8),
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.1)',
     },
     categoryName: {
         fontSize: scale(12),
@@ -538,10 +548,12 @@ const styles = StyleSheet.create({
     spotlightCard: {
         width: scale(160),
         height: verticalScale(220),
-        borderRadius: theme.roundness.lg,
+        borderRadius: theme.roundness.none,
         overflow: 'hidden',
         marginRight: scale(12),
         backgroundColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     spotlightImage: {
         width: '100%',
@@ -581,9 +593,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         padding: scale(20),
-        borderRadius: theme.roundness.lg,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.15)',
+        ...theme.elevation.sm,
     },
     ctaInfo: {
         flex: 1,
@@ -592,10 +605,12 @@ const styles = StyleSheet.create({
     ctaArrow: {
         width: scale(40),
         height: scale(40),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(34, 197, 94, 0.1)',
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.tvGreen,
     },
     loaderContainer: {
         paddingVertical: verticalScale(40),
@@ -618,11 +633,11 @@ const styles = StyleSheet.create({
     toolIcon: {
         width: '100%',
         height: verticalScale(70),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.15)',
     },
     publicContent: {
         flex: 1,

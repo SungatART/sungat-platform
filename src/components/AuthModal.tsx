@@ -1,23 +1,7 @@
-import { useState } from 'react';
-import { X, Mail, Lock, User, ShieldCheck, AlertCircle } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
-import { Spotlight } from './Spotlight';
-import { BorderBeam } from './BorderBeam';
-import { z } from 'zod';
+import { useState, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-
-// Validation Schemas
-const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
-});
-
-const signupSchema = z.object({
-  fullName: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-  role: z.enum(['client', 'talent', 'production_house', 'location_provider']),
-});
+import { X, Mail, Lock, User, Shield, ArrowRight, Zap, Activity } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -25,289 +9,227 @@ interface AuthModalProps {
   onSuccess?: () => void;
 }
 
-const shakeAnimation = {
-  shake: {
-    x: [0, -10, 10, -10, 10, 0],
-    transition: { duration: 0.4 }
-  }
-};
-
-export function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
+export const AuthModal = memo(function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
   const [isLogin, setIsLogin] = useState(true);
-  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState('client');
-  const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [role, setRole] = useState<'talent' | 'production_house'>('talent');
   const [loading, setLoading] = useState(false);
-  const { signIn, signUp, resetPassword } = useAuth();
+  const [error, setError] = useState<string | null>(null);
 
-  if (!isOpen) return null;
+  const { signIn, signUp } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccessMessage('');
-    setFieldErrors({});
     setLoading(true);
+    setError(null);
 
     try {
-      if (isForgotPassword) {
-        if (!z.string().email().safeParse(email).success) {
-          throw new Error('Please enter a valid email address');
-        }
-        await resetPassword(email);
-        setSuccessMessage('Password reset email sent! Check your inbox.');
-        setLoading(false);
-        return; // Don't close modal immediately so user sees message
-      }
-
-      // Validate Input
       if (isLogin) {
-        loginSchema.parse({ email, password });
         await signIn(email, password);
       } else {
-        signupSchema.parse({ email, password, fullName, role });
         await signUp(email, password, fullName, role);
       }
-
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        onClose();
-      }
-    } catch (err: unknown) {
-      if (err instanceof z.ZodError) {
-        const errors: Record<string, string> = {};
-        err.errors.forEach((e) => {
-          if (e.path[0]) {
-            errors[e.path[0] as string] = e.message;
-          }
-        });
-        setFieldErrors(errors);
-      } else {
-        setError(err instanceof Error ? err.message : 'An error occurred');
-      }
+      onSuccess?.();
+      onClose();
+    } catch (err) {
+      const error = err as Error;
+      setError(error.message || 'Authentication failed');
     } finally {
-      if (!isForgotPassword) setLoading(false);
+      setLoading(false);
     }
   };
 
+  const handleDevBypass = async (targetRole: 'admin' | 'talent' | 'producer') => {
+    setLoading(true);
+    try {
+      // Logic for dev bypass
+      let targetEmail = '';
+      if (targetRole === 'admin') targetEmail = 'admin@sungat.com';
+      else if (targetRole === 'talent') targetEmail = 'jules@sungat.com';
+      else targetEmail = 'producer@sungat.com';
+
+      await signIn(targetEmail, 'demo123456');
+      onSuccess?.();
+      onClose();
+    } catch {
+      setError('Dev bypass failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={600} color="rgba(59, 130, 246, 0.15)">
-        <div />
-      </Spotlight>
-
-      <motion.div
-        variants={shakeAnimation}
-        animate={error ? "shake" : ""}
-        className="card-glass max-w-md w-full p-8 relative shadow-2xl animate-scale-in overflow-hidden"
-      >
-        <BorderBeam size={200} duration={12} delay={0} />
-
-        <button
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Backdrop */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           onClick={onClose}
-          className="absolute top-4 right-4 text-white/40 hover:text-white transition-colors p-2 hover:bg-white/10 rounded-lg z-10"
-          aria-label="Close"
+          className="absolute inset-0 bg-void/80 backdrop-blur-2xl"
+        />
+
+        {/* Modal */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="relative w-full max-w-lg bg-zinc-900/40 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)]"
         >
-          <X className="w-5 h-5" />
-        </button>
+          {/* Top Edge Glow */}
+          <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-brand-gold to-transparent opacity-50" />
 
-        <div className="relative z-10">
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 border border-white/10 rounded-full mb-4">
-              <ShieldCheck className="w-4 h-4 text-electric-blue" />
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Secure Access</span>
+          {/* Close Button */}
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute top-6 right-6 p-3 text-gray-500 hover:text-white rounded-2xl hover:bg-white/5 transition-all z-10"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div className="p-10 pt-16">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-brand-gold rounded-[2rem] mb-8 shadow-2xl shadow-brand-gold/20">
+                <Shield className="w-8 h-8 text-black" />
+              </div>
+              <h2 className="text-4xl font-black text-white tracking-tighter uppercase italic">
+                {isLogin ? 'Access' : 'Initialize'} <span className="text-brand-gold">Node</span>
+              </h2>
+              <p className="text-gray-500 mt-3 font-medium">
+                {isLogin ? 'Enter Pakistan\'s elite media grid.' : 'Join the next generation of industry leaders.'}
+              </p>
             </div>
-            <h2 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase italic">
-              {isForgotPassword ? 'Reset Password' : (isLogin ? 'Welcome Back' : 'Join Sungat')}
-            </h2>
-            <p className="text-gray-400 font-medium">
-              {isForgotPassword ? 'Enter your email to receive recovery instructions.' : (isLogin ? 'Enter the arena.' : 'Create your legacy profile.')}
-            </p>
-          </div>
 
-          <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="bg-record-red/10 border-2 border-record-red/20 text-record-red p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                className="mb-8 p-4 bg-record-red/10 border border-record-red/20 rounded-2xl flex items-center gap-3"
               >
-                <span className="w-2 h-2 rounded-full bg-record-red animate-pulse" />
-                {error}
+                <div className="w-2 h-2 bg-record-red rounded-full animate-pulse" />
+                <p className="text-xs font-bold text-record-red uppercase tracking-wide">{error}</p>
               </motion.div>
             )}
-            {successMessage && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="bg-tv-green/10 border-2 border-tv-green/20 text-tv-green p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
-              >
-                <span className="w-2 h-2 rounded-full bg-tv-green animate-pulse" />
-                {successMessage}
-              </motion.div>
-            )}
-          </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {!isLogin && !isForgotPassword && (
-              <>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {!isLogin && (
                 <div className="space-y-2">
-                  <label htmlFor="fullName" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                    Full Name
-                  </label>
                   <div className="relative group">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
+                    <User className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
                     <input
-                      id="fullName"
                       type="text"
+                      placeholder="Identity Pointer (Full Name)"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className={`w-full bg-white/5 border rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:ring-1 transition-all outline-none font-medium ${fieldErrors.fullName ? 'border-record-red focus:border-record-red focus:ring-record-red/50' : 'border-white/10 focus:border-electric-blue/50 focus:ring-electric-blue/50'
-                        }`}
-                      placeholder="Enter your full name"
+                      className="w-full bg-zinc-950/50 border border-white/5 rounded-2xl pl-14 pr-6 py-5 text-white placeholder-gray-700 focus:outline-none focus:border-brand-gold/50 transition-all font-bold"
+                      required
                     />
                   </div>
-                  {fieldErrors.fullName && (
-                    <p className="text-record-red text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
-                      <AlertCircle className="w-3 h-3" /> {fieldErrors.fullName}
-                    </p>
-                  )}
-                </div>
 
-                <div className="space-y-2">
-                  <label htmlFor="role" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                    I am a
-                  </label>
-                  <select
-                    id="role"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium appearance-none cursor-pointer"
-                  >
-                    <option value="client" className="bg-void">Client</option>
-                    <option value="talent" className="bg-void">Talent</option>
-                    <option value="production_house" className="bg-void">Production House</option>
-                    <option value="location_provider" className="bg-void">Location Provider</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            <div className="space-y-2">
-              <label htmlFor="email" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                Email Address
-              </label>
-              <div className="relative group">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={`w-full bg-white/5 border rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:ring-1 transition-all outline-none font-medium ${fieldErrors.email ? 'border-record-red focus:border-record-red focus:ring-record-red/50' : 'border-white/10 focus:border-electric-blue/50 focus:ring-electric-blue/50'
-                    }`}
-                  placeholder="name@email.com"
-                />
-              </div>
-              {fieldErrors.email && (
-                <p className="text-record-red text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {fieldErrors.email}
-                </p>
-              )}
-            </div>
-
-            {!isForgotPassword && (
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label htmlFor="password" className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                    Password
-                  </label>
-                  {isLogin && (
+                  <div className="grid grid-cols-2 gap-4 mt-2">
                     <button
                       type="button"
-                      onClick={() => {
-                        setIsForgotPassword(true);
-                        setError('');
-                        setSuccessMessage('');
-                      }}
-                      className="text-[10px] font-bold text-electric-blue hover:text-white transition-colors uppercase tracking-widest"
+                      onClick={() => setRole('talent')}
+                      className={`py-3 px-4 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${role === 'talent'
+                        ? 'bg-brand-gold text-black border-brand-gold'
+                        : 'bg-white/5 text-gray-600 border-white/5 hover:border-white/10'
+                        }`}
                     >
-                      Forgot Password?
+                      Talent Node
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => setRole('production_house')}
+                      className={`py-3 px-4 rounded-xl border text-[10px] font-black uppercase tracking-widest transition-all ${role === 'production_house'
+                        ? 'bg-brand-gold text-black border-brand-gold'
+                        : 'bg-white/5 text-gray-600 border-white/5 hover:border-white/10'
+                        }`}
+                    >
+                      Production Hub
+                    </button>
+                  </div>
                 </div>
-                <div className="relative group">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 group-focus-within:text-electric-blue transition-colors" />
-                  <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
-                    placeholder="••••••••"
-                    required={!isForgotPassword}
-                    minLength={6}
-                  />
-                </div>
-                {!isLogin && (
-                  <p className="text-[10px] text-gray-600 font-bold uppercase tracking-widest mt-2">6+ Characters required</p>
-                )}
-              </div>
-            )}
-
-            <motion.button
-              type="submit"
-              disabled={loading}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative w-full overflow-hidden bg-white text-black py-4 px-6 rounded-xl font-black uppercase tracking-widest hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] mt-6"
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-electric-blue to-talent-purple opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <motion.svg
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                  >
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </motion.svg>
-                  Processing...
-                </span>
-              ) : (
-                isForgotPassword ? 'Send Reset Link' : (isLogin ? 'Sign In' : 'Create Account')
               )}
-            </motion.button>
-          </form>
-          <div className="mt-8 text-center pt-6 border-t border-white/5">
-            <button
-              onClick={() => {
-                if (isForgotPassword) {
-                  setIsForgotPassword(false);
-                  setError('');
-                  setSuccessMessage('');
-                } else {
-                  setIsLogin(!isLogin);
-                  setError('');
-                  setSuccessMessage('');
-                }
-              }}
-              className="text-xs font-black text-gray-500 hover:text-white uppercase tracking-widest transition-colors duration-200"
-            >
-              {isForgotPassword ? 'Back to Sign In' : (isLogin ? "Don't have an account? Create one" : 'Already have an account? Sign in')}
-            </button>
+
+              <div className="relative group">
+                <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
+                <input
+                  type="email"
+                  placeholder="Communication Port (Email)"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-zinc-950/50 border border-white/5 rounded-2xl pl-14 pr-6 py-5 text-white placeholder-gray-700 focus:outline-none focus:border-brand-gold/50 transition-all font-bold"
+                  required
+                />
+              </div>
+
+              <div className="relative group">
+                <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
+                <input
+                  type="password"
+                  placeholder="Access Key (Password)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full bg-zinc-950/50 border border-white/5 rounded-2xl pl-14 pr-6 py-5 text-white placeholder-gray-700 focus:outline-none focus:border-brand-gold/50 transition-all font-bold"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-white text-black py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-brand-gold transition-all flex items-center justify-center gap-3 mt-4 disabled:opacity-50 disabled:cursor-not-allowed group shadow-2xl"
+              >
+                <span>{loading ? 'Processing...' : (isLogin ? 'Establish Connection' : 'Register Identity')}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </form>
+
+            <div className="mt-10 text-center">
+              <button
+                onClick={() => setIsLogin(!isLogin)}
+                className="text-xs font-bold text-gray-500 hover:text-brand-gold transition-colors uppercase tracking-widest"
+              >
+                {isLogin ? 'New to the grid? Initialize Now' : 'Already on the grid? Access Node'}
+              </button>
+            </div>
+
+            {/* Dev Preview / Quick Logic */}
+            <div className="mt-12 pt-10 border-t border-white/5">
+              <div className="flex items-center gap-3 mb-8">
+                <div className="w-1.5 h-1.5 bg-brand-gold rounded-full animate-pulse" />
+                <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] italic">Operator Preview Channels (Dev Only)</span>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <button
+                  onClick={() => handleDevBypass('admin')}
+                  className="bg-white/5 border border-white/5 text-[9px] font-black uppercase tracking-widest text-gray-400 py-3 rounded-xl hover:bg-white/10 hover:text-white transition-all flex items-center justify-center gap-2"
+                >
+                  <Shield className="w-3 h-3 text-brand-gold" /> Admin
+                </button>
+                <button
+                  onClick={() => handleDevBypass('talent')}
+                  className="bg-white/5 border border-white/5 text-[9px] font-black uppercase tracking-widest text-gray-400 py-3 rounded-xl hover:bg-white/10 hover:text-white transition-all flex items-center justify-center gap-2"
+                >
+                  <Zap className="w-3 h-3 text-tv-green" /> Talent
+                </button>
+                <button
+                  onClick={() => handleDevBypass('producer')}
+                  className="bg-white/5 border border-white/5 text-[9px] font-black uppercase tracking-widest text-gray-400 py-3 rounded-xl hover:bg-white/10 hover:text-white transition-all flex items-center justify-center gap-2"
+                >
+                  <Activity className="w-3 h-3 text-electric-blue" /> Boss
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </motion.div>
-    </div>
+        </motion.div>
+      </div>
+    </AnimatePresence>
   );
-}
+});

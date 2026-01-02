@@ -1,0 +1,16 @@
+
+> sungat-mobile@1.0.0 lint
+> tsc --noEmit
+
+src/navigation/AppNavigator.tsx(51,32): error TS2367: This comparison appears to be unintentional because the types '"Opportunities" | "Messages" | "Profile"' and '"Community"' have no overlap.
+src/navigation/AppNavigator.tsx(86,25): error TS2322: Type '"Community"' is not assignable to type 'keyof MainTabParamList'.
+src/navigation/AppNavigator.tsx(166,29): error TS2322: Type '"Community"' is not assignable to type 'keyof RootStackParamList'.
+src/navigation/AppNavigator.tsx(226,29): error TS2322: Type '"CreatePost"' is not assignable to type 'keyof RootStackParamList'.
+src/screens/CommunityScreen.tsx(223,52): error TS2769: No overload matches this call.
+  Argument of type '["CreatePost"]' is not assignable to parameter of type '[screen: "Auth", params?: undefined, options?: { merge?: boolean | undefined; pop?: boolean | undefined; } | undefined] | [screen: "MainTabs", params?: { screen: "Home"; params?: undefined; } | { screen: "Explore"; params?: { ...; } | undefined; } | { ...; } | { ...; } | { ...; } | undefined, options?: { ...; } | un...'.
+    Type '["CreatePost"]' is not assignable to type '[screen: "Auth", params?: undefined, options?: { merge?: boolean | undefined; pop?: boolean | undefined; } | undefined] | [screen: "MainTabs", params?: { screen: "Home"; params?: undefined; } | { screen: "Explore"; params?: { ...; } | undefined; } | { ...; } | { ...; } | { ...; } | undefined, options?: { ...; } | un...'.
+      Type '["CreatePost"]' is not assignable to type '[screen: "SocialConnections", params?: undefined, options?: { merge?: boolean | undefined; pop?: boolean | undefined; } | undefined]'.
+        Type at position 0 in source is not compatible with type at position 0 in target.
+          Type '"CreatePost"' is not assignable to type '"SocialConnections"'.
+  Overload 2 of 2, '(options: { name: "Auth"; params: undefined; path?: string | undefined; merge?: boolean | undefined; pop?: boolean | undefined; } | { name: "MainTabs"; params: { screen: "Home"; params?: undefined; } | ... 4 more ... | undefined; path?: string | undefined; merge?: boolean | undefined; pop?: boolean | undefined; } | ... 15 more ... | { ...; }): void', gave the following error.
+    Argument of type 'string' is not assignable to parameter of type '{ name: "Auth"; params: undefined; path?: string | undefined; merge?: boolean | undefined; pop?: boolean | undefined; } | { name: "MainTabs"; params: { screen: "Home"; params?: undefined; } | ... 4 more ... | undefined; path?: string | undefined; merge?: boolean | undefined; pop?: boolean | undefined; } | ... 15 mor...'.

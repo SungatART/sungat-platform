@@ -8,6 +8,8 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { enhanceBio } from '../lib/ai';
+import { logger } from '../lib/logger';
+import { useToast } from '../contexts/ToastContext';
 
 interface TalentProfile {
   id?: string;
@@ -70,6 +72,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
   const [newLanguage, setNewLanguage] = useState('');
   const [newVideoLink, setNewVideoLink] = useState('');
   const [isEnhancing, setIsEnhancing] = useState(false);
+  const { showSuccess, showError } = useToast();
 
   // Remove old image upload state logic if unused now, or keep for safety until PortfolioMediaCenter is fully verified to replace it.
   // We'll trust PortfolioMediaCenter handles its own upload logic via the callback.
@@ -78,7 +81,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     bio?: string;
     skills: string[];
     experience_years?: number;
-    languages: string[];
+    languages?: string[];
   }
 
   const handleWizardComplete = (data: WizardData) => {
@@ -87,7 +90,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
       bio: data.bio || prev.bio,
       skills: [...new Set([...prev.skills, ...data.skills])],
       experience_years: data.experience_years || prev.experience_years,
-      languages: [...new Set([...prev.languages, ...data.languages])],
+      languages: [...new Set([...prev.languages, ...(data.languages || [])])],
       // If category was selected in wizard and not set in profile, set it
       // But wizard usually uses initialCategory if provided.
     }));
@@ -133,8 +136,8 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
       onSave();
       onClose();
     } catch (error) {
-      console.error('Error saving profile:', error);
-      alert('Failed to save profile. Please try again.');
+      logger.error('Error saving profile:', error, 'TalentProfileEditor');
+      showError('Failed to save profile. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -147,6 +150,9 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
         video_links: [...(prev.video_links || []), newVideoLink]
       }));
       setNewVideoLink('');
+      showSuccess('Video link appended to network node');
+    } else if (newVideoLink) {
+      showError('Invalid video source. Please use YouTube or Vimeo.');
     }
   };
 
@@ -197,49 +203,55 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
       const enhanced = await enhanceBio(profile.bio, profile.category, profile.skills);
       setProfile(prev => ({ ...prev, bio: enhanced }));
     } catch (error) {
-      console.error('AI Error', error);
+      logger.error('AI Error', error, 'TalentProfileEditor');
     } finally {
       setIsEnhancing(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-start justify-center overflow-y-auto font-montserrat">
+    <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] flex items-start justify-center overflow-y-auto font-body">
       <div className="w-full min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
-        <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-6xl my-4 sm:my-8 animate-scale-in border-2 border-black shadow-brutal">
-          <div className="p-4 sm:p-6 md:p-8 lg:p-10 max-h-[90vh] overflow-y-auto">
-            {/* Header - Sticky on mobile */}
-            <div className="sticky top-0 bg-white z-10 pb-4 sm:pb-6 mb-4 sm:mb-6 border-b-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
+        <div className="bg-zinc-900 border border-white/5 rounded-[2.5rem] w-full max-w-6xl my-4 sm:my-8 animate-scale-in shadow-2xl relative overflow-hidden">
+          <Spotlight className="-top-40 left-0" fill="white" />
+
+          <div className="p-6 sm:p-8 md:p-10 lg:p-12 max-h-[90vh] overflow-y-auto relative z-10">
+            {/* Header - Sticky */}
+            <div className="sticky top-0 bg-zinc-900/80 backdrop-blur-md z-20 pb-6 mb-8 border-b border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-black truncate">Talent Profile</h2>
-                  <p className="text-sm sm:text-base text-gray-600 mt-1">Showcase your skills and portfolio</p>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-px bg-brand-gold/50" />
+                    <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.4em]">Node Configuration</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight text-glow">Talent Profile</h2>
+                  <p className="text-sm sm:text-base text-gray-500 mt-2 font-medium">Calibrate your professional presence in the network</p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="flex-shrink-0 p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5"
                   aria-label="Close"
                 >
-                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <X className="w-6 h-6 text-white" />
                 </button>
               </div>
             </div>
 
-            <div className="space-y-6 sm:space-y-8">
+            <div className="space-y-12 sm:space-y-16">
               {/* Category Selection */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <User className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Select Category *</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <User className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Professional Domain *</span>
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {TALENT_CATEGORIES.map(cat => (
                     <button
                       key={cat}
                       onClick={() => setProfile(prev => ({ ...prev, category: cat }))}
-                      className={`p-3 sm:p-4 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.category === cat
-                        ? 'bg-black text-white border-black shadow-brutal'
-                        : 'bg-white text-black border-gray-200 hover:border-black'
+                      className={`p-4 rounded-2xl font-bold text-xs sm:text-sm transition-all border ${profile.category === cat
+                        ? 'bg-brand-gold text-black border-brand-gold shadow-lg shadow-brand-gold/20'
+                        : 'bg-white/5 text-gray-400 border-white/5 hover:border-white/20 hover:text-white'
                         }`}
                     >
                       {cat}
@@ -250,40 +262,39 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
 
               {/* Basic Information */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Basic Information</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Briefcase className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Vital Metrics</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Experience (Years)</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Experience (Years)</label>
                     <input
                       type="number"
                       value={profile.experience_years}
                       onChange={(e) => setProfile(prev => ({ ...prev, experience_years: parseInt(e.target.value) || 0 }))}
-                      className="input-modern text-sm sm:text-base"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all outline-none"
                       min="0"
-                      placeholder="0"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Age</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Age</label>
                     <input
                       type="number"
                       value={profile.age || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, age: parseInt(e.target.value) || null }))}
-                      className="input-modern text-sm sm:text-base"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all outline-none"
                       min="0"
                       placeholder="Optional"
                     />
                   </div>
-                  <div className="sm:col-span-2 lg:col-span-1">
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Daily Rate (PKR)</label>
+                  <div className="sm:col-span-2 lg:col-span-1 space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Daily Rate (PKR)</label>
                     <input
                       type="number"
                       value={profile.daily_rate || ''}
                       onChange={(e) => setProfile(prev => ({ ...prev, daily_rate: parseInt(e.target.value) || null }))}
-                      className="input-modern text-sm sm:text-base"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all outline-none"
                       min="0"
                       placeholder="Optional"
                     />
@@ -293,78 +304,82 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
 
               {/* Verification & Trust */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Shield className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Identity Verification (Private)</span>
-                </h3>
-                <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 sm:p-5">
-                  <p className="text-sm text-blue-800 mb-4">
-                    Verified profiles get <strong>3x more bookings</strong>. Your CNIC and phone are never shared publicly.
+                <div className="bg-brand-gold/5 border border-brand-gold/20 rounded-3xl p-6 sm:p-8 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform duration-700">
+                    <Shield className="w-32 h-32 text-brand-gold" />
+                  </div>
+                  <h3 className="text-xl font-bold text-brand-gold mb-2 flex items-center gap-2">
+                    <Shield className="w-5 h-5" />
+                    Identity Protocol
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-8 max-w-xl">
+                    Verified nodes receive priority status and higher trust scores. Your credentials remain encrypted and private.
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">CNIC Number</label>
-                      <input type="text" placeholder="42201-xxxxxxx-x" className="input-modern bg-white text-sm" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-brand-gold/60 uppercase tracking-widest ml-1">CNIC Number</label>
+                      <input type="text" placeholder="42201-xxxxxxx-x" className="w-full bg-black/40 border border-brand-gold/20 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all" />
                     </div>
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">Mobile Number</label>
-                      <input type="tel" placeholder="03xx-xxxxxxx" className="input-modern bg-white text-sm" />
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-brand-gold/60 uppercase tracking-widest ml-1">Mobile Number</label>
+                      <input type="tel" placeholder="03xx-xxxxxxx" className="w-full bg-black/40 border border-brand-gold/20 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all" />
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center gap-2">
-                    <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Status:</span>
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-yellow-100 text-yellow-800 text-xs font-bold">
-                      Pending Verification
-                    </span>
+                  <div className="mt-8 flex items-center gap-3">
+                    <div className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" />
+                    <span className="text-[10px] font-black text-yellow-500 uppercase tracking-widest">Awaiting Verification Data</span>
                   </div>
                 </div>
               </section>
 
               {/* Bio */}
               <section>
-                <div className="flex justify-between items-center mb-3 sm:mb-4">
-                  <h3 className="text-lg sm:text-xl font-black text-black">Professional Bio</h3>
-                  <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                  <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-3">
+                    <Sparkles className="w-5 h-5 text-brand-gold" />
+                    <span className="uppercase tracking-widest text-sm">Professional Narrative</span>
+                  </h3>
+                  <div className="flex gap-3">
                     <button
                       onClick={() => setShowWizard(true)}
-                      className="flex items-center gap-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-blue-600 px-3 py-1.5 rounded-full transition-all hover:shadow-lg hover:scale-105"
+                      className="flex items-center gap-2 text-[10px] font-black text-black bg-brand-gold px-5 py-2.5 rounded-full transition-all hover:scale-105 uppercase tracking-widest"
                     >
-                      <Wand2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <Wand2 className="w-3.5 h-3.5" />
                       Magic Build
                     </button>
                     <button
                       onClick={handleAIEnhance}
                       disabled={isEnhancing || !profile.category}
-                      className="flex items-center gap-2 text-xs sm:text-sm font-bold text-purple-600 hover:text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full transition-all hover:bg-purple-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 text-[10px] font-black text-white bg-white/5 hover:bg-white/10 px-5 py-2.5 rounded-full transition-all hover:scale-105 border border-white/10 disabled:opacity-50 uppercase tracking-widest"
                     >
-                      <Sparkles className={`w-3 h-3 sm:w-4 sm:h-4 ${isEnhancing ? 'animate-spin' : ''}`} />
-                      {isEnhancing ? 'Writing...' : 'Auto-Enhance'}
+                      <Sparkles className={`w-3.5 h-3.5 ${isEnhancing ? 'animate-spin' : ''}`} />
+                      {isEnhancing ? 'Enhancing...' : 'AI Refine'}
                     </button>
                   </div>
                 </div>
                 <textarea
                   value={profile.bio}
                   onChange={(e) => setProfile(prev => ({ ...prev, bio: e.target.value }))}
-                  className="input-modern min-h-[100px] sm:min-h-[120px] text-sm sm:text-base"
-                  placeholder="Tell us about yourself, your experience, and what makes you unique..."
+                  className="w-full bg-white/5 border border-white/10 rounded-2xl p-6 text-white font-medium focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all outline-none min-h-[160px] leading-relaxed"
+                  placeholder="Articulate your journey, methodology, and unique artistic fingerprint..."
                 />
               </section>
 
               {/* Skills */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Award className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Skills & Specializations</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Award className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Skill Matrix</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-2">
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <input
                       type="text"
                       value={newSkill}
                       onChange={(e) => setNewSkill(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
-                      className="input-modern flex-1 text-sm sm:text-base"
-                      placeholder="Type a skill and press Enter"
+                      className="flex-1 bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="Inject skill into database..."
                       list="common-skills"
                     />
                     <datalist id="common-skills">
@@ -372,217 +387,150 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
                         <option key={skill} value={skill} />
                       ))}
                     </datalist>
-                    <button onClick={addSkill} className="btn-primary whitespace-nowrap text-sm sm:text-base">
-                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
-                      <span className="hidden sm:inline">Add</span>
+                    <button onClick={addSkill} className="bg-white text-black px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-brand-gold transition-all">
+                      Add Capability
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {profile.skills.map(skill => (
                       <span
                         key={skill}
-                        className="px-3 sm:px-4 py-1.5 sm:py-2 bg-black text-white rounded-lg font-semibold flex items-center gap-2 text-xs sm:text-sm"
+                        className="px-4 py-2 bg-white/5 border border-white/10 text-white rounded-xl font-bold flex items-center gap-3 text-xs"
                       >
-                        <span className="truncate max-w-[150px] sm:max-w-none">{skill}</span>
-                        <button onClick={() => removeSkill(skill)} className="hover:text-gray-300 flex-shrink-0" aria-label={`Remove skill ${skill}`}>
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="truncate">{skill}</span>
+                        <button onClick={() => removeSkill(skill)} className="text-gray-500 hover:text-white transition-colors">
+                          <X className="w-3.5 h-3.5" />
                         </button>
                       </span>
                     ))}
-                    {profile.skills.length === 0 && (
-                      <p className="text-gray-500 text-xs sm:text-sm italic">No skills added yet</p>
-                    )}
                   </div>
                 </div>
               </section>
 
-              {/* Languages */}
-              <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Languages className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Languages</span>
-                </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      value={newLanguage}
-                      onChange={(e) => setNewLanguage(e.target.value)}
-                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
-                      className="input-modern flex-1 text-sm sm:text-base"
-                      placeholder="Type a language and press Enter"
-                      list="common-languages"
-                    />
-                    <datalist id="common-languages">
-                      {COMMON_LANGUAGES.map(lang => (
-                        <option key={lang} value={lang} />
-                      ))}
-                    </datalist>
-                    <button onClick={addLanguage} className="btn-primary whitespace-nowrap text-sm sm:text-base">
-                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
-                      <span className="hidden sm:inline">Add</span>
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {profile.languages.map(lang => (
-                      <span
-                        key={lang}
-                        className="px-3 sm:px-4 py-1.5 sm:py-2 bg-gray-900 text-white rounded-lg font-semibold flex items-center gap-2 text-xs sm:text-sm"
-                      >
-                        <span className="truncate max-w-[150px] sm:max-w-none">{lang}</span>
-                        <button onClick={() => removeLanguage(lang)} className="hover:text-gray-300 flex-shrink-0" aria-label={`Remove language ${lang}`}>
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                        </button>
-                      </span>
-                    ))}
-                    {profile.languages.length === 0 && (
-                      <p className="text-gray-500 text-xs sm:text-sm italic">No languages added yet</p>
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              {/* Portfolio Images (Replaced with PortfolioMediaCenter) */}
-              <section>
+              {/* Portfolio Media */}
+              <section className="bg-black/40 border border-white/5 rounded-3xl p-6 sm:p-8">
                 <PortfolioMediaCenter
                   images={profile.portfolio_images}
                   onImagesChange={(newImages) => setProfile(prev => ({ ...prev, portfolio_images: newImages }))}
                 />
               </section>
 
-              {/* Showreel / Videos */}
+              {/* Showreel */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Showreel & Videos</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Play className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Motion Assets</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="flex flex-col sm:flex-row gap-2">
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <input
                       type="url"
                       value={newVideoLink}
                       onChange={(e) => setNewVideoLink(e.target.value)}
                       onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addVideoLink())}
-                      className="input-modern flex-1 text-sm sm:text-base"
-                      placeholder="Paste YouTube or Vimeo link"
+                      className="flex-1 bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="Source link (YouTube/Vimeo)..."
                     />
-                    <button onClick={addVideoLink} className="btn-primary whitespace-nowrap text-sm sm:text-base">
-                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-2" />
-                      <span className="hidden sm:inline">Add Video</span>
+                    <button onClick={addVideoLink} className="bg-white text-black px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-brand-gold transition-all">
+                      Append Video
                     </button>
                   </div>
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {profile.video_links?.map((link, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200">
-                        <div className="flex items-center gap-3 truncate">
-                          <Play className="w-5 h-5 text-red-600 flex-shrink-0" />
-                          <a href={link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline truncate text-sm">
-                            {link}
-                          </a>
+                      <div key={index} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/10 group">
+                        <div className="flex items-center gap-4 truncate">
+                          <div className="w-10 h-10 rounded-xl bg-record-red/10 flex items-center justify-center flex-shrink-0">
+                            <Play className="w-5 h-5 text-record-red" />
+                          </div>
+                          <span className="text-gray-400 text-xs truncate font-medium">{link}</span>
                         </div>
-                        <button onClick={() => removeVideoLink(index)} className="p-2 text-gray-400 hover:text-red-500 transition-colors" aria-label="Remove video link">
+                        <button onClick={() => removeVideoLink(index)} className="p-2 text-gray-600 hover:text-white transition-colors">
                           <X className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
-                    {(!profile.video_links || profile.video_links.length === 0) && (
-                      <p className="text-gray-500 text-xs sm:text-sm italic">No videos added yet</p>
-                    )}
                   </div>
                 </div>
               </section>
 
-              {/* Social Links */}
+              {/* Social Hub */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Globe className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Social Media & Links</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Globe className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Network Links</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <input
-                    type="url"
-                    value={profile.social_links?.instagram || ''}
-                    onChange={(e) => setProfile(prev => ({
-                      ...prev,
-                      social_links: { ...prev.social_links, instagram: e.target.value }
-                    }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Instagram URL"
-                  />
-                  <input
-                    type="url"
-                    value={profile.social_links?.facebook || ''}
-                    onChange={(e) => setProfile(prev => ({
-                      ...prev,
-                      social_links: { ...prev.social_links, facebook: e.target.value }
-                    }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Facebook URL"
-                  />
-                  <input
-                    type="url"
-                    value={profile.social_links?.youtube || ''}
-                    onChange={(e) => setProfile(prev => ({
-                      ...prev,
-                      social_links: { ...prev.social_links, youtube: e.target.value }
-                    }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="YouTube URL"
-                  />
-                  <input
-                    type="url"
-                    value={profile.social_links?.website || ''}
-                    onChange={(e) => setProfile(prev => ({
-                      ...prev,
-                      social_links: { ...prev.social_links, website: e.target.value }
-                    }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Personal Website"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Instagram</label>
+                    <input
+                      type="url"
+                      value={profile.social_links?.instagram || ''}
+                      onChange={(e) => setProfile(prev => ({
+                        ...prev,
+                        social_links: { ...prev.social_links, instagram: e.target.value }
+                      }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="Handle or URL"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Website</label>
+                    <input
+                      type="url"
+                      value={profile.social_links?.website || ''}
+                      onChange={(e) => setProfile(prev => ({
+                        ...prev,
+                        social_links: { ...prev.social_links, website: e.target.value }
+                      }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="Personal domain"
+                    />
+                  </div>
                 </div>
               </section>
 
-              {/* Availability */}
+              {/* Status */}
               <section>
-                <label className="flex items-start sm:items-center space-x-3 cursor-pointer p-3 sm:p-4 bg-gray-100 rounded-lg sm:rounded-xl hover:bg-gray-200 transition-colors">
-                  <div className="relative flex-shrink-0 mt-0.5 sm:mt-0">
+                <label className="flex items-center justify-between p-6 bg-white/5 rounded-3xl border border-white/10 cursor-pointer hover:bg-white/[0.07] transition-all group">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-3 h-3 rounded-full ${profile.available ? 'bg-tv-green animate-pulse' : 'bg-gray-600'}`} />
+                    <div>
+                      <span className="text-white font-bold block uppercase tracking-widest text-xs">Active Network Availability</span>
+                      <p className="text-[10px] text-gray-500 mt-1 uppercase font-medium">Allow nodes to transmit booking requests</p>
+                    </div>
+                  </div>
+                  <div className="relative">
                     <input
                       type="checkbox"
                       checked={profile.available}
                       onChange={(e) => setProfile(prev => ({ ...prev, available: e.target.checked }))}
                       className="sr-only"
                     />
-                    <div className={`w-10 h-5 sm:w-12 sm:h-6 rounded-full transition-colors ${profile.available ? 'bg-black' : 'bg-gray-300'}`}>
-                      <div className={`w-4 h-4 sm:w-5 sm:h-5 bg-white rounded-full shadow-md transform transition-transform ${profile.available ? 'translate-x-5 sm:translate-x-6' : 'translate-x-0.5'} mt-0.5`}></div>
+                    <div className={`w-14 h-8 rounded-full transition-colors duration-300 ${profile.available ? 'bg-brand-gold' : 'bg-zinc-800'}`}>
+                      <div className={`w-6 h-6 bg-white rounded-full absolute top-1 transition-transform duration-300 ${profile.available ? 'translate-x-7' : 'translate-x-1'}`} />
                     </div>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-black font-bold text-sm sm:text-base block">Available for bookings</span>
-                    <p className="text-xs sm:text-sm text-gray-600">Toggle to show you're accepting projects</p>
                   </div>
                 </label>
               </section>
             </div>
 
-            {/* Actions - Sticky on mobile */}
-            <div className="sticky bottom-0 bg-white pt-4 sm:pt-6 mt-6 sm:mt-8 border-t-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <button
-                  onClick={onClose}
-                  className="btn-secondary flex-1 order-2 sm:order-1 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="btn-primary flex-1 flex items-center justify-center gap-2 order-1 sm:order-2 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading || !profile.category}
-                >
-                  <Save className="w-4 h-4 sm:w-5 sm:h-5" />
-                  {loading ? 'Saving...' : 'Save Profile'}
-                </button>
-              </div>
+            {/* Actions - Sticky */}
+            <div className="sticky bottom-0 bg-zinc-900 pt-8 mt-16 border-t border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12 flex flex-col sm:flex-row gap-4 pb-4">
+              <button
+                onClick={onClose}
+                className="flex-1 px-8 py-5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+                disabled={loading}
+              >
+                Discard Changes
+              </button>
+              <button
+                onClick={handleSave}
+                className="flex-1 px-8 py-5 bg-white text-black rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-brand-gold transition-all shadow-xl shadow-white/5 flex items-center justify-center gap-3"
+                disabled={loading || !profile.category}
+              >
+                <Save className="w-4 h-4" />
+                {loading ? 'Committing...' : 'Commit Configuration'}
+              </button>
             </div>
           </div>
         </div>

@@ -1,10 +1,17 @@
 /// Cloudflare Worker Types Minimal Definition
-type KVNamespace = any;
+type KVNamespace = {
+  get(key: string, options?: unknown): Promise<unknown>;
+  put(
+    key: string,
+    value: string | ArrayBuffer | ReadableStream,
+    options?: unknown
+  ): Promise<void>;
+};
 
 interface CFRequest extends Request {
   cf?: {
     botManagement?: { score: number };
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 

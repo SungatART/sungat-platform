@@ -16,45 +16,47 @@ export const ActivityFeed: React.FC<ActivityFeedProps> = memo(function ActivityF
     setSelectedApplication,
 }) {
     return (
-        <div className="card-glass p-8 rounded-3xl border-white/5 group">
-            <div className="flex items-center justify-between mb-8">
-                <h3 className="text-xl font-display font-black text-white italic uppercase tracking-tighter">
-                    {userType === 'producer' ? 'Recent Scouts' : 'Active Frequency'}
+        <div className="card-glass p-6 rounded-2xl border border-gray-100 hover:border-brand-gold/20 shadow-sm transition-all h-full flex flex-col bg-white">
+            <div className="flex items-center justify-between mb-6">
+                <h3 className="text-lg font-bold text-gray-900 tracking-tight">
+                    {userType === 'producer' ? 'Recent Scouts' : 'Active Applications'}
                 </h3>
                 <button
                     onClick={() => setActiveTab('applications')}
-                    className="text-[10px] font-black text-gray-500 hover:text-tv-green transition-colors uppercase tracking-[0.2em]"
+                    className="text-xs font-semibold text-brand-gold hover:text-yellow-600 transition-colors"
                 >
-                    Broaden Scan
+                    View All
                 </button>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
                 {filteredApps.length > 0 ? filteredApps.slice(0, 3).map(app => (
                     <div
                         key={app.id}
-                        className="p-4 bg-white/5 rounded-2xl border border-white/5 hover:border-tv-green/30 hover:bg-white/10 cursor-pointer transition-all flex items-center justify-between group/item"
+                        className="p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-brand-gold/30 hover:bg-white hover:shadow-md cursor-pointer transition-all flex items-center justify-between group"
                         onClick={() => setSelectedApplication(app)}
                     >
                         <div className="min-w-0">
-                            <p className="font-display font-black text-white group-hover/item:text-tv-green transition-colors uppercase italic tracking-tight truncate">{app.projectTitle}</p>
+                            <p className="font-semibold text-gray-900 truncate group-hover:text-brand-gold transition-colors">{app.projectTitle}</p>
                             <div className="flex items-center gap-3 mt-1.5">
-                                <span className={`text-[8px] px-2 py-0.5 rounded font-black uppercase tracking-widest border transition-colors ${app.status === 'shortlisted' ? 'bg-tv-green/20 text-tv-green border-tv-green/40' :
-                                    app.status === 'reviewing' ? 'bg-white/10 text-white border-white/20' :
-                                        'bg-white/5 text-gray-500 border-white/5'
+                                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wide border ${app.status === 'shortlisted' ? 'bg-green-100 text-green-700 border-green-200' :
+                                    app.status === 'reviewing' ? 'bg-blue-50 text-blue-600 border-blue-100' :
+                                        'bg-gray-100 text-gray-500 border-gray-200'
                                     }`}>
                                     {app.status}
                                 </span>
-                                <span className="text-[8px] text-gray-600 font-black uppercase tracking-[0.1em]">
+                                <span className="text-[10px] text-gray-400 font-medium">
                                     {new Date(app.appliedDate).toLocaleDateString()}
                                 </span>
                             </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-gray-800 group-hover/item:text-white group-hover/item:translate-x-1 transition-all" />
+                        <div className="w-8 h-8 rounded-full bg-white border border-gray-100 flex items-center justify-center opacity-0 group-hover:opacity-100 shadow-sm transition-opacity">
+                            <ArrowRight className="w-4 h-4 text-brand-gold" />
+                        </div>
                     </div>
                 )) : (
-                    <div className="text-center py-12 bg-white/5 rounded-2xl border border-dashed border-white/10 opacity-50 grayscale hover:grayscale-0 transition-all">
-                        <Search className="w-8 h-8 text-gray-700 mx-auto mb-3" />
-                        <p className="text-[10px] uppercase tracking-widest font-black text-gray-600">No signals detected</p>
+                    <div className="text-center py-12 flex flex-col items-center justify-center opacity-50">
+                        <Search className="w-8 h-8 text-gray-300 mb-3" />
+                        <p className="text-xs font-medium text-gray-400">No recent activity</p>
                     </div>
                 )}
             </div>

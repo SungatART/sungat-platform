@@ -205,10 +205,12 @@ const styles = StyleSheet.create({
     backBtn: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(22),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
         justifyContent: 'center',
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     scrollContent: {
         paddingBottom: verticalScale(120),
@@ -223,10 +225,10 @@ const styles = StyleSheet.create({
     avatar: {
         width: scale(120),
         height: scale(120),
-        borderRadius: scale(60),
+        borderRadius: theme.roundness.none,
         backgroundColor: theme.colors.gray[50],
-        borderWidth: 3,
-        borderColor: theme.colors.gray[100],
+        borderWidth: 4,
+        borderColor: theme.colors.black,
     },
     cameraBtn: {
         position: 'absolute',
@@ -236,7 +238,7 @@ const styles = StyleSheet.create({
     cameraGradient: {
         width: scale(38),
         height: scale(38),
-        borderRadius: scale(19),
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 3,
@@ -252,8 +254,9 @@ const styles = StyleSheet.create({
     input: {
         height: verticalScale(55),
         backgroundColor: theme.colors.gray[50],
-        borderColor: theme.colors.gray[100],
-        borderRadius: scale(12),
+        borderColor: theme.colors.black,
+        borderWidth: 2,
+        borderRadius: theme.roundness.none,
     },
     bioInput: {
         height: verticalScale(120),
@@ -264,7 +267,9 @@ const styles = StyleSheet.create({
         marginHorizontal: scale(25),
         padding: scale(20),
         backgroundColor: 'rgba(237, 28, 36, 0.05)',
-        borderRadius: scale(15),
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(237, 28, 36, 0.2)',
     },
     dangerHeader: {
         flexDirection: 'row',
@@ -274,8 +279,8 @@ const styles = StyleSheet.create({
     },
     deleteBtn: {
         height: verticalScale(50),
-        borderRadius: scale(10),
-        borderWidth: 1,
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
         borderColor: theme.colors.accent.red,
         alignItems: 'center',
         justifyContent: 'center',
@@ -289,6 +294,6 @@ const styles = StyleSheet.create({
     },
     saveBtn: {
         height: verticalScale(60),
-        borderRadius: scale(15),
+        borderRadius: theme.roundness.none,
     },
 });

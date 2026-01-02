@@ -60,37 +60,42 @@ export const Button: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
     base: {
         height: verticalScale(52),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: scale(24),
         flexDirection: 'row',
+        borderWidth: 2,
+        borderColor: 'transparent',
     },
     primary: {
         backgroundColor: theme.colors.black,
+        borderColor: theme.colors.black,
         ...theme.elevation.sm,
     },
     secondary: {
         backgroundColor: theme.colors.white,
-        borderWidth: 1.5,
-        borderColor: theme.colors.gray[100],
+        borderColor: theme.colors.black,
+        ...theme.elevation.sm,
     },
     outline: {
         backgroundColor: 'transparent',
-        borderWidth: 2,
-        borderColor: theme.colors.black,
+        borderColor: theme.colors.white,
     },
     ghost: {
         backgroundColor: 'transparent',
+        borderWidth: 0,
     },
     disabled: {
         opacity: 0.5,
-        backgroundColor: theme.colors.gray[100],
+        backgroundColor: theme.colors.gray[200],
+        borderColor: theme.colors.gray[300],
     },
     textBase: {
         fontFamily: theme.fonts.bold,
         fontSize: normalizeFont(15),
-        letterSpacing: 0.5,
+        letterSpacing: 2,
+        textTransform: 'uppercase' as const,
     },
     primaryText: {
         color: theme.colors.white,
@@ -99,7 +104,7 @@ const styles = StyleSheet.create({
         color: theme.colors.black,
     },
     outlineText: {
-        color: theme.colors.black,
+        color: theme.colors.white,
     },
     ghostText: {
         color: theme.colors.gray[500],

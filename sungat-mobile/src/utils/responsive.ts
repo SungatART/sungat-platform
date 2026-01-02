@@ -9,8 +9,8 @@ const guidelineBaseHeight = 812;
 // Responsive breakpoints
 const isSmallScreen = SCREEN_WIDTH < 375;
 const isWideScreen = SCREEN_WIDTH > 600;
-const isTablet = SCREEN_WIDTH >= 641;
-const isLargeTablet = SCREEN_WIDTH >= 1024;
+const isTablet = SCREEN_WIDTH >= 768; // Aligned with web 'md' breakpoint
+const isLargeTablet = SCREEN_WIDTH >= 1024; // Aligned with web 'lg' breakpoint
 
 // Cap the scale factor for wide screens to prevent elements from getting too large
 let scaleMultiplier;

@@ -37,71 +37,58 @@ export function CommunityPost({ post }: CommunityPostProps) {
         }
     };
 
-    const getTypeColor = () => {
-        switch (post.type) {
-            case 'urgent':
-                return 'bg-red-500/20 text-red-400 border-red-500/30';
-            case 'workshop':
-                return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-            case 'showcase':
-                return 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-            default:
-                return 'bg-tv-green/20 text-tv-green border-tv-green/30';
-        }
-    };
-
     return (
-        <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl hover:border-white/20 transition-all">
+        <div className="bg-zinc-900/40 backdrop-blur-sm border border-white/5 rounded-[2.5rem] p-8 sm:p-10 shadow-xl hover:border-brand-gold/30 transition-all duration-500 group">
             {/* Post Header */}
-            <div className="flex items-start justify-between mb-4">
+            <div className="flex items-start justify-between mb-6">
                 <div className="flex items-start gap-4 flex-1">
                     {/* Avatar */}
                     {post.profiles.avatar_url ? (
                         <img
                             src={post.profiles.avatar_url}
                             alt={post.profiles.full_name}
-                            className="w-12 h-12 rounded-full object-cover border-2 border-white/20"
+                            className="w-14 h-14 rounded-2xl object-cover border border-white/10 grayscale group-hover:grayscale-0 transition-all duration-500 shadow-lg"
                         />
                     ) : (
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-tv-green to-white flex items-center justify-center font-black text-black text-lg">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-gold to-yellow-600 flex items-center justify-center font-bold text-white text-xl shadow-lg">
                             {post.profiles.full_name.charAt(0)}
                         </div>
                     )}
 
                     {/* User Info */}
                     <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-white text-sm sm:text-base">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                            <h3 className="font-bold text-white text-base">
                                 {post.profiles.full_name}
                             </h3>
                             {post.profiles.is_verified && (
-                                <div className="flex items-center gap-1 px-2 py-0.5 bg-tv-green/20 border border-tv-green/30 rounded-full">
-                                    <Check className="w-3 h-3 text-tv-green" />
-                                    <span className="text-[10px] font-black uppercase tracking-widest text-tv-green">
+                                <div className="flex items-center gap-1 px-2 py-0.5 bg-brand-gold/10 text-brand-gold border border-brand-gold/20 rounded-full">
+                                    <Check className="w-3 h-3" />
+                                    <span className="text-[8px] font-bold uppercase tracking-widest">
                                         Verified
                                     </span>
                                 </div>
                             )}
                             {post.type !== 'update' && (
-                                <div className={`flex items-center gap-1 px-2 py-0.5 border rounded-full ${getTypeColor()}`}>
+                                <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 text-white/60 border border-white/10 rounded-full">
                                     {getTypeIcon()}
-                                    <span className="text-[10px] font-black uppercase tracking-widest">
+                                    <span className="text-[9px] font-bold uppercase tracking-wider">
                                         {post.type}
                                     </span>
                                 </div>
                             )}
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                            <span className="font-bold uppercase tracking-widest">
+                        <div className="flex items-center gap-2 text-xs text-gray-500">
+                            <span className="font-semibold uppercase tracking-wider text-brand-gold/60">
                                 {post.profiles.role?.replace('_', ' ')}
                             </span>
-                            <span>•</span>
+                            <span className="opacity-30">•</span>
                             <span>
                                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
                             </span>
                             {post.location && (
                                 <>
-                                    <span>•</span>
+                                    <span className="opacity-30">•</span>
                                     <div className="flex items-center gap-1">
                                         <MapPin className="w-3 h-3" />
                                         <span>{post.location}</span>
@@ -113,78 +100,79 @@ export function CommunityPost({ post }: CommunityPostProps) {
                 </div>
 
                 {/* More Options */}
-                <button className="p-2 hover:bg-white/5 rounded-lg transition-colors" title="More options" aria-label="More options">
+                <button className="p-2 hover:bg-white/5 rounded-full transition-colors" title="More options" aria-label="More options">
                     <MoreVertical className="w-5 h-5 text-gray-500" />
                 </button>
             </div>
 
             {/* Post Content */}
-            <div className="mb-4">
-                <p className="text-white text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
+            <div className="mb-6">
+                <p className="text-gray-300 text-base leading-relaxed whitespace-pre-wrap font-medium">
                     {post.content}
                 </p>
             </div>
 
             {/* Post Image */}
             {post.image_url && (
-                <div className="mb-4 rounded-2xl overflow-hidden border border-white/10">
+                <div className="mb-8 rounded-3xl overflow-hidden border border-white/5 shadow-2xl">
                     <img
                         src={post.image_url}
                         alt="Post content"
-                        className="w-full h-auto object-cover"
+                        className="w-full h-auto object-cover grayscale brightness-75 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-700"
                     />
                 </div>
             )}
 
             {/* Engagement Stats */}
-            <div className="flex items-center gap-4 mb-4 pb-4 border-b border-white/10 text-xs text-gray-500">
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-white/5 text-xs text-gray-500">
                 {post.likes_count > 0 && (
-                    <span className="font-bold uppercase tracking-widest">
+                    <span className="font-bold uppercase tracking-widest flex items-center gap-1">
+                        <Heart className="w-3 h-3 fill-brand-gold text-brand-gold" />
                         {post.likes_count} {post.likes_count === 1 ? 'Like' : 'Likes'}
                     </span>
                 )}
                 {post.comments_count > 0 && (
-                    <span className="font-bold uppercase tracking-widest">
+                    <span className="font-bold uppercase tracking-widest flex items-center gap-1">
+                        <MessageCircle className="w-3 h-3 text-brand-gold" />
                         {post.comments_count} {post.comments_count === 1 ? 'Comment' : 'Comments'}
                     </span>
                 )}
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
                 <button
                     onClick={handleLike}
                     disabled={isLiking}
-                    className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all ${post.user_has_liked
-                            ? 'bg-tv-green/20 text-tv-green border border-tv-green/30 hover:bg-tv-green/30'
-                            : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10'
+                    className={`flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all ${post.user_has_liked
+                        ? 'bg-brand-gold text-white shadow-lg shadow-brand-gold/20'
+                        : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5'
                         }`}
                 >
                     <Heart className={`w-4 h-4 ${post.user_has_liked ? 'fill-current' : ''}`} />
-                    Like
+                    {post.user_has_liked ? 'Liked' : 'Like'}
                 </button>
 
                 <button
                     onClick={() => setShowComments(!showComments)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10 rounded-xl font-bold text-xs uppercase tracking-widest transition-all"
+                    className="flex-1 flex items-center justify-center gap-2 px-6 py-4 bg-white/5 text-gray-400 font-bold text-xs uppercase tracking-widest hover:bg-white/10 hover:text-white border border-white/5 rounded-2xl transition-all"
                 >
                     <MessageCircle className="w-4 h-4" />
                     Comment
                 </button>
 
                 <button
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10 rounded-xl font-bold text-xs uppercase tracking-widest transition-all"
+                    className="p-4 bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5 rounded-2xl transition-all"
                     title="Share post"
                     aria-label="Share post"
                 >
                     <Share2 className="w-4 h-4" />
-                    Share
                 </button>
             </div>
 
             {/* Comments Section */}
             {showComments && (
-                <div className="mt-6 pt-6 border-t border-white/10">
+                <div className="mt-8 pt-8 border-t border-white/5">
                     <CommentSection postId={post.id} />
                 </div>
             )}

@@ -205,9 +205,10 @@ const styles = StyleSheet.create({
   input: {
     height: verticalScale(56),
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 2,
     color: theme.colors.white,
-    borderRadius: theme.roundness.md,
+    borderRadius: theme.roundness.none,
     paddingHorizontal: scale(16),
   },
   forgotBtn: {
@@ -217,13 +218,11 @@ const styles = StyleSheet.create({
   },
   authBtn: {
     height: verticalScale(60),
-    borderRadius: theme.roundness.md,
+    borderRadius: theme.roundness.none,
     backgroundColor: theme.colors.tvGreen,
-    shadowColor: theme.colors.tvGreen,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    elevation: 8,
+    borderWidth: 2,
+    borderColor: theme.colors.black,
+    ...theme.elevation.sm,
   },
   divider: {
     flexDirection: 'row',
@@ -255,9 +254,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     height: verticalScale(56),
     backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: theme.roundness.md,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    borderRadius: theme.roundness.none,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.2)',
     gap: scale(8),
   },
 });

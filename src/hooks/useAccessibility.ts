@@ -1,4 +1,4 @@
-import { useEffect, useRef, RefObject, useCallback } from "react";
+import { useEffect, useRef, RefObject, useCallback, useState } from "react";
 
 /**
  * Focus Trap Hook - Traps focus within a container (useful for modals)
@@ -52,7 +52,7 @@ export const useKeyboardNav = <T>(
   onSelect: (item: T, index: number) => void,
   enabled = true
 ) => {
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   useEffect(() => {
     if (!enabled || items.length === 0) return;
@@ -143,7 +143,7 @@ export const useEscapeKey = (callback: () => void, enabled = true) => {
  * ARIA Live Region Hook - Announces messages to screen readers
  */
 export const useAriaLive = () => {
-  const liveRegionRef = useRef<HTMLDivElement>(null);
+  const liveRegionRef = useRef<HTMLDivElement | null>(null);
 
   const announce = useCallback(
     (message: string, priority: "polite" | "assertive" = "polite") => {
@@ -202,7 +202,7 @@ export const useSkipToContent = () => {
  * Reduced Motion Hook - Detects user's motion preferences
  */
 export const useReducedMotion = () => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -219,5 +219,4 @@ export const useReducedMotion = () => {
   return prefersReducedMotion;
 };
 
-// Re-export React for convenience
-import React from "react";
+// End of hooks

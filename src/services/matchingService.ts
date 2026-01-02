@@ -17,6 +17,8 @@ export const matchingService = {
   /**
    * Get personalized casting call recommendations for a talent
    * based on their skills, category, and location.
+   * @param {string} userId - The ID of the talent.
+   * @returns {Promise<CastingCall[]>} List of recommended casting calls ordered by match score.
    */
   async getRecommendedOpportunities(userId: string): Promise<CastingCall[]> {
     try {
@@ -146,6 +148,8 @@ export const matchingService = {
   /**
    * Get recommended talent for a specific casting call
    * based on requirements and location.
+   * @param {string} castingCallId - The ID of the casting call.
+   * @returns {Promise<EnrichedTalentProfile[]>} List of recommended talent profiles ordered by match score.
    */
   async getRecommendedTalent(
     castingCallId: string
@@ -227,6 +231,9 @@ export const matchingService = {
 
   /**
    * Search for opportunities using natural language queries powered by AI.
+   * Uses profileAI to parse the query into structured filters.
+   * @param {string} query - The natural language search query.
+   * @returns {Promise<CastingCall[]>} List of matching casting calls.
    */
   async searchOpportunitiesWithSmartQuery(
     query: string

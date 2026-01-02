@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Facebook, Instagram, Linkedin, Mail, Phone, MapPin, Grid, ArrowRight, Sparkles } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Mail, Phone, MapPin, Grid, Sparkles } from 'lucide-react';
 import { SocialHubModal } from './SocialHubModal';
 
 interface FooterProps {
@@ -10,19 +10,16 @@ export function Footer({ onViewChange }: FooterProps) {
   const [isSocialModalOpen, setIsSocialModalOpen] = useState(false);
 
   return (
-    <footer className="bg-void text-white relative overflow-hidden">
-      {/* Ambient Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-b from-cinema via-void to-black" />
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-tv-green/30 to-transparent" />
-      <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-5" />
+    <footer className="bg-black text-white relative overflow-hidden font-body">
+      {/* Subtle Gradient Background */}
+      <div className="absolute inset-0 bg-gradient-to-t from-gray-900 to-black z-0" />
 
-      {/* Glow Effects */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-tv-green/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
+      {/* Soft Glow */}
+      <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-r from-transparent via-gray-800 to-transparent z-10" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-8">
         {/* Main Footer Content */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 mb-12 sm:mb-16">
 
           {/* Brand Column */}
           <div className="space-y-6">
@@ -30,66 +27,53 @@ export function Footer({ onViewChange }: FooterProps) {
               <img
                 src={`${import.meta.env.BASE_URL}sungat-logo.png`}
                 alt="SUNGAT"
-                className="h-14 w-auto object-contain hover:opacity-80 transition-opacity"
+                className="h-10 sm:h-12 w-auto object-contain brightness-0 invert opacity-90 hover:opacity-100 transition-opacity"
               />
             </div>
-            <p className="text-gray-400 leading-relaxed text-sm italic font-light border-l-2 border-tv-green/30 pl-4 py-1">
-              "The stories we tell define us.<br />
-              The lessons we learn inspire us.<br />
-              The ideas that we share ignite us.<br /><br />
-              <span className="text-tv-green not-italic font-medium">For us helping you achieve your goal is our goal."</span>
-            </p>
+            <div className="space-y-4">
+              <p className="text-gray-500 leading-relaxed text-[13px] font-medium max-w-sm">
+                Pakistan's premium hub for verified cinematic talent, high-end production facilities, and heritage locations.
+              </p>
+              <div className="flex items-center gap-2 text-brand-gold text-[10px] font-black uppercase tracking-[0.2em] italic">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Cinematic Excellence</span>
+              </div>
+            </div>
 
             {/* Social Links */}
-            <div className="space-y-4">
-              <div className="flex space-x-3">
-                <a
-                  href="https://www.instagram.com/sungat.art"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
-                  aria-label="Follow us on Instagram"
-                >
-                  <Instagram className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://www.facebook.com/sungat.art"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
-                  aria-label="Follow us on Facebook"
-                >
-                  <Facebook className="w-5 h-5" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/company/sungat/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 hover:border-tv-green/50 transition-all duration-300 hover:scale-110"
-                  aria-label="Follow us on LinkedIn"
-                >
-                  <Linkedin className="w-5 h-5" />
-                </a>
-              </div>
-
+            <div className="flex gap-4 pt-2">
+              {[
+                { icon: Instagram, href: "https://www.instagram.com/sungat.art" },
+                { icon: Facebook, href: "https://www.facebook.com/sungat.art" },
+                { icon: Linkedin, href: "https://www.linkedin.com/company/sungat/" }
+              ].map((social, idx) => {
+                const Icon = social.icon;
+                return (
+                  <a
+                    key={idx}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-11 h-11 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 hover:bg-brand-gold hover:text-black hover:border-brand-gold hover:-translate-y-1 transition-all duration-500 shadow-2xl"
+                  >
+                    <Icon className="w-5 h-5" />
+                  </a>
+                );
+              })}
               <button
                 onClick={() => setIsSocialModalOpen(true)}
-                className="group flex items-center space-x-2 text-xs font-bold tracking-widest uppercase text-gray-500 hover:text-tv-green transition-colors"
+                className="w-11 h-11 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 hover:bg-white hover:text-black hover:scale-105 transition-all duration-500 shadow-2xl"
+                title="View Social Hub"
               >
-                <Grid className="w-4 h-4" />
-                <span>View Social Hub</span>
-                <ArrowRight className="w-3 h-3 transform group-hover:translate-x-1 transition-transform" />
+                <Grid className="w-5 h-5" />
               </button>
             </div>
           </div>
 
           {/* Platform Links */}
-          <div>
-            <h3 className="text-base font-black mb-6 tracking-widest uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-tv-green" />
-              Platform
-            </h3>
-            <ul className="space-y-3">
+          <div className="sm:pl-4">
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-500 mb-6">Platform</h3>
+            <ul className="space-y-4">
               {[
                 { label: 'Browse Talent', view: 'talent' },
                 { label: 'Scout Locations', view: 'locations' },
@@ -99,10 +83,9 @@ export function Footer({ onViewChange }: FooterProps) {
                 <li key={link.view}>
                   <button
                     onClick={() => onViewChange?.(link.view)}
-                    className="group flex items-center text-gray-400 hover:text-white transition-all duration-300 text-sm"
+                    className="text-gray-400 hover:text-brand-gold hover:translate-x-1 transition-all duration-300 text-sm flex items-center gap-2 py-1"
                   >
-                    <ArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all" />
-                    <span className="group-hover:translate-x-1 transition-transform">{link.label}</span>
+                    {link.label}
                   </button>
                 </li>
               ))}
@@ -111,11 +94,8 @@ export function Footer({ onViewChange }: FooterProps) {
 
           {/* Company Links */}
           <div>
-            <h3 className="text-base font-black mb-6 tracking-widest uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-white" />
-              Company
-            </h3>
-            <ul className="space-y-3">
+            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-gray-500 mb-6">Company</h3>
+            <ul className="space-y-4">
               {[
                 { label: 'About Us', view: 'about' },
                 { label: 'Careers', view: 'careers' },
@@ -125,10 +105,9 @@ export function Footer({ onViewChange }: FooterProps) {
                 <li key={link.view}>
                   <button
                     onClick={() => onViewChange?.(link.view)}
-                    className="group flex items-center text-gray-400 hover:text-white transition-all duration-300 text-sm"
+                    className="text-gray-400 hover:text-white hover:translate-x-1 transition-all duration-300 text-sm py-1"
                   >
-                    <ArrowRight className="w-3 h-3 mr-2 opacity-0 group-hover:opacity-100 transform -translate-x-2 group-hover:translate-x-0 transition-all" />
-                    <span className="group-hover:translate-x-1 transition-transform">{link.label}</span>
+                    {link.label}
                   </button>
                 </li>
               ))}
@@ -137,62 +116,55 @@ export function Footer({ onViewChange }: FooterProps) {
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-base font-black mb-6 tracking-widest uppercase text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-white" />
-              Contact
-            </h3>
-            <ul className="space-y-4 text-sm">
-              <li className="flex items-start space-x-3 text-gray-400 hover:text-white transition-colors group">
-                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-electric-blue/10 group-hover:border-electric-blue/30 transition-all">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 mb-8">Contact Node</h3>
+            <ul className="space-y-8">
+              <li className="flex items-start gap-4 group">
+                <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 shrink-0 group-hover:bg-brand-gold group-hover:text-black transition-all">
                   <Phone className="w-4 h-4" />
                 </div>
-                <span className="pt-1">+92 (21) 3555-0123</span>
+                <div>
+                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Transmission</p>
+                  <a href="tel:+922135550123" className="text-sm font-bold text-gray-300 hover:text-brand-gold transition-colors block">
+                    +92 (21) 3555-0123
+                  </a>
+                </div>
               </li>
-              <li className="flex items-start space-x-3 text-gray-400 hover:text-white transition-colors group">
-                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-electric-blue/10 group-hover:border-electric-blue/30 transition-all">
+              <li className="flex items-start gap-4 group">
+                <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 shrink-0 group-hover:bg-brand-gold group-hover:text-black transition-all">
                   <Mail className="w-4 h-4" />
                 </div>
-                <span className="pt-1">info@sungat.art</span>
+                <div>
+                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Electronic Mail</p>
+                  <a href="mailto:info@sungat.art" className="text-sm font-bold text-gray-300 hover:text-brand-gold transition-colors block">
+                    info@sungat.art
+                  </a>
+                </div>
               </li>
-              <li className="flex items-start space-x-3 text-gray-400 hover:text-white transition-colors group">
-                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0 group-hover:bg-electric-blue/10 group-hover:border-electric-blue/30 transition-all">
+              <li className="flex items-start gap-4 group">
+                <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 shrink-0 group-hover:bg-brand-gold group-hover:text-black transition-all">
                   <MapPin className="w-4 h-4" />
                 </div>
-                <span className="pt-1 leading-relaxed">
-                  G8 Ground Floor, Al Mariam Arcade<br />
-                  Karachi, Pakistan
-                </span>
+                <div>
+                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Physical Access</p>
+                  <p className="text-sm font-bold text-gray-300 leading-relaxed group-hover:text-white transition-colors">
+                    G8 Al Mariam Arcade<br />Karachi, Pakistan
+                  </p>
+                </div>
               </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-white/10 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
-            <p className="text-gray-500">
-              © 2025 <span className="text-white font-black uppercase tracking-widest">SUNGAT</span>. All rights reserved.
-            </p>
-            <div className="flex space-x-6">
-              <button
-                onClick={() => onViewChange?.('privacy')}
-                className="text-gray-500 hover:text-white transition-colors"
-              >
-                Privacy
-              </button>
-              <button
-                onClick={() => onViewChange?.('terms')}
-                className="text-gray-500 hover:text-white transition-colors"
-              >
-                Terms
-              </button>
-              <button
-                onClick={() => onViewChange?.('privacy')}
-                className="text-gray-500 hover:text-white transition-colors"
-              >
-                Cookies
-              </button>
-            </div>
+        <div className="border-t border-gray-900 pt-8 flex flex-col-reverse md:flex-row justify-between items-center gap-6 md:gap-4">
+          <p className="text-gray-600 text-xs text-center md:text-left">
+            © 2025 <span className="text-gray-400 font-bold">SUNGAT</span>. All rights reserved.
+          </p>
+          <div className="flex flex-wrap justify-center gap-6 text-xs text-gray-600">
+            <button onClick={() => onViewChange?.('privacy')} className="hover:text-white transition-colors">Privacy</button>
+            <button onClick={() => onViewChange?.('terms')} className="hover:text-white transition-colors">Terms</button>
+            <button onClick={() => onViewChange?.('cookies')} className="hover:text-white transition-colors">Cookies</button>
+            <a href="#" className="hover:text-white transition-colors">Sitemap</a>
           </div>
         </div>
       </div>

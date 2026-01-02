@@ -224,6 +224,17 @@ export const useHaptic = () => {
   };
 };
 
+interface MinimalTouch {
+  clientX: number;
+  clientY: number;
+}
+
+const getDistance = (touch1: MinimalTouch, touch2: MinimalTouch) => {
+  const dx = touch1.clientX - touch2.clientX;
+  const dy = touch1.clientY - touch2.clientY;
+  return Math.sqrt(dx * dx + dy * dy);
+};
+
 /**
  * Pinch Zoom Hook - Detects pinch zoom gestures
  * @param onZoomIn - Callback for zoom in
@@ -234,12 +245,6 @@ export const usePinchZoom = (
   onZoomOut?: (scale: number) => void
 ) => {
   const [initialDistance, setInitialDistance] = useState(0);
-
-  const getDistance = (touch1: Touch, touch2: Touch) => {
-    const dx = touch1.clientX - touch2.clientX;
-    const dy = touch1.clientY - touch2.clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
 
   const onTouchStart = useCallback((e: TouchEvent) => {
     if (e.touches.length === 2) {

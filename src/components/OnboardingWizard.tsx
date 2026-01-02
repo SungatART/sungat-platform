@@ -1,8 +1,3 @@
-/**
- * Onboarding Wizard Component
- * Interactive multi-step onboarding experience for new users
- */
-
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -10,7 +5,6 @@ import {
     User,
     Briefcase,
     Image as ImageIcon,
-    CheckCircle,
     ArrowRight,
     ArrowLeft,
     X,
@@ -21,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { logger } from '../lib/logger';
-import { ProfileBuilderWizard } from './ProfileBuilderWizard';
+import { ProfileBuilderWizard, AnalyzedData } from './ProfileBuilderWizard';
 import { PortfolioMediaCenter } from './PortfolioMediaCenter';
 import { profileService } from '../services/profileService';
 
@@ -44,38 +38,38 @@ const talentSteps: OnboardingStep[] = [
     {
         id: 'welcome',
         title: 'Welcome to Sungat',
-        description: 'Your journey to success starts here',
+        description: 'Your premier platform for professional growth',
         icon: Sparkles,
         optional: false,
         estimatedTime: 1,
     },
     {
         id: 'profile-basics',
-        title: 'Create Your Profile',
-        description: 'Tell us about yourself',
+        title: 'Basic Info',
+        description: 'Set up your professional identity',
         icon: User,
         optional: false,
         estimatedTime: 3,
     },
     {
         id: 'ai-assistant',
-        title: 'AI Profile Builder',
-        description: 'Let AI help build your profile',
-        icon: Sparkles,
+        title: 'AI Assistant',
+        description: 'Auto-generate your profile',
+        icon: Wand2,
         optional: true,
         estimatedTime: 2,
     },
     {
         id: 'portfolio',
-        title: 'Add Your Work',
-        description: 'Showcase your best projects',
+        title: 'Portfolio',
+        description: 'Showcase your best work',
         icon: ImageIcon,
         optional: false,
         estimatedTime: 5,
     },
     {
         id: 'preferences',
-        title: 'Set Your Preferences',
+        title: 'Preferences',
         description: 'Customize your experience',
         icon: Briefcase,
         optional: true,
@@ -87,23 +81,23 @@ const producerSteps: OnboardingStep[] = [
     {
         id: 'welcome',
         title: 'Welcome to Sungat',
-        description: 'Find the perfect talent for your projects',
+        description: 'Find the best talent for your projects',
         icon: Sparkles,
         optional: false,
         estimatedTime: 1,
     },
     {
         id: 'company-info',
-        title: 'Company Information',
-        description: 'Tell us about your production house',
+        title: 'Company Info',
+        description: 'Register your production house',
         icon: Briefcase,
         optional: false,
         estimatedTime: 3,
     },
     {
         id: 'first-project',
-        title: 'Post Your First Opportunity',
-        description: 'Start finding talent',
+        title: 'Create Project',
+        description: 'Post your first casting call',
         icon: ImageIcon,
         optional: true,
         estimatedTime: 5,
@@ -113,8 +107,7 @@ const producerSteps: OnboardingStep[] = [
 export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWizardProps) {
     const { user, profile } = useAuth();
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
-    const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
-    const [showTutorial, setShowTutorial] = useState(true);
+    const [completedSteps, setCompletedSteps] = useState<string[]>([]);
     const [showAIWizard, setShowAIWizard] = useState(false);
 
     // Profile State
@@ -133,7 +126,6 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
     }, [user?.id, userRole]);
 
     const handleNext = async () => {
-        // Save data if we're on a step that provides it
         if (currentStep.id === 'profile-basics') {
             await saveProfileBasics();
         }
@@ -147,7 +139,9 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         }
 
         if (currentStepIndex < steps.length - 1) {
-            setCompletedSteps(prev => new Set([...prev, currentStep.id]));
+            if (!completedSteps.includes(currentStep.id)) {
+                setCompletedSteps(prev => [...prev, currentStep.id]);
+            }
             setCurrentStepIndex(prev => prev + 1);
             logger.debug('Onboarding step completed', { step: currentStep.id }, 'Onboarding');
         } else {
@@ -186,14 +180,10 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         if (!user) return;
         setIsSaving(true);
         try {
-            // Update profile basics first
             await profileService.updateProfile(user.id, {
                 full_name: fullName,
                 bio: bio
             });
-            // Ideally we would save specific company fields to a production_houses table
-            // referencing user.id. For now, we'll store basic info in the profile.
-            // In a real implementation, call a service to create/update production_house record.
         } catch (error) {
             logger.error('Failed to save company info', error, 'Onboarding');
         } finally {
@@ -201,7 +191,7 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         }
     };
 
-    const handleAIComplete = (data: { bio?: string }) => {
+    const handleAIComplete = (data: AnalyzedData) => {
         if (data.bio) setBio(data.bio);
         setShowAIWizard(false);
         handleNext();
@@ -221,7 +211,7 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
 
     const handleComplete = () => {
         logger.info('Onboarding completed', {
-            completedSteps: completedSteps.size,
+            completedSteps: completedSteps.length,
             totalSteps: steps.length
         }, 'Onboarding');
         onComplete();
@@ -239,29 +229,29 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         switch (stepId) {
             case 'welcome':
                 return (
-                    <div className="space-y-6 text-center py-4">
+                    <div className="text-center py-6 space-y-6">
                         <div className="flex justify-center">
-                            <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-green-500/20 to-emerald-600/20 flex items-center justify-center border border-green-500/30">
-                                <Sparkles className="w-12 h-12 text-green-400" />
+                            <div className="w-20 h-20 bg-brand-gold/10 rounded-full flex items-center justify-center mb-4">
+                                <Sparkles className="w-10 h-10 text-brand-gold" />
                             </div>
                         </div>
-                        <p className="text-gray-300 text-lg leading-relaxed">
+                        <p className="text-gray-600 text-lg leading-relaxed max-w-lg mx-auto">
                             {userRole === 'talent'
-                                ? "Welcome to Pakistan's premier talent platform! We're here to help you showcase your skills and connect with Pakistan's best production houses."
-                                : "Welcome to Pakistan's premier talent platform! Reach thousands of verified actors, models, and creative professionals for your projects."}
+                                ? "Join Pakistan's premier talent platform. Showcase your skills and connect with top productions."
+                                : "The creative pulse of Pakistan. Access thousands of verified professionals to scale your production."}
                         </p>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-8">
-                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all">
-                                <div className="text-2xl font-black text-white mb-1">10K+</div>
-                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Active Talent</div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 mt-8">
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                                <div className="text-2xl font-bold text-gray-900 mb-1">10K+</div>
+                                <div className="text-xs text-gray-500 font-medium uppercase tracking-wider">Active Talent</div>
                             </div>
-                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all">
-                                <div className="text-2xl font-black text-white mb-1">500+</div>
-                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Productions</div>
+                            <div className="p-4 bg-gray-50 rounded-2xl">
+                                <div className="text-2xl font-bold text-gray-900 mb-1">500+</div>
+                                <div className="text-xs text-gray-500 font-medium uppercase tracking-wider">Productions</div>
                             </div>
-                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 group hover:border-green-500/30 transition-all col-span-2 sm:col-span-1">
-                                <div className="text-2xl font-black text-white mb-1">95%</div>
-                                <div className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Match Rate</div>
+                            <div className="p-4 bg-gray-50 rounded-2xl col-span-2 sm:col-span-1">
+                                <div className="text-2xl font-bold text-gray-900 mb-1">95%</div>
+                                <div className="text-xs text-gray-500 font-medium uppercase tracking-wider">Match Rate</div>
                             </div>
                         </div>
                     </div>
@@ -273,31 +263,31 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                     <div className="space-y-6 py-2">
                         <div className="space-y-4">
                             <div className="space-y-2">
-                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">
+                                <label className="text-sm font-semibold text-gray-700">
                                     {currentStep.id === 'company-info' ? 'Company Name' : 'Full Name'}
                                 </label>
                                 <input
                                     type="text"
                                     value={currentStep.id === 'company-info' ? companyName : fullName}
                                     onChange={(e) => currentStep.id === 'company-info' ? setCompanyName(e.target.value) : setFullName(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all"
+                                    className="input-modern"
                                     placeholder={currentStep.id === 'company-info' ? "Enter production house name" : "Enter your professional name"}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em]">
-                                    {currentStep.id === 'company-info' ? 'Company Description' : 'Professional Bio'}
+                                <label className="text-sm font-semibold text-gray-700">
+                                    {currentStep.id === 'company-info' ? 'Description' : 'Bio'}
                                 </label>
                                 <textarea
                                     value={bio}
                                     onChange={(e) => setBio(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white h-32 focus:outline-none focus:ring-2 focus:ring-green-500/50 transition-all resize-none"
+                                    className="input-modern h-32 resize-none"
                                     placeholder={currentStep.id === 'company-info' ? "Describe your company and services..." : "Tell us about your experience and passion..."}
                                 />
                             </div>
-                            <div className="flex items-center gap-3 p-4 bg-white/5 rounded-2xl border border-white/10">
-                                <ShieldCheck className="w-5 h-5 text-green-400" />
-                                <span className="text-xs text-gray-400 font-medium italic">Verified profiles receive priority listing in search results.</span>
+                            <div className="flex items-center gap-3 p-4 bg-blue-50 text-blue-700 rounded-xl border border-blue-100">
+                                <ShieldCheck className="w-5 h-5" />
+                                <span className="text-sm font-medium">Verified profiles receive priority listing.</span>
                             </div>
                         </div>
                     </div>
@@ -305,23 +295,22 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
 
             case 'ai-assistant':
                 return (
-                    <div className="space-y-6 text-center py-8">
-                        <div className="inline-flex w-20 h-20 rounded-full bg-purple-500/10 items-center justify-center p-4 border border-purple-500/20 animate-pulse">
-                            <Wand2 className="w-10 h-10 text-purple-400" />
+                    <div className="space-y-8 text-center py-8">
+                        <div className="inline-flex w-20 h-20 bg-brand-gold/10 rounded-full items-center justify-center p-4">
+                            <Wand2 className="w-10 h-10 text-brand-gold" />
                         </div>
                         <div className="space-y-2">
-                            <h4 className="text-xl font-bold text-white uppercase italic tracking-tighter">Instant Identity Build</h4>
-                            <p className="text-gray-400 max-w-sm mx-auto text-sm leading-relaxed">
-                                Our neural engine can synthesize a professional profile from your existing resume or LinkedIn bio in seconds.
+                            <h4 className="text-2xl font-bold text-gray-900">AI Profile Assistant</h4>
+                            <p className="text-gray-500 max-w-sm mx-auto text-sm leading-relaxed">
+                                Let our AI generate a professional profile from your existing resume in seconds.
                             </p>
                         </div>
                         <button
                             onClick={() => setShowAIWizard(true)}
-                            className="bg-purple-600 hover:bg-purple-500 text-white font-black uppercase tracking-widest text-xs px-8 py-4 rounded-xl shadow-glow-purple transition-all hover:scale-105"
+                            className="btn-primary w-full max-w-xs mx-auto"
                         >
-                            Launch Neural Assistant
+                            Start AI Assistant
                         </button>
-                        <p className="text-[10px] text-gray-600 font-black uppercase tracking-[0.2em]">Powered by GPT-4 Optimization</p>
                     </div>
                 );
 
@@ -330,14 +319,11 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                     <div className="space-y-6">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h4 className="text-lg font-black text-white italic uppercase tracking-tighter">Media Vault</h4>
-                                <p className="text-[10px] text-gray-500 uppercase font-black tracking-widest">Upload your best captures</p>
-                            </div>
-                            <div className="px-3 py-1 bg-green-500/10 text-green-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-green-500/20">
-                                10MB Limit
+                                <h4 className="text-xl font-bold text-gray-900">Portfolio</h4>
+                                <p className="text-sm text-gray-500">Upload your best work (Max 10MB)</p>
                             </div>
                         </div>
-                        <div className="bg-black/30 p-2 rounded-2xl border border-white/10">
+                        <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
                             <PortfolioMediaCenter
                                 images={portfolioImages}
                                 onImagesChange={setPortfolioImages}
@@ -348,26 +334,26 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
 
             case 'first-project':
                 return (
-                    <div className="space-y-6 text-center py-8">
-                        <div className="inline-flex w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-600/20 items-center justify-center border border-blue-500/30">
-                            <Briefcase className="w-10 h-10 text-blue-400" />
+                    <div className="space-y-8 text-center py-8">
+                        <div className="inline-flex w-20 h-20 bg-brand-gold/10 rounded-full items-center justify-center">
+                            <Briefcase className="w-10 h-10 text-brand-gold" />
                         </div>
                         <div className="space-y-2">
-                            <h4 className="text-xl font-bold text-white uppercase italic tracking-tighter">Ready to Cast?</h4>
-                            <p className="text-gray-400 max-w-sm mx-auto text-sm leading-relaxed">
-                                You can post your first casting call right after onboarding.
+                            <h4 className="text-2xl font-bold text-gray-900">Start Recruiting</h4>
+                            <p className="text-gray-500 max-w-sm mx-auto text-sm leading-relaxed">
+                                Create your first casting call to reach our global talent network.
                             </p>
                         </div>
-                        <div className="grid grid-cols-2 gap-4 mt-6">
-                            <div className="p-4 bg-white/5 rounded-xl border border-white/10 text-left hover:border-green-500/30 transition-all cursor-pointer">
-                                <User className="w-6 h-6 text-green-400 mb-2" />
-                                <div className="text-sm font-bold text-white">Find Talent</div>
-                                <div className="text-xs text-gray-500">Actors, Models, Crew</div>
+                        <div className="grid grid-cols-2 gap-6 mt-6">
+                            <div className="p-6 bg-white border border-gray-200 rounded-xl text-left hover:border-brand-gold hover:shadow-lg transition-all cursor-pointer group">
+                                <User className="w-8 h-8 text-gray-400 mb-3 group-hover:text-brand-gold transition-colors" />
+                                <div className="text-lg font-bold text-gray-900">Find Talent</div>
+                                <div className="text-sm text-gray-500">Actors / Models</div>
                             </div>
-                            <div className="p-4 bg-white/5 rounded-xl border border-white/10 text-left hover:border-purple-500/30 transition-all cursor-pointer">
-                                <ImageIcon className="w-6 h-6 text-purple-400 mb-2" />
-                                <div className="text-sm font-bold text-white">Scout Locations</div>
-                                <div className="text-xs text-gray-500">Studios, Sets, Outdoor</div>
+                            <div className="p-6 bg-white border border-gray-200 rounded-xl text-left hover:border-brand-gold hover:shadow-lg transition-all cursor-pointer group">
+                                <ImageIcon className="w-8 h-8 text-gray-400 mb-3 group-hover:text-brand-gold transition-colors" />
+                                <div className="text-lg font-bold text-gray-900">Scout Locations</div>
+                                <div className="text-sm text-gray-500">Find Sets</div>
                             </div>
                         </div>
                     </div>
@@ -377,41 +363,41 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                 return (
                     <div className="space-y-6 py-4">
                         <div className="grid grid-cols-1 gap-4">
-                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between group hover:border-green-500/30 transition-all cursor-pointer">
+                            <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between hover:border-brand-gold transition-colors cursor-pointer">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
-                                        <ShieldCheck className="w-5 h-5 text-orange-400" />
+                                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600">
+                                        <ShieldCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-white uppercase italic tracking-tight">Identity Verification</p>
-                                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest">Connect CNIC/Passport</p>
+                                        <p className="font-semibold text-gray-900">Identity Verification</p>
+                                        <p className="text-xs text-gray-500">Connect CNIC / Passport for verified status</p>
                                     </div>
                                 </div>
-                                <ArrowRight className="w-4 h-4 text-gray-600 group-hover:text-green-500 transition-colors" />
+                                <ArrowRight className="w-5 h-5 text-gray-400" />
                             </div>
-                            <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between group hover:border-green-500/30 transition-all cursor-pointer">
+                            <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between hover:border-brand-gold transition-colors cursor-pointer">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20">
-                                        <Settings className="w-5 h-5 text-blue-400" />
+                                    <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-600">
+                                        <Settings className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-white uppercase italic tracking-tight">OPS Alerts</p>
-                                        <p className="text-[10px] text-gray-500 font-black uppercase tracking-widest">WhatsApp & Push Intel</p>
+                                        <p className="font-semibold text-gray-900">Notifications</p>
+                                        <p className="text-xs text-gray-500">WhatsApp & Email alerts</p>
                                     </div>
                                 </div>
-                                <input type="checkbox" defaultChecked className="w-5 h-5 rounded-lg border-white/20 bg-transparent text-green-500 focus:ring-green-500" title="Enable alerts" />
+                                <input type="checkbox" defaultChecked className="w-5 h-5 text-brand-gold rounded focus:ring-brand-gold cursor-pointer" />
                             </div>
                         </div>
                     </div>
                 );
 
             default:
-                return <div className="text-gray-400 text-center py-12">System operational. Proceed to next frequency.</div>;
+                return <div className="text-center py-12 text-gray-500">Ready to start.</div>;
         }
     };
 
     return (
-        <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
             <AnimatePresence>
                 {showAIWizard && (
                     <ProfileBuilderWizard
@@ -422,75 +408,45 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                 )}
             </AnimatePresence>
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="w-full max-w-4xl bg-gradient-to-br from-gray-900 to-black border border-white/10 rounded-3xl overflow-hidden shadow-2xl"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-2xl relative"
             >
                 {/* Header */}
-                <div className="relative p-6 border-b border-white/10">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-green-500/20">
+                <div className="relative p-8 border-b border-gray-100 bg-white">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-brand-gold rounded-xl flex items-center justify-center shadow-lg shadow-brand-gold/20">
                                 <Sparkles className="w-6 h-6 text-white" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-white">Getting Started</h2>
-                                <p className="text-sm text-gray-400">
+                                <h2 className="text-2xl font-bold text-gray-900">Welcome Setup</h2>
+                                <p className="text-sm font-medium text-gray-500">
                                     Step {currentStepIndex + 1} of {steps.length}
                                 </p>
                             </div>
                         </div>
                         <button
                             onClick={handleSkipAll}
-                            className="p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-white/5"
-                            aria-label="Skip onboarding"
+                            className="p-2 text-gray-400 hover:text-gray-900 transition-colors rounded-full hover:bg-gray-100"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="w-6 h-6" />
                         </button>
                     </div>
 
                     {/* Progress Bar */}
-                    <div className="relative h-2 bg-white/5 rounded-full overflow-hidden">
+                    <div className="relative h-2 bg-gray-100 rounded-full overflow-hidden">
                         <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}
-                            transition={{ duration: 0.3 }}
-                            className="absolute inset-y-0 left-0 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full"
+                            transition={{ duration: 0.5 }}
+                            className="absolute inset-y-0 left-0 bg-brand-gold rounded-full"
                         />
-                    </div>
-
-                    {/* Step Indicators */}
-                    <div className="flex justify-between mt-4">
-                        {steps.map((step, index) => (
-                            <div
-                                key={step.id}
-                                className="flex flex-col items-center gap-1 flex-1"
-                            >
-                                <div
-                                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${index < currentStepIndex
-                                        ? 'bg-green-500 text-white'
-                                        : index === currentStepIndex
-                                            ? 'bg-white text-black'
-                                            : 'bg-white/10 text-gray-500'
-                                        }`}
-                                >
-                                    {index < currentStepIndex ? (
-                                        <CheckCircle className="w-4 h-4" />
-                                    ) : (
-                                        index + 1
-                                    )}
-                                </div>
-                                <span className="text-xs text-gray-500 text-center hidden sm:block">
-                                    {step.title.split(' ')[0]}
-                                </span>
-                            </div>
-                        ))}
                     </div>
                 </div>
 
                 {/* Content */}
-                <div className="p-8 min-h-[400px]">
+                <div className="p-8 min-h-[400px] bg-gray-50/50">
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={currentStep.id}
@@ -500,99 +456,75 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
                             transition={{ duration: 0.3 }}
                             className="space-y-6"
                         >
-                            {/* Step Icon & Title */}
-                            <div className="text-center space-y-4">
-                                <div className="inline-flex w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500/20 to-emerald-600/20 items-center justify-center border border-green-500/30">
-                                    <currentStep.icon className="w-10 h-10 text-green-400" />
+                            {/* Step Title Section */}
+                            <div className="flex items-start gap-6">
+                                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center flex-shrink-0 border border-gray-100">
+                                    <currentStep.icon className="w-8 h-8 text-gray-900" />
                                 </div>
-                                <div>
-                                    <h3 className="text-3xl font-bold text-white mb-2">
+                                <div className="flex-1 pt-2">
+                                    <h3 className="text-2xl font-bold text-gray-900 mb-1">
                                         {currentStep.title}
                                     </h3>
-                                    <p className="text-gray-400 text-lg">
+                                    <p className="text-gray-500 text-lg">
                                         {currentStep.description}
                                     </p>
-                                    <div className="flex items-center justify-center gap-2 mt-2">
-                                        <span className="text-sm text-gray-500">
-                                            ~{currentStep.estimatedTime} min
-                                        </span>
+                                    <div className="mt-4 flex items-center gap-3">
+                                        <div className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">
+                                            {currentStep.estimatedTime} MIN
+                                        </div>
                                         {currentStep.optional && (
-                                            <span className="px-2 py-1 bg-blue-500/20 text-blue-300 text-xs rounded-full border border-blue-500/30">
+                                            <div className="px-3 py-1 bg-brand-gold/10 text-brand-gold text-xs font-semibold rounded-full">
                                                 Optional
-                                            </span>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Step Content */}
-                            <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
+                            {/* Main Content Area */}
+                            <div className="mt-8 ml-22">
                                 {renderStepContent(currentStep.id)}
                             </div>
-
-                            {/* Tutorial Tooltip */}
-                            {showTutorial && currentStepIndex === 0 && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    className="bg-gradient-to-r from-purple-500/20 to-blue-500/20 border border-purple-500/30 rounded-xl p-4"
-                                >
-                                    <div className="flex items-start gap-3">
-                                        <Sparkles className="w-5 h-5 text-purple-400 flex-shrink-0 mt-0.5" />
-                                        <div className="flex-1">
-                                            <p className="text-sm text-white mb-2">
-                                                <strong>Pro Tip:</strong> Complete all steps to unlock your full potential on Sungat!
-                                            </p>
-                                            <button
-                                                onClick={() => setShowTutorial(false)}
-                                                className="text-xs text-purple-300 hover:text-purple-200 underline"
-                                            >
-                                                Got it, don't show again
-                                            </button>
-                                        </div>
-                                    </div>
-                                </motion.div>
-                            )}
                         </motion.div>
                     </AnimatePresence>
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-white/10 bg-white/5">
+                <div className="p-6 border-t border-gray-100 bg-white">
                     <div className="flex items-center justify-between">
                         <button
                             onClick={handleBack}
                             disabled={currentStepIndex === 0 || isSaving}
-                            className="px-6 py-3 text-gray-400 hover:text-white transition-colors font-medium disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2"
+                            className="px-6 py-3 text-gray-600 hover:bg-gray-50 rounded-xl font-semibold transition-all disabled:opacity-50 flex items-center gap-2"
                         >
                             <ArrowLeft className="w-4 h-4" />
                             Back
                         </button>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-4">
                             {currentStep.optional && (
                                 <button
                                     onClick={handleSkipStep}
                                     disabled={isSaving}
-                                    className="px-6 py-3 text-gray-400 hover:text-white transition-colors font-medium disabled:opacity-50"
+                                    className="text-gray-500 hover:text-gray-900 font-medium text-sm px-4"
                                 >
-                                    Skip
+                                    Skip Step
                                 </button>
                             )}
                             <button
                                 onClick={handleNext}
                                 disabled={isSaving}
-                                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold hover:shadow-lg hover:shadow-green-500/20 transition-all flex items-center gap-2 disabled:opacity-50"
+                                className="btn-primary min-w-[140px]"
                             >
                                 {isSaving ? (
                                     <>
-                                        <Loader2 className="w-4 h-4 animate-spin" />
-                                        Saving...
+                                        <Loader2 className="w-5 h-5 animate-spin" />
+                                        <span>Saving...</span>
                                     </>
                                 ) : (
                                     <>
-                                        {currentStepIndex === steps.length - 1 ? 'Complete' : 'Continue'}
-                                        <ArrowRight className="w-4 h-4" />
+                                        <span>{currentStepIndex === steps.length - 1 ? 'Finish' : 'Next Step'}</span>
+                                        <ArrowRight className="w-5 h-5" />
                                     </>
                                 )}
                             </button>
@@ -603,4 +535,3 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
         </div>
     );
 }
-

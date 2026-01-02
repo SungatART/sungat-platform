@@ -1,5 +1,6 @@
 import { TalentProfile } from "../types";
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 // Mock data as fallback for development
 const MOCK_TALENT: TalentProfile[] = [
@@ -46,7 +47,11 @@ export const talentService = {
         .limit(10);
 
       if (error || !data || data.length === 0) {
-        console.warn("Supabase fetch error or empty, using mock data:", error);
+        logger.warn(
+          "Supabase fetch error or empty, using mock data",
+          error,
+          "talentService"
+        );
         return MOCK_TALENT;
       }
 
@@ -78,7 +83,7 @@ export const talentService = {
         };
       });
     } catch (error) {
-      console.error(error);
+      logger.error("Error fetching talent", error, "talentService");
       return MOCK_TALENT;
     }
   },
@@ -131,7 +136,7 @@ export const talentService = {
         reviewCount: 15,
       };
     } catch (e) {
-      console.error(e);
+      logger.error("Error fetching talent by id", e, "talentService");
       return null;
     }
   },
@@ -182,7 +187,7 @@ export const talentService = {
         reviewCount: 15,
       };
     } catch (e) {
-      console.error(e);
+      logger.error("Error fetching talent by user id", e, "talentService");
       return null;
     }
   },
@@ -231,7 +236,7 @@ export const talentService = {
         .eq("manager_id", user.id);
 
       if (error || !data) {
-        console.warn("Roster fetch error:", error);
+        logger.warn("Roster fetch error", error, "talentService");
         return [];
       }
 
@@ -287,7 +292,7 @@ export const talentService = {
         }
       );
     } catch (error) {
-      console.error(error);
+      logger.error("Error fetching roster", error, "talentService");
       return [];
     }
   },

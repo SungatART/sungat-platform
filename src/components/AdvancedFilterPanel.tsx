@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SlidersHorizontal, X, Check } from 'lucide-react';
+import { SlidersHorizontal, X, Check, Brain, Sparkles, Wand2, Loader2 } from 'lucide-react';
+import { BorderBeam } from './BorderBeam';
 
 interface FilterOption {
     label: string;
@@ -38,6 +39,9 @@ export function AdvancedFilterPanel({
 }: AdvancedFilterPanelProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [localFilters, setLocalFilters] = useState(selectedFilters);
+    const [smartQuery, setSmartQuery] = useState('');
+    const [isAnalyzing, setIsAnalyzing] = useState(false);
+    const [aiSetFilters, setAiSetFilters] = useState<Set<string>>(new Set());
 
     const activeFilterCount = Object.values(selectedFilters).filter(
         v => v !== null && v !== undefined && (Array.isArray(v) ? v.length > 0 : true)
@@ -45,6 +49,62 @@ export function AdvancedFilterPanel({
 
     const handleLocalChange = (filterId: string, value: FilterValue) => {
         setLocalFilters(prev => ({ ...prev, [filterId]: value }));
+    };
+
+    const handleSmartSearch = async () => {
+        if (!smartQuery.trim()) return;
+
+        setIsAnalyzing(true);
+        try {
+            const { profileAI } = await import('../lib/ai/profileAI');
+            const parsed = await profileAI.parseSearchQuery(smartQuery);
+
+            const newFilters: Record<string, FilterValue> = { ...localFilters };
+            const aiFilters = new Set<string>();
+
+            // Apply location filter
+            if (parsed.location) {
+                newFilters.location = parsed.location;
+                aiFilters.add('location');
+            }
+
+            // Apply role/keywords to relevant filters
+            if (parsed.role || (parsed.keywords && parsed.keywords.length > 0)) {
+                const allKeywords = [
+                    ...(parsed.keywords || []),
+                    ...(parsed.role ? [parsed.role] : [])
+                ];
+
+                // Try to match keywords to existing filter options
+                filters.forEach(filter => {
+                    if (filter.type === 'checkbox' && filter.options) {
+                        const matches = filter.options
+                            .filter(opt =>
+                                allKeywords.some(kw =>
+                                    opt.label.toLowerCase().includes(kw.toLowerCase()) ||
+                                    kw.toLowerCase().includes(opt.label.toLowerCase())
+                                )
+                            )
+                            .map(opt => opt.value);
+
+                        if (matches.length > 0) {
+                            const existing = Array.isArray(newFilters[filter.id])
+                                ? (newFilters[filter.id] as string[])
+                                : [];
+                            newFilters[filter.id] = [...new Set([...existing, ...matches])];
+                            aiFilters.add(filter.id);
+                        }
+                    }
+                });
+            }
+
+            setLocalFilters(newFilters);
+            setAiSetFilters(aiFilters);
+        } catch (error) {
+            console.error('Smart search failed:', error);
+        } finally {
+            setIsAnalyzing(false);
+        }
     };
 
     const handleApply = () => {
@@ -57,6 +117,8 @@ export function AdvancedFilterPanel({
 
     const handleReset = () => {
         setLocalFilters({});
+        setSmartQuery('');
+        setAiSetFilters(new Set());
         onReset();
     };
 
@@ -107,12 +169,71 @@ export function AdvancedFilterPanel({
                         </div>
 
                         {/* Filter Groups */}
-                        <div className="flex-1 overflow-y-auto luxury-scroll p-6 space-y-8 bg-black/40">
+                        <div className="flex-1 overflow-y-auto luxury-scroll p-6 space-y-8 bg-black/40 relative">
+                            {/* Smart AI Search Section */}
+                            <div className="relative p-6 rounded-2xl bg-white/5 border border-purple-500/20 overflow-hidden group/smart">
+                                <BorderBeam size={150} duration={8} colorFrom="#a855f7" colorTo="#3b82f6" />
+                                <div className="absolute top-0 right-0 p-4 opacity-5 group-hover/smart:opacity-10 transition-opacity">
+                                    <Brain className="w-24 h-24 text-purple-500" />
+                                </div>
+
+                                <div className="relative z-10 space-y-4">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-8 h-8 rounded-lg bg-purple-500/20 flex items-center justify-center border border-purple-500/30">
+                                            <Sparkles className="w-4 h-4 text-purple-400" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-xs font-black text-white uppercase tracking-widest italic">Neural Scan</h4>
+                                            <p className="text-[8px] text-gray-500 uppercase font-black tracking-[0.2em]">Context-aware matching engine</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            value={smartQuery}
+                                            onChange={(e) => setSmartQuery(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && handleSmartSearch()}
+                                            placeholder="Type your requirements eg: 'Actors in Karachi for TVC'..."
+                                            className="w-full pl-4 pr-12 py-3 bg-black/40 border border-white/10 rounded-xl focus:outline-none focus:border-purple-500/50 transition-all text-sm font-bold placeholder-gray-600"
+                                        />
+                                        <button
+                                            onClick={handleSmartSearch}
+                                            disabled={isAnalyzing || !smartQuery.trim()}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-purple-600 rounded-lg disabled:opacity-50 hover:bg-purple-500 transition-all shadow-glow-purple"
+                                        >
+                                            {isAnalyzing ? (
+                                                <Loader2 className="w-4 h-4 text-white animate-spin" />
+                                            ) : (
+                                                <Wand2 className="w-4 h-4 text-white" />
+                                            )}
+                                        </button>
+                                    </div>
+
+                                    {isAnalyzing && (
+                                        <div className="flex items-center gap-2 animate-pulse">
+                                            <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                                            <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                                            <div className="w-1 h-1 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                                            <p className="text-[10px] font-black text-purple-400/70 uppercase tracking-widest">Parsing Semantic Intent...</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
                             {filters.map(filter => (
                                 <div key={filter.id} className="space-y-4">
-                                    <h4 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] border-l-2 border-tv-green/30 pl-3">
-                                        {filter.label}
-                                    </h4>
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.2em] border-l-2 border-tv-green/30 pl-3">
+                                            {filter.label}
+                                        </h4>
+                                        {aiSetFilters.has(filter.id) && (
+                                            <div className="flex items-center gap-1 px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                                                <Sparkles className="w-3 h-3 text-purple-400" />
+                                                <span className="text-[8px] font-black text-purple-400 uppercase tracking-widest">AI</span>
+                                            </div>
+                                        )}
+                                    </div>
 
                                     {/* Checkbox Group */}
                                     {filter.type === 'checkbox' && filter.options && (

@@ -27,9 +27,9 @@ export const AITransmissionSummary: React.FC<AITransmissionSummaryProps> = memo(
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center gap-2 px-2">
-                <Sparkles className="w-3 h-3 text-tv-green animate-pulse" />
-                <h3 className="text-[10px] font-black text-tv-green uppercase tracking-[0.2em]">AI Transmission Pulse</h3>
+            <div className="flex items-center gap-2 px-1">
+                <Sparkles className="w-3.5 h-3.5 text-brand-gold animate-pulse" />
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-widest">Incoming Transmissions</h3>
             </div>
 
             <div className="space-y-3">
@@ -37,59 +37,63 @@ export const AITransmissionSummary: React.FC<AITransmissionSummaryProps> = memo(
                     {visibleTransmissions.map((t) => (
                         <motion.div
                             key={t.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95 }}
-                            className="card-glass p-1 border-tv-green/20 relative group overflow-hidden"
+                            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                            className="bg-zinc-900/40 backdrop-blur-xl rounded-2xl border border-white/5 hover:border-brand-gold/30 transition-all duration-500 overflow-hidden group relative shadow-xl"
                         >
-                            {/* Cinematic Scanline */}
-                            <div className="absolute inset-x-0 h-[2px] bg-tv-green/10 animate-scan-y top-0 pointer-events-none" />
-
-                            <div className="flex items-center gap-4 p-4">
-                                <div className="w-12 h-12 rounded-xl bg-tv-green text-black flex items-center justify-center flex-shrink-0 shadow-glow-tv-green">
-                                    <MessageSquare className="w-6 h-6" />
+                            <div className="flex items-start gap-4 p-5">
+                                <div className="relative">
+                                    <div className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-gray-400 group-hover:bg-brand-gold group-hover:text-black transition-all duration-300">
+                                        <MessageSquare className="w-6 h-6" />
+                                    </div>
                                     {t.unreadCount > 0 && (
-                                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-record-red text-white text-[10px] font-black rounded-full flex items-center justify-center border-2 border-void">
+                                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-record-red text-white text-[10px] font-black rounded-lg flex items-center justify-center shadow-lg border-2 border-zinc-900">
                                             {t.unreadCount}
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="flex-1 min-w-0 pr-8">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <h4 className="text-xs font-black text-white uppercase italic tracking-tight truncate">
+                                <div className="flex-1 min-w-0 pt-0.5">
+                                    <div className="flex items-center justify-between mb-2">
+                                        <h4 className="text-sm font-bold text-white truncate pr-2 group-hover:text-brand-gold transition-colors">
                                             {t.sender}
                                         </h4>
                                         {t.project && (
-                                            <span className="text-[9px] font-black text-gray-500 uppercase tracking-tighter truncate">
-                                                // {t.project}
+                                            <span className="text-[10px] font-black text-brand-gold/80 bg-brand-gold/10 px-3 py-1 rounded-full border border-brand-gold/20 max-w-[120px] truncate uppercase tracking-tighter">
+                                                {t.project}
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-[11px] text-tv-green font-medium leading-relaxed line-clamp-1 italic">
-                                        "{t.summary}"
+                                    <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed font-medium">
+                                        {t.summary}
                                     </p>
                                 </div>
 
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={() => onAction(t.id)}
-                                        className="p-3 bg-white/5 hover:bg-white text-gray-400 hover:text-black rounded-xl transition-all border border-white/10 hover:border-white shadow-glow-white/10"
-                                        aria-label="View Transmission"
-                                        title="View Transmission"
-                                    >
-                                        <ArrowRight className="w-4 h-4" />
-                                    </button>
+                                <div className="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 absolute right-3 top-3">
                                     <button
                                         onClick={() => setHidden(prev => [...prev, t.id])}
-                                        className="absolute top-2 right-2 p-1 text-gray-700 hover:text-gray-400 transition-colors"
-                                        aria-label="Dismiss"
+                                        className="p-1.5 text-gray-500 hover:text-white rounded-lg hover:bg-white/5 transition-all"
                                         title="Dismiss"
                                     >
-                                        <X className="w-3 h-3" />
+                                        <X className="w-4 h-4" />
                                     </button>
                                 </div>
                             </div>
+
+                            <div className="px-5 pb-4 pt-0">
+                                <button
+                                    onClick={() => onAction(t.id)}
+                                    className="text-[10px] font-black text-brand-gold uppercase tracking-[0.1em] hover:text-white transition-all flex items-center gap-2 group/btn"
+                                >
+                                    <span>Decrypt Transmission</span>
+                                    <ArrowRight className="w-3 h-3 group-hover/btn:translate-x-1 transition-transform" />
+                                </button>
+                            </div>
+
+                            {/* Decorative Edge Glow */}
+                            <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-brand-gold/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                         </motion.div>
                     ))}
                 </AnimatePresence>

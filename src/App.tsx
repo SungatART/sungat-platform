@@ -10,8 +10,9 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
 import { CommandPalette } from './components/CommandPalette';
-import { Snowfall } from './components/Snowfall';
+import { AstraBackground } from './components/AstraBackground';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { motion } from 'framer-motion';
 import { useAuth } from './contexts/AuthContext';
 import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
@@ -36,6 +37,7 @@ const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ d
 const TermsPage = lazy(() => import('./components/TermsPage').then(m => ({ default: m.TermsPage })));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 const ResetPasswordPage = lazy(() => import('./components/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 
 import { VerificationBanner } from './components/VerificationBanner';
 
@@ -91,7 +93,7 @@ function AppContent() {
     }
 
     // Protected Routes Logic
-    const protectedViews = ['dashboard', 'profiles', 'messages', 'community'];
+    const protectedViews = ['dashboard', 'profiles', 'messages', 'community', 'admin'];
     if (protectedViews.includes(currentView)) {
       if (!user) {
         return <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
@@ -135,6 +137,8 @@ function AppContent() {
           />
         ) : <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
       }
+      case 'admin':
+        return <AdminDashboard />;
       case 'messages':
         return <MessagingLayout />;
       case 'community':
@@ -148,7 +152,7 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
-      <Snowfall />
+      <AstraBackground />
 
       {/* Verification Banner shows above header if user needs verification */}
       <VerificationBanner />
@@ -158,20 +162,26 @@ function AppContent() {
         onViewChange={setCurrentView}
         onAuthClick={() => setShowAuthModal(true)}
       />
-      <main className="flex-1 flex flex-col relative w-full overflow-x-hidden animate-page-enter" key={currentView}>
+      <motion.main
+        key={currentView}
+        initial={{ opacity: 0, scale: 0.99, y: 5 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="flex-1 flex flex-col relative w-full overflow-x-hidden"
+      >
         <Suspense fallback={
-          <div className="p-8 max-w-7xl mx-auto w-full space-y-8 animate-pulse">
-            <div className="h-12 w-1/3 bg-white/5 rounded-2xl" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="h-64 bg-white/5 rounded-3xl" />
-              <div className="h-64 bg-white/5 rounded-3xl" />
-              <div className="h-64 bg-white/5 rounded-3xl" />
+          <div className="p-12 max-w-7xl mx-auto w-full space-y-10 animate-pulse">
+            <div className="h-16 w-1/3 bg-white/5 rounded-3xl" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
             </div>
           </div>
         }>
           {renderView()}
         </Suspense>
-      </main>
+      </motion.main>
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}

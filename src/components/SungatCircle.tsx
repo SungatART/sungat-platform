@@ -1,8 +1,10 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Heart, MessageCircle, Share2, MoreVertical, MapPin, CheckCircle, Clock, Send, Image as ImageIcon } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useGSAP';
-import { communityService, CommunityComment } from '../services/communityService';
+import { CommunityComment } from '../services/communityService';
+import { useCommunity } from '../contexts/CommunityContext';
 import { useAuth } from '../contexts/AuthContext';
+import { logger } from '../lib/logger';
 
 interface PostDisplay {
     id: string;
@@ -44,82 +46,50 @@ function formatTimeAgo(dateString: string) {
 export function SungatCircle() {
     const feedRef = useRef<HTMLDivElement>(null);
     useScrollReveal();
+    const { posts: contextPosts, loading, createPost, toggleLike, getComments, addComment } = useCommunity();
     const { profile } = useAuth();
 
-    const [posts, setPosts] = useState<PostDisplay[]>([]);
-    const [loading, setLoading] = useState(true);
     const [newPostContent, setNewPostContent] = useState('');
     const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set());
     const [postComments, setPostComments] = useState<Record<string, CommunityComment[]>>({});
     const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
 
-    useEffect(() => {
-        loadPosts();
-    }, []);
-
-    const loadPosts = async () => {
-        try {
-            setLoading(true);
-            const { data, error } = await communityService.getPosts();
-            if (error) throw error;
-            if (data) {
-                const formatted: PostDisplay[] = data.map(p => ({
-                    id: p.id,
-                    author: {
-                        name: p.profiles?.full_name || 'Unknown',
-                        avatar: p.profiles?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100', // Fallback
-                        role: p.profiles?.role || 'User',
-                        verified: p.profiles?.is_verified,
-                        id: p.author_id
-                    },
-                    content: p.content,
-                    image: p.image_url || undefined,
-                    timestamp: formatTimeAgo(p.created_at),
-                    likes: p.likes_count,
-                    comments: p.comments_count,
-                    type: p.type as PostDisplay['type'],
-                    location: p.location || undefined,
-                    userHasLiked: p.user_has_liked
-                }));
-                setPosts(formatted);
-            }
-        } catch (err) {
-            console.error('Failed to load posts', err);
-        } finally {
-            setLoading(false);
-        }
-    };
+    const formattedPosts = useMemo(() => {
+        return contextPosts.map(p => ({
+            id: p.id,
+            author: {
+                name: p.profiles?.full_name || 'Unknown',
+                avatar: p.profiles?.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100', // Fallback
+                role: p.profiles?.role || 'User',
+                verified: p.profiles?.is_verified,
+                id: p.author_id
+            },
+            content: p.content,
+            image: p.image_url || undefined,
+            timestamp: formatTimeAgo(p.created_at),
+            likes: p.likes_count,
+            comments: p.comments_count,
+            type: p.type as PostDisplay['type'],
+            location: p.location || undefined,
+            userHasLiked: p.user_has_liked
+        }));
+    }, [contextPosts]);
 
     const handleCreatePost = async () => {
         if (!newPostContent.trim()) return;
         try {
-            // Defaulting type to update for now in this simple UI
-            await communityService.createPost(newPostContent, 'update');
+            await createPost(newPostContent, 'update');
             setNewPostContent('');
-            loadPosts(); // Reload to see new post
         } catch (err) {
-            console.error('Failed to create post', err);
+            logger.error('Failed to create post', err, 'SungatCircle');
         }
     };
 
-    const toggleLike = async (id: string, currentLiked: boolean) => {
-        // Optimistic update
-        setPosts(prev => prev.map(p => {
-            if (p.id === id) {
-                return {
-                    ...p,
-                    likes: currentLiked ? p.likes - 1 : p.likes + 1,
-                    userHasLiked: !currentLiked
-                };
-            }
-            return p;
-        }));
-
+    const handleToggleLike = async (id: string) => {
         try {
-            await communityService.toggleLike(id);
+            await toggleLike(id);
         } catch (err) {
-            console.error('Failed to toggle like', err);
-            // Revert on error? For now, we'll let next load fix it or ignore
+            logger.error('Failed to toggle like', err, 'SungatCircle');
         }
     };
 
@@ -136,14 +106,13 @@ export function SungatCircle() {
         });
 
         if (!isExpanded && !postComments[id]) {
-            // Load comments if opening and not loaded
             try {
-                const { data } = await communityService.getComments(id);
-                if (data) {
-                    setPostComments(prev => ({ ...prev, [id]: data as CommunityComment[] }));
+                const comments = await getComments(id);
+                if (comments) {
+                    setPostComments(prev => ({ ...prev, [id]: comments }));
                 }
             } catch (err) {
-                console.error('Failed to load comments', err);
+                logger.error('Failed to load comments', err, 'SungatCircle');
             }
         }
     };
@@ -153,20 +122,15 @@ export function SungatCircle() {
         if (!content?.trim()) return;
 
         try {
-            const { data } = await communityService.addComment(postId, content);
-            if (data) {
-                // Refresh comments
-                const { data: comments } = await communityService.getComments(postId);
-                if (comments) {
-                    setPostComments(prev => ({ ...prev, [postId]: comments as CommunityComment[] }));
-                }
-                setCommentInputs(prev => ({ ...prev, [postId]: '' }));
-
-                // Update comment count
-                setPosts(prev => prev.map(p => p.id === postId ? { ...p, comments: p.comments + 1 } : p));
+            await addComment(postId, content);
+            // Refresh comments
+            const comments = await getComments(postId);
+            if (comments) {
+                setPostComments(prev => ({ ...prev, [postId]: comments }));
             }
+            setCommentInputs(prev => ({ ...prev, [postId]: '' }));
         } catch (err) {
-            console.error('Failed to add comment', err);
+            logger.error('Failed to add comment', err, 'SungatCircle');
         }
     };
 
@@ -189,11 +153,11 @@ export function SungatCircle() {
                             placeholder="Share an update, opportunity, or showcase your work..."
                             value={newPostContent}
                             onChange={(e) => setNewPostContent(e.target.value)}
-                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-tv-green/50 focus:ring-1 focus:ring-tv-green/50 transition-all min-h-[100px] resize-none"
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all min-h-[100px] resize-none"
                         />
                         <div className="flex items-center justify-between mt-4">
                             <div className="flex gap-2 text-gray-400">
-                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors text-tv-green hover:text-white" title="Add Media">
+                                <button className="p-2 hover:bg-white/10 rounded-lg transition-colors text-brand-gold hover:text-white" title="Add Media">
                                     <ImageIcon className="w-5 h-5" />
                                 </button>
                                 <button className="p-2 hover:bg-white/10 rounded-lg transition-colors hover:text-white" title="Select time">
@@ -206,7 +170,7 @@ export function SungatCircle() {
                             <button
                                 onClick={handleCreatePost}
                                 disabled={!newPostContent.trim()}
-                                className="bg-white text-black px-6 py-2 rounded-xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-all shadow-glow-white hover:bg-tv-green hover:text-black hover:shadow-glow-tv-green disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
+                                className="bg-white text-black px-6 py-2 rounded-xl font-black uppercase tracking-widest text-xs hover:scale-105 transition-all shadow-lg hover:bg-brand-gold hover:text-white hover:shadow-xl disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
                             >
                                 Post Update
                             </button>
@@ -218,11 +182,11 @@ export function SungatCircle() {
             {/* Feed */}
             {loading ? (
                 <div className="text-center text-gray-500 py-10">Loading community updates...</div>
-            ) : posts.length === 0 ? (
+            ) : formattedPosts.length === 0 ? (
                 <div className="text-center text-gray-500 py-10">
                     <p>No posts yet. Be the first to share an update!</p>
                 </div>
-            ) : posts.map((post, index) => (
+            ) : formattedPosts.map((post, index) => (
                 <div
                     key={post.id}
                     className="card-glass p-0 rounded-3xl border-white/5 hover:border-white/20 transition-all duration-500 animate-fade-in-up group overflow-hidden"
@@ -241,7 +205,7 @@ export function SungatCircle() {
                                     <div className="flex items-center gap-2">
                                         <h3 className="font-bold text-white text-sm">{post.author.name}</h3>
                                         {post.author.verified && (
-                                            <CheckCircle className="w-3.5 h-3.5 text-tv-green fill-tv-green/10" />
+                                            <CheckCircle className="w-3.5 h-3.5 text-brand-gold fill-brand-gold/10" />
                                         )}
                                     </div>
                                     <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">{post.author.role}</p>
@@ -268,7 +232,7 @@ export function SungatCircle() {
                                 </span>
                             )}
                             {post.type === 'showcase' && (
-                                <span className="inline-block px-2 py-1 bg-tv-green/10 text-tv-green border border-tv-green/20 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-tv-green/10">
+                                <span className="inline-block px-2 py-1 bg-brand-gold/10 text-brand-gold border border-brand-gold/20 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-brand-gold/10">
                                     Showcase
                                 </span>
                             )}
@@ -286,7 +250,7 @@ export function SungatCircle() {
                         {/* Actions */}
                         <div className="flex items-center gap-6 pt-4 border-t border-white/5">
                             <button
-                                onClick={() => toggleLike(post.id, post.userHasLiked)}
+                                onClick={() => handleToggleLike(post.id)}
                                 className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-all active:scale-95 ${post.userHasLiked ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
                             >
                                 <Heart className={`w-4 h-4 ${post.userHasLiked ? 'fill-current animate-bounce-short' : ''}`} />
@@ -299,7 +263,7 @@ export function SungatCircle() {
                                 <MessageCircle className="w-4 h-4" />
                                 <span>{post.comments}</span>
                             </button>
-                            <button className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-tv-green transition-colors ml-auto">
+                            <button className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-brand-gold transition-colors ml-auto">
                                 <Share2 className="w-4 h-4" />
                                 <span>Share</span>
                             </button>
@@ -342,7 +306,7 @@ export function SungatCircle() {
                                 />
                                 <button
                                     onClick={() => handleSendComment(post.id)}
-                                    className="p-2 bg-white text-black rounded-xl hover:bg-tv-green hover:scale-105 transition-all shadow-glow-white" title="Send Comment" aria-label="Send Comment">
+                                    className="p-2 bg-white text-black rounded-xl hover:bg-brand-gold hover:text-white hover:scale-105 transition-all shadow-lg" title="Send Comment" aria-label="Send Comment">
                                     <Send className="w-4 h-4" />
                                 </button>
                             </div>

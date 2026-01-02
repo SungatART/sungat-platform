@@ -152,6 +152,7 @@ export interface Application {
 export type MainTabParamList = {
   Home: undefined;
   Explore: { tab?: "talent" | "locations" | "productions" };
+  Community: undefined;
   Opportunities: undefined;
   Messages: undefined;
   Profile: undefined;
@@ -172,6 +173,7 @@ export type RootStackParamList = {
   ProductionDetail: { id: string };
   CastingCallDetail: { id: string };
   Chat: { conversationId: string; name: string; avatar?: string };
+  Community: undefined;
   EditProfile: undefined;
   PortfolioManagement: undefined;
   IdentityVerification: undefined;
@@ -183,4 +185,5 @@ export type RootStackParamList = {
   Withdraw: { method: "easypaisa" | "jazzcash" };
   MyApplications: undefined;
   SocialConnections: undefined;
+  CreatePost: undefined;
 };

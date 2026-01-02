@@ -70,7 +70,7 @@ export default function ProductionDetailScreen({ route, navigation }: Props) {
 
           <SafeAreaView style={styles.header} edges={['top']}>
             <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-              <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.white} />
+              <Ionicons name="close" size={scale(24)} color={theme.colors.white} />
             </TouchableOpacity>
             <View style={{ width: scale(40) }} />
           </SafeAreaView>
@@ -210,10 +210,12 @@ const styles = StyleSheet.create({
   backBtn: {
     width: scale(44),
     height: scale(44),
-    borderRadius: scale(22),
+    borderRadius: theme.roundness.none,
     backgroundColor: 'rgba(255,255,255,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
   profileHeader: {
     alignItems: 'center',
@@ -227,7 +229,7 @@ const styles = StyleSheet.create({
   logo: {
     width: scale(120),
     height: scale(120),
-    borderRadius: scale(30),
+    borderRadius: theme.roundness.none,
     borderWidth: 4,
     borderColor: 'rgba(255,255,255,0.2)',
     backgroundColor: theme.colors.gray[100],
@@ -239,7 +241,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.accent.blue,
     width: scale(28),
     height: scale(28),
-    borderRadius: scale(14),
+    borderRadius: theme.roundness.none,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -260,20 +262,22 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(12),
   },
   mainContent: {
-    borderTopLeftRadius: scale(40),
-    borderTopRightRadius: scale(40),
+    borderTopWidth: 2,
+    borderTopColor: theme.colors.black,
     marginTop: verticalScale(-40),
     backgroundColor: theme.colors.white,
     paddingHorizontal: scale(25),
     paddingTop: verticalScale(35),
+    ...theme.elevation.md,
   },
   statsRow: {
     flexDirection: 'row',
     backgroundColor: theme.colors.gray[50],
-    borderRadius: scale(25),
+    borderRadius: theme.roundness.none,
     paddingVertical: verticalScale(25),
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderWidth: 2,
+    borderColor: theme.colors.black,
+    ...theme.elevation.sm,
   },
   statItem: {
     flex: 1,
@@ -306,9 +310,9 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.gray[50],
     paddingHorizontal: scale(15),
     paddingVertical: verticalScale(10),
-    borderRadius: scale(10),
-    borderWidth: 1,
-    borderColor: theme.colors.gray[100],
+    borderRadius: theme.roundness.none,
+    borderWidth: 2,
+    borderColor: 'rgba(0,0,0,0.1)',
   },
   prodScroll: {
     marginHorizontal: scale(-25),
@@ -324,12 +328,12 @@ const styles = StyleSheet.create({
     width: '100%',
     height: verticalScale(220),
     backgroundColor: theme.colors.gray[900],
-    borderRadius: scale(20),
+    borderRadius: theme.roundness.none,
     marginBottom: verticalScale(12),
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: theme.colors.gray[800],
+    borderWidth: 2,
+    borderColor: theme.colors.black,
   },
   prodTitle: {
     textAlign: 'center',

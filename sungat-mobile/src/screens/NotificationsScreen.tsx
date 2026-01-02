@@ -97,7 +97,7 @@ export default function NotificationsScreen({ navigation }: Props) {
             <SafeAreaView style={styles.container} edges={['top']}>
                 <View style={styles.header}>
                     <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-                        <Ionicons name="chevron-back" size={scale(24)} color={theme.colors.black} />
+                        <Ionicons name="close" size={scale(24)} color={theme.colors.black} />
                     </TouchableOpacity>
                     <Typography variant="h3">Notifications</Typography>
                     <TouchableOpacity onPress={loadNotifications}>
@@ -146,7 +146,14 @@ const styles = StyleSheet.create({
         borderBottomColor: theme.colors.gray[100],
     },
     backBtn: {
-        padding: scale(5),
+        width: scale(44),
+        height: scale(44),
+        borderRadius: theme.roundness.none,
+        backgroundColor: theme.colors.gray[50],
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor: theme.colors.black,
     },
     list: {
         paddingBottom: verticalScale(20),
@@ -164,10 +171,12 @@ const styles = StyleSheet.create({
     iconWrap: {
         width: scale(44),
         height: scale(44),
-        borderRadius: scale(22),
+        borderRadius: theme.roundness.none,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: scale(15),
+        borderWidth: 2,
+        borderColor: 'rgba(0,0,0,0.1)',
     },
     messageIcon: {
         backgroundColor: theme.colors.accent.greenText,

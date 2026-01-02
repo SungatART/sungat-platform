@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useToast } from '../contexts/ToastContext';
-import { Mail, ArrowLeft, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Mail, ArrowLeft, Lock, Eye, EyeOff, CheckCircle, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface ForgotPasswordProps {
     onBack: () => void;
@@ -41,43 +41,49 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
 
     if (emailSent) {
         return (
-            <div className="max-w-md mx-auto p-6">
-                <div className="text-center mb-6">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-                        <CheckCircle className="w-8 h-8 text-green-600" />
+            <div className="max-w-md mx-auto p-10 bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <Mail className="w-16 h-16 text-brand-gold" />
+                </div>
+
+                <div className="text-center mb-10 relative z-10">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-green-500/10 text-green-500 rounded-3xl mb-8 border border-green-500/20 shadow-xl">
+                        <CheckCircle className="w-10 h-10" />
                     </div>
-                    <h2 className="text-2xl font-bold mb-2">Check Your Email</h2>
-                    <p className="text-gray-600">
-                        We've sent a password reset link to <strong>{email}</strong>
+                    <h2 className="text-3xl font-bold text-white tracking-tight mb-4">Check Your Inbox</h2>
+                    <p className="text-gray-400 font-medium leading-relaxed">
+                        A security link has been dispatched to <br />
+                        <span className="text-white font-bold">{email}</span>
                     </p>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <p className="text-sm text-blue-800">
-                        <strong>Next steps:</strong>
+                <div className="bg-zinc-950/80 border border-brand-gold/20 rounded-2xl p-8 mb-10 relative z-10">
+                    <p className="text-[10px] font-bold text-brand-gold uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Next Protocols:
                     </p>
-                    <ol className="text-sm text-blue-700 mt-2 space-y-1 list-decimal list-inside">
-                        <li>Check your email inbox</li>
-                        <li>Click the reset link in the email</li>
-                        <li>Create a new password</li>
-                    </ol>
+                    <ul className="text-xs text-gray-400 space-y-4 font-medium italic">
+                        <li className="flex gap-3"><span className="text-brand-gold">01.</span> Access your email dashboard</li>
+                        <li className="flex gap-3"><span className="text-brand-gold">02.</span> Apply the unique security token</li>
+                        <li className="flex gap-3"><span className="text-brand-gold">03.</span> Define your new access key</li>
+                    </ul>
                 </div>
 
                 <button
                     onClick={onBack}
-                    className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 transition-all duration-300"
+                    className="w-full flex items-center justify-center gap-4 px-8 py-5 bg-white text-black rounded-2xl font-bold uppercase tracking-widest text-[11px] hover:bg-brand-gold hover:text-white transition-all shadow-xl active:scale-95"
                 >
                     <ArrowLeft className="w-4 h-4" />
-                    Back to Sign In
+                    Back to Terminal
                 </button>
 
-                <p className="text-xs text-gray-500 text-center mt-4">
-                    Didn't receive the email? Check your spam folder or{' '}
+                <p className="text-[10px] text-gray-600 text-center mt-8 font-bold uppercase tracking-widest italic leading-loose">
+                    Transmission failure? Check spam or <br />
                     <button
                         onClick={() => setEmailSent(false)}
-                        className="text-black underline hover:no-underline"
+                        className="text-brand-gold underline underline-offset-4 hover:text-white transition-colors"
                     >
-                        try again
+                        Retransmit Signal
                     </button>
                 </p>
             </div>
@@ -85,42 +91,46 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
     }
 
     return (
-        <div className="max-w-md mx-auto p-6">
+        <div className="max-w-md mx-auto p-12 bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Lock className="w-16 h-16 text-brand-gold" />
+            </div>
+
             <button
                 onClick={onBack}
-                className="flex items-center gap-2 text-gray-600 hover:text-black mb-6 transition-colors"
+                className="flex items-center gap-3 text-gray-500 hover:text-brand-gold mb-10 transition-all font-bold uppercase tracking-[0.2em] text-[10px] italic"
             >
                 <ArrowLeft className="w-4 h-4" />
-                Back to Sign In
+                Abort Encryption
             </button>
 
-            <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                    <Lock className="w-8 h-8 text-gray-600" />
+            <div className="text-center mb-12 relative z-10">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-brand-gold/10 text-brand-gold rounded-3xl mb-8 border border-brand-gold/20 shadow-xl">
+                    <Lock className="w-10 h-10" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Forgot Password?</h2>
-                <p className="text-gray-600">
-                    No worries! Enter your email and we'll send you a reset link.
+                <h2 className="text-3xl font-bold text-white tracking-tight mb-4">Forgot Password?</h2>
+                <p className="text-gray-400 font-medium leading-relaxed">
+                    Provide your identity email. We will orchestrate a secure credential reset.
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
+            <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
+                <div className="space-y-4">
                     <label
                         htmlFor="reset-email"
-                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                        className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1"
                     >
-                        Email Address
+                        Registry Email
                     </label>
-                    <div className="relative">
-                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <div className="relative group">
+                        <Mail className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
                         <input
                             id="reset-email"
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200"
-                            placeholder="your.email@example.com"
+                            className="w-full pl-16 pr-6 py-5 bg-zinc-950 border border-white/5 rounded-2xl text-white placeholder-gray-700 focus:bg-black focus:border-brand-gold/50 outline-none transition-all shadow-inner font-bold text-sm"
+                            placeholder="your.email@sungat.art"
                             required
                         />
                     </div>
@@ -129,18 +139,15 @@ export function ForgotPassword({ onBack }: ForgotPasswordProps) {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full px-6 py-3 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                    className="w-full px-8 py-5 bg-white text-black rounded-2xl font-bold uppercase tracking-widest text-[11px] hover:bg-brand-gold hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xl active:scale-95"
                 >
-                    {loading ? 'Sending...' : 'Send Reset Link'}
+                    {loading ? 'Transmitting...' : 'Dispatch Reset Signal'}
                 </button>
             </form>
         </div>
     );
 }
 
-/**
- * Reset Password Component - Used on the reset password page
- */
 export function ResetPassword() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -185,134 +192,138 @@ export function ResetPassword() {
 
     if (success) {
         return (
-            <div className="max-w-md mx-auto p-6 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-                    <CheckCircle className="w-8 h-8 text-green-600" />
+            <div className="max-w-md mx-auto p-12 bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-[3rem] shadow-2xl text-center relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                    <ShieldCheck className="w-16 h-16 text-green-500" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Password Reset Complete!</h2>
-                <p className="text-gray-600 mb-6">
-                    Your password has been successfully updated.
+                <div className="inline-flex items-center justify-center w-24 h-24 bg-green-500/10 text-green-500 rounded-3xl mb-10 border border-green-500/20 shadow-2xl relative z-10">
+                    <CheckCircle className="w-12 h-12" />
+                </div>
+                <h2 className="text-4xl font-bold text-white tracking-tight mb-4 relative z-10 italic">Updated!</h2>
+                <p className="text-gray-400 font-medium mb-10 relative z-10">
+                    Your security credentials have been successfully recalibrated.
                 </p>
                 <a
                     href="/"
-                    className="inline-block px-6 py-3 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 transition-all duration-300"
+                    className="inline-block w-full px-8 py-5 bg-white text-black rounded-2xl font-bold uppercase tracking-widest text-[11px] hover:bg-brand-gold hover:text-white transition-all shadow-xl active:scale-95 relative z-10"
                 >
-                    Go to Home
+                    Access Dashboard
                 </a>
             </div>
         );
     }
 
     return (
-        <div className="max-w-md mx-auto p-6">
-            <div className="text-center mb-6">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                    <Lock className="w-8 h-8 text-gray-600" />
+        <div className="max-w-md mx-auto p-12 bg-zinc-900/50 backdrop-blur-xl border border-white/5 rounded-[3rem] shadow-2xl relative overflow-hidden group">
+            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                <Lock className="w-16 h-16 text-brand-gold" />
+            </div>
+
+            <div className="text-center mb-12 relative z-10">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-brand-gold/10 text-brand-gold rounded-3xl mb-8 border border-brand-gold/20 shadow-xl">
+                    <Lock className="w-10 h-10" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2">Create New Password</h2>
-                <p className="text-gray-600">
-                    Please enter your new password below.
+                <h2 className="text-3xl font-bold text-white tracking-tight mb-4">New Access Key</h2>
+                <p className="text-gray-400 font-medium leading-relaxed">
+                    Define your updated security sequence below.
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
+            <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
+                <div className="space-y-4">
                     <label
                         htmlFor="new-password"
-                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                        className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1"
                     >
-                        New Password
+                        Encryption Sequence
                     </label>
-                    <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <div className="relative group">
+                        <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
                         <input
                             id="new-password"
                             type={showPassword ? 'text' : 'password'}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full pl-10 pr-12 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200"
-                            placeholder="Enter new password"
+                            className="w-full pl-16 pr-16 py-5 bg-zinc-950 border border-white/5 rounded-2xl text-white placeholder-gray-700 focus:bg-black focus:border-brand-gold/50 outline-none transition-all shadow-inner font-bold text-sm"
+                            placeholder="Enter new sequence"
                             required
                             minLength={6}
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
                         >
                             {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
                     </div>
 
-                    {/* Password Strength Indicator */}
+                    {/* Strength Indicator */}
                     {password && (
-                        <div className="mt-2">
-                            <div className="flex gap-1 mb-1">
+                        <div className="mt-4 px-1">
+                            <div className="flex gap-2 mb-3">
                                 {[1, 2, 3, 4].map((level) => (
                                     <div
                                         key={level}
-                                        className={`h-1 flex-1 rounded ${level <= passwordStrength.score
-                                                ? passwordStrength.color
-                                                : 'bg-gray-200'
+                                        className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${level <= passwordStrength.score
+                                            ? passwordStrength.color
+                                            : 'bg-zinc-800'
                                             }`}
                                     />
                                 ))}
                             </div>
-                            <p className={`text-xs ${passwordStrength.textColor}`}>
-                                {passwordStrength.label}
+                            <p className={`text-[10px] font-black uppercase tracking-widest italic ${passwordStrength.textColor}`}>
+                                {passwordStrength.label} Security Level
                             </p>
                         </div>
                     )}
                 </div>
 
-                <div>
+                <div className="space-y-4">
                     <label
                         htmlFor="confirm-password"
-                        className="block text-sm font-medium text-gray-700 mb-1.5"
+                        className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1"
                     >
-                        Confirm Password
+                        Validate Sequence
                     </label>
-                    <div className="relative">
-                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <div className="relative group">
+                        <Lock className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-600 group-focus-within:text-brand-gold transition-colors" />
                         <input
                             id="confirm-password"
                             type={showConfirmPassword ? 'text' : 'password'}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full pl-10 pr-12 py-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black transition-all duration-200"
-                            placeholder="Confirm new password"
+                            className="w-full pl-16 pr-16 py-5 bg-zinc-950 border border-white/5 rounded-2xl text-white placeholder-gray-700 focus:bg-black focus:border-brand-gold/50 outline-none transition-all shadow-inner font-bold text-sm"
+                            placeholder="Re-enter sequence"
                             required
                             minLength={6}
                         />
                         <button
                             type="button"
                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
                         >
                             {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
                     </div>
 
                     {confirmPassword && password !== confirmPassword && (
-                        <p className="text-xs text-red-600 mt-1">Passwords do not match</p>
+                        <p className="text-[10px] font-bold text-red-500 uppercase tracking-widest italic mt-2 ml-1">Sequence mismatch detected</p>
                     )}
                 </div>
 
                 <button
                     type="submit"
                     disabled={loading || password !== confirmPassword || password.length < 6}
-                    className="w-full px-6 py-3 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                    className="w-full px-8 py-5 bg-white text-black rounded-2xl font-bold uppercase tracking-widest text-[11px] hover:bg-brand-gold hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xl active:scale-95"
                 >
-                    {loading ? 'Updating...' : 'Update Password'}
+                    {loading ? 'Recalibrating...' : 'Update Encryption Key'}
                 </button>
             </form>
         </div>
     );
 }
 
-/**
- * Password strength calculator
- */
 function getPasswordStrength(password: string) {
     let score = 0;
 
@@ -322,9 +333,9 @@ function getPasswordStrength(password: string) {
     if (/\d/.test(password)) score++;
     if (/[^a-zA-Z\d]/.test(password)) score++;
 
-    const labels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    const labels = ['Minimum', 'Operational', 'Secure', 'Elite', 'Vanguard'];
     const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500'];
-    const textColors = ['text-red-600', 'text-orange-600', 'text-yellow-600', 'text-blue-600', 'text-green-600'];
+    const textColors = ['text-red-500', 'text-orange-500', 'text-yellow-500', 'text-blue-500', 'text-green-500'];
 
     return {
         score: Math.min(score, 4),

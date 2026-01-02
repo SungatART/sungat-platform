@@ -1,4 +1,5 @@
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 export interface Notification {
   id: string;
@@ -28,7 +29,7 @@ export const notificationService = {
       if (error) throw error;
       return data || [];
     } catch (e) {
-      console.error("Error fetching notifications:", e);
+      logger.error("Error fetching notifications", e, "notificationService");
       return [];
     }
   },
@@ -58,7 +59,7 @@ export const notificationService = {
       if (error) throw error;
       return count || 0;
     } catch (e) {
-      console.error("Error fetching unread count:", e);
+      logger.error("Error fetching unread count", e, "notificationService");
       return 0;
     }
   },

@@ -1,50 +1,50 @@
-
-
 import { useMessaging } from '../../contexts/MessagingContext';
 import { ConversationList } from './ConversationList';
 import { ChatWindow } from './ChatWindow';
 import { useAuth } from '../../contexts/AuthContext';
+import { MessageSquare, Sparkles } from 'lucide-react';
 
 export function MessagingLayout() {
     const { activeConversationId } = useMessaging();
     const { user } = useAuth();
 
-    // Mobile responsive logic
-    // If activeConversationId is set, show ChatWindow (on mobile).
-    // Otherwise show ConversationList.
-    // On desktop, show both.
-
-    // Clean up active conversation when unmounting or navigating away?
-    // Maybe not, persistence is nice.
-
     if (!user) return null;
 
     return (
-        <div className="h-[calc(100vh-64px)] bg-gray-50 flex overflow-hidden">
+        <div className="h-[calc(100vh-64px)] bg-zinc-950 flex overflow-hidden font-body">
             {/* Sidebar - Hidden on mobile if chat is open */}
             <div className={`
-        w-full md:w-80 lg:w-96 bg-white border-r border-gray-200 flex flex-col z-20
-        ${activeConversationId ? 'hidden md:flex' : 'flex'}
-      `}>
+                w-full md:w-80 lg:w-96 bg-zinc-950 border-r border-white/5 flex flex-col z-20
+                ${activeConversationId ? 'hidden md:flex' : 'flex'}
+            `}>
                 <ConversationList />
             </div>
 
             {/* Main Chat Area - Hidden on mobile if no chat open */}
             <div className={`
-        flex-1 flex flex-col bg-gray-50 relative
-        ${!activeConversationId ? 'hidden md:flex' : 'flex'}
-      `}>
+                flex-1 flex flex-col bg-zinc-950 relative
+                ${!activeConversationId ? 'hidden md:flex' : 'flex'}
+            `}>
                 {activeConversationId ? (
                     <ChatWindow />
                 ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center text-gray-400 p-8 text-center animate-fade-in">
-                        <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                            </svg>
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center animate-fade-in">
+                        <div className="relative mb-10">
+                            <div className="w-24 h-24 bg-white/5 border border-white/10 rounded-[2.5rem] flex items-center justify-center shadow-2xl relative z-10">
+                                <MessageSquare className="h-10 w-10 text-brand-gold" />
+                            </div>
+                            <div className="absolute -top-4 -right-4 w-8 h-8 bg-brand-gold/20 rounded-full blur-xl animate-pulse" />
                         </div>
-                        <h3 className="text-xl font-bold text-gray-700 mb-2">Your Messages</h3>
-                        <p className="max-w-xs mx-auto">Select a conversation to start chatting or connect with someone new.</p>
+                        <h3 className="text-3xl font-bold text-white mb-4 tracking-tight">Messenger Inbox</h3>
+                        <p className="max-w-xs mx-auto text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 italic flex items-center justify-center gap-2">
+                            <Sparkles className="w-3 h-3 text-brand-gold" />
+                            Select a conversation to begin synchronization
+                        </p>
+
+                        {/* Ambient background effect for empty state */}
+                        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
+                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-gold/10 blur-[120px] rounded-full" />
+                        </div>
                     </div>
                 )}
             </div>

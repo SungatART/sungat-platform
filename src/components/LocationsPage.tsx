@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
-import { MapPin, Star, Package, Clock, Users, Calendar } from 'lucide-react';
+import { useEffect, useState, memo } from 'react';
+import { MapPin, Star, Clock, Users, Calendar, Sparkles, X, ChevronRight, LayoutGrid, Globe } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
 import { mockLocations, mockPackages } from '../data/mockData';
+import { logger } from '../lib/logger';
+import { Spotlight } from './Spotlight';
 
 interface Location {
   id: string;
@@ -31,24 +35,14 @@ interface LocationPackage {
   available: boolean;
 }
 
-const SkeletonLocationLoader = () => (
-  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden h-96 animate-pulse">
-    <div className="h-48 bg-gray-200"></div>
-    <div className="p-6 space-y-4">
-      <div className="h-6 bg-gray-200 rounded w-3/4"></div>
-      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-      <div className="h-20 bg-gray-200 rounded"></div>
-    </div>
-  </div>
-);
-
-export function LocationsPage() {
+export const LocationsPage = memo(function LocationsPage() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [packages, setPackages] = useState<Record<string, LocationPackage[]>>({});
   const [loading, setLoading] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [selectedCity, setSelectedCity] = useState('all');
   const { user } = useAuth();
+  const { showSuccess, showError, showWarning } = useToast();
 
   const cities = ['all', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan'];
 
@@ -72,7 +66,7 @@ export function LocationsPage() {
         .order('created_at', { ascending: false });
 
       if (error) {
-        console.warn('Supabase error using mock data');
+        logger.warn('Supabase error using mock data', undefined, 'LocationsPage');
         setLocations(mockLocations);
         return;
       }
@@ -83,7 +77,7 @@ export function LocationsPage() {
         setLocations(data);
       }
     } catch (error) {
-      console.error('Error fetching locations:', error);
+      logger.error('Error fetching locations:', error, 'LocationsPage');
       setLocations(mockLocations);
     } finally {
       setLoading(false);
@@ -106,7 +100,6 @@ export function LocationsPage() {
       }
 
       if (!data || data.length === 0) {
-        // Check if we have mock packages for this mock location
         if (locationId in mockPackages) {
           setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as unknown as Record<string, LocationPackage[]>)[locationId] }));
         }
@@ -114,8 +107,7 @@ export function LocationsPage() {
         setPackages((prev) => ({ ...prev, [locationId]: data }));
       }
     } catch (error) {
-      console.error('Error fetching packages:', error);
-      // Fallback
+      logger.error('Error fetching packages:', error, 'LocationsPage');
       if (locationId in mockPackages) {
         setPackages((prev) => ({ ...prev, [locationId]: (mockPackages as unknown as Record<string, LocationPackage[]>)[locationId] }));
       }
@@ -124,15 +116,17 @@ export function LocationsPage() {
 
   const handleBooking = async (locationId: string, packageId?: string) => {
     if (!user) {
-      alert('Please sign in to book locations');
+      showWarning('Please sign in to book locations');
       return;
     }
 
     const startDate = prompt('Enter start date (YYYY-MM-DD):');
-    const endDate = prompt('Enter end date (YYYY-MM-DD):');
-    const message = prompt('Add a message (optional):');
+    if (!startDate) return;
 
-    if (!startDate || !endDate) return;
+    const endDate = prompt('Enter end date (YYYY-MM-DD):');
+    if (!endDate) return;
+
+    const message = prompt('Add a message (optional):');
 
     try {
       const { error } = await supabase.from('bookings').insert({
@@ -146,11 +140,11 @@ export function LocationsPage() {
       });
 
       if (error) throw error;
-      alert('Booking request sent successfully!');
+      showSuccess('Booking request sent successfully!');
       setSelectedLocation(null);
     } catch (error) {
-      console.error('Error creating booking:', error);
-      alert('Failed to create booking. Please try again.');
+      logger.error('Error creating booking:', error, 'LocationsPage');
+      showError('Failed to create booking. Please try again.');
     }
   };
 
@@ -158,299 +152,397 @@ export function LocationsPage() {
     ? locations
     : locations.filter(loc => loc.city === selectedCity);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30, scale: 0.95 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1] as [number, number, number, number]
+      }
+    }
+  };
+
   if (loading) {
     return (
-      <div className="flex-1 bg-white font-montserrat p-4 sm:p-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <SkeletonLocationLoader />
-          <SkeletonLocationLoader />
-          <SkeletonLocationLoader />
-          <SkeletonLocationLoader />
-          <SkeletonLocationLoader />
-          <SkeletonLocationLoader />
+      <div className="flex-1 flex items-center justify-center min-h-screen bg-transparent">
+        <div className="text-center">
+          <motion.div
+            animate={{
+              rotate: 360,
+              borderTopColor: ["#D4AF37", "#FFFFFF", "#D4AF37"]
+            }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+            className="w-16 h-16 border-4 border-white/5 border-t-brand-gold rounded-full mx-auto mb-6"
+          />
+          <p className="text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] animate-pulse">Initializing Territory Map...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 bg-white font-montserrat">
-      <div className="relative bg-black text-white py-12 sm:py-16 lg:py-20 px-4 shadow-xl overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1920"
-            alt="Locations Background"
-            className="w-full h-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black"></div>
-        </div>
-        <div className="absolute inset-0 pattern-grid-white opacity-10 z-0"></div>
+    <div className="flex-1 bg-transparent font-body text-white min-h-screen relative overflow-hidden pt-32 pb-24">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+        <div />
+      </Spotlight>
 
-        <div className="relative z-10 max-w-7xl mx-auto text-center">
-          <span className="inline-block text-xs font-bold tracking-[0.3em] text-gray-400 mb-4 uppercase">Scout & Book</span>
-          <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black mb-6 tracking-tighter">FIND LOCATIONS</h2>
-          <p className="text-gray-300 text-base sm:text-lg md:text-xl lg:text-2xl max-w-2xl mx-auto font-light leading-relaxed">
-            Discover specific shooting environments for your next production.
-          </p>
-        </div>
+      {/* Background Ornaments */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden select-none">
+        <div className="absolute top-[10%] left-[-10%] w-[50%] h-[50%] bg-brand-gold/5 blur-[120px] rounded-full" />
+        <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-zinc-900 blur-[100px] rounded-full" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:py-12 lg:py-16">
-        <div className="mb-10 flex items-center gap-2 overflow-x-auto pb-4 scrollbar-hide">
-          <div className="bg-gray-100 p-2 rounded-full mr-2">
-            <MapPin className="w-5 h-5 text-gray-600 flex-shrink-0" />
-          </div>
-          {cities.map((city) => (
-            <button
-              key={city}
-              onClick={() => setSelectedCity(city)}
-              className={`px-6 py-2 rounded-full font-semibold text-sm transition-all duration-300 whitespace-nowrap border-2 ${selectedCity === city
-                ? 'bg-black text-white border-black shadow-lg translate-y-[-1px]'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-black hover:text-black'
-                }`}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+        {/* Hero Section */}
+        <div className="mb-24 text-center md:text-left">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-8 shadow-2xl"
+          >
+            <MapPin className="w-3 h-3 text-brand-gold animate-pulse" />
+            <span className="text-gray-400 font-black uppercase tracking-[0.2em] text-[10px] italic">Premium Scenery</span>
+          </motion.div>
+
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
+            <div className="max-w-4xl">
+              <motion.h1
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                className="text-6xl md:text-8xl lg:text-[10rem] font-black mb-10 tracking-tighter leading-[0.8] uppercase"
+              >
+                Exclusive <br />
+                <span className="text-brand-gold italic">Locations</span>
+              </motion.h1>
+
+              <motion.p
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.1 }}
+                className="text-xl md:text-2xl text-gray-500 max-w-2xl font-medium leading-relaxed uppercase tracking-tight"
+              >
+                Discover prime heritage and contemporary creative spaces.
+                <span className="text-white italic"> A curated atlas of cinematic scouting.</span>
+              </motion.p>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[3rem] shadow-3xl"
             >
-              {city === 'all' ? 'All Cities' : city}
-            </button>
-          ))}
+              <div className="w-16 h-16 bg-brand-gold rounded-[1.5rem] flex items-center justify-center shadow-2xl shadow-brand-gold/20">
+                <Globe className="w-8 h-8 text-black" />
+              </div>
+              <div>
+                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-700 mb-1">TERRITORY GRID</div>
+                <div className="text-3xl font-black text-white uppercase italic tracking-tighter">{locations.length}+ Prime Sites</div>
+              </div>
+            </motion.div>
+          </div>
         </div>
 
-        {filteredLocations.length === 0 ? (
-          <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
-            <MapPin className="w-20 h-20 text-gray-300 mx-auto mb-6" />
-            <p className="text-xl text-gray-500 font-medium">No locations found in this city</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-            {filteredLocations.map((location) => (
-              <div
-                key={location.id}
-                className="group bg-white rounded-2xl shadow-sm hover:shadow-brutal hover:border-black border border-gray-100 transition-all duration-300 overflow-hidden cursor-pointer"
-                onClick={() => setSelectedLocation(location)}
+        {/* City Filter Controls */}
+        <div className="mb-20 space-y-10">
+          <div className="flex items-center gap-3 overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
+            <div className="flex items-center gap-3 px-6 py-4 bg-zinc-950/60 backdrop-blur-3xl text-gray-400 border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic">
+              <LayoutGrid className="w-4 h-4 text-brand-gold" />
+              <span>REGIONS</span>
+            </div>
+            {cities.map((city) => (
+              <button
+                key={city}
+                onClick={() => setSelectedCity(city)}
+                className={`px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] transition-all duration-700 whitespace-nowrap border italic ${selectedCity === city
+                  ? 'bg-brand-gold text-black border-brand-gold shadow-2xl shadow-brand-gold/20'
+                  : 'bg-black/40 text-gray-600 border-white/5 hover:border-brand-gold/30 hover:text-brand-gold'
+                  }`}
               >
-                <div className="aspect-video bg-gray-100 relative overflow-hidden">
-                  {location.images[0] ? (
-                    <img
-                      src={location.images[0]}
-                      alt={location.name}
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                      <MapPin className="w-24 h-24 text-gray-200" />
-                    </div>
-                  )}
-                  {location.featured && (
-                    <div className="absolute top-3 right-3 bg-black text-white px-3 py-1 rounded-full flex items-center space-x-1 text-xs font-bold shadow-lg">
-                      <Star className="w-3 h-3 fill-white" />
-                      <span>FEATURED</span>
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </div>
-                <div className="p-6">
-                  <h3 className="font-bold text-xl text-black mb-1 group-hover:underline decoration-2 underline-offset-4">
-                    {location.name}
-                  </h3>
-                  <p className="text-sm text-gray-500 font-semibold mb-3 capitalize tracking-wide">
-                    {location.location_type.replace('_', ' ')}
-                  </p>
-
-                  <div className="flex items-center space-x-2 text-sm text-gray-600 mb-4">
-                    <MapPin className="w-4 h-4" />
-                    <span>{location.city}</span>
-                  </div>
-
-                  {location.amenities.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {location.amenities.slice(0, 3).map((amenity, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-semibold rounded-full border border-gray-200"
-                        >
-                          {amenity}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  {location.daily_rate && (
-                    <div className="pt-4 border-t border-gray-100">
-                      <p className="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">Daily Rate</p>
-                      <p className="text-lg font-black text-black">
-                        PKR {location.daily_rate.toLocaleString()}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
+                {city === 'all' ? 'All Territories' : city}
+              </button>
             ))}
           </div>
-        )}
+        </div>
+
+        {/* Locations Grid */}
+        <AnimatePresence mode="wait">
+          {filteredLocations.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="text-center py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-3xl flex flex-col items-center"
+            >
+              <div className="w-24 h-24 bg-brand-gold/5 rounded-[2.5rem] flex items-center justify-center mb-10 border border-brand-gold/10">
+                <MapPin className="w-10 h-10 text-brand-gold/20" />
+              </div>
+              <h3 className="text-4xl font-black text-white mb-4 uppercase tracking-tighter italic">Grid Vacant</h3>
+              <p className="text-gray-500 font-medium uppercase text-[10px] tracking-[0.3em]">No spaces are currently indexed for this regional directive.</p>
+            </motion.div>
+          ) : (
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
+            >
+              {filteredLocations.map((location) => (
+                <motion.div
+                  key={location.id}
+                  variants={itemVariants}
+                  whileHover={{ y: -10 }}
+                  className="group bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 overflow-hidden cursor-pointer shadow-3xl relative"
+                  onClick={() => setSelectedLocation(location)}
+                >
+                  <div className="aspect-[16/10] bg-black relative overflow-hidden">
+                    {location.images[0] ? (
+                      <img
+                        src={location.images[0]}
+                        alt={location.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110 grayscale group-hover:grayscale-0 opacity-70 group-hover:opacity-100"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-zinc-900/50">
+                        <MapPin className="w-16 h-16 text-white/5" />
+                      </div>
+                    )}
+                    {location.featured && (
+                      <div className="absolute top-6 right-6 bg-brand-gold text-black px-5 py-2 rounded-full flex items-center gap-2 text-[10px] font-black shadow-2xl z-20 uppercase tracking-[0.1em] italic">
+                        <Star className="w-3.5 h-3.5 fill-black" />
+                        Premier Space
+                      </div>
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700"></div>
+                  </div>
+
+                  <div className="p-10">
+                    <div className="flex items-center gap-3 mb-4">
+                      <span className="text-[8px] font-black text-black bg-brand-gold px-2.5 py-1 rounded-lg uppercase tracking-[0.2em] italic">
+                        {location.location_type.replace('_', ' ')}
+                      </span>
+                      <div className="flex items-center gap-2 text-[10px] font-black text-gray-600 uppercase tracking-widest italic group-hover:text-gray-400">
+                        <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+                        <span>{location.city}</span>
+                      </div>
+                    </div>
+
+                    <h3 className="font-black text-3xl text-white mb-8 tracking-tighter group-hover:text-brand-gold transition-colors duration-500 uppercase truncate">
+                      {location.name}
+                    </h3>
+
+                    <div className="pt-8 border-t border-white/5 flex items-end justify-between">
+                      <div>
+                        <p className="text-[9px] font-black text-gray-700 uppercase tracking-[0.3em] mb-1 italic">Daily Rate</p>
+                        <p className="text-2xl font-black text-brand-gold italic tracking-tighter">
+                          PKR {location.daily_rate?.toLocaleString() || 'RESERVED'}
+                        </p>
+                      </div>
+                      <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-black group-hover:bg-brand-gold transition-colors duration-500 shadow-2xl">
+                        <ChevronRight className="w-6 h-6" />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {selectedLocation && (
-        <div
-          className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 transition-all"
-          onClick={() => setSelectedLocation(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden animate-scale-in"
-            onClick={(e) => e.stopPropagation()}
+      {/* Space Explorer Modal */}
+      <AnimatePresence>
+        {selectedLocation && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/95 backdrop-blur-2xl flex items-end sm:items-center justify-center z-[110] p-0 sm:p-6"
+            onClick={() => setSelectedLocation(null)}
           >
-            <div className="aspect-video bg-gray-100 relative">
-              {selectedLocation.images[0] ? (
-                <img
-                  src={selectedLocation.images[0]}
-                  alt={selectedLocation.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <MapPin className="w-32 h-32 text-gray-300" />
-                </div>
-              )}
-              <div className="absolute top-4 right-4 cursor-pointer bg-white/20 backdrop-blur-md p-2 rounded-full hover:bg-white/40 transition-colors" onClick={() => setSelectedLocation(null)}>
-                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </div>
-            </div>
-
-            <div className="p-6 sm:p-8">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-4">
-                <div>
-                  <h3 className="text-3xl font-black text-black mb-2">
-                    {selectedLocation.name}
-                  </h3>
-                  <div className="flex items-center gap-3">
-                    <div className="inline-block bg-black text-white px-3 py-1 rounded-lg text-sm font-bold uppercase tracking-wide">
-                      {selectedLocation.location_type.replace('_', ' ')}
-                    </div>
-                    <div className="flex items-center text-gray-600 font-medium">
-                      <MapPin className="w-5 h-5 mr-1" />
-                      <span>{selectedLocation.address}, {selectedLocation.city}</span>
-                    </div>
+            <motion.div
+              initial={{ y: "100%", opacity: 0, scale: 0.95 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: "100%", opacity: 0, scale: 0.95 }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="bg-zinc-950/80 backdrop-blur-3xl rounded-t-[4rem] sm:rounded-[4rem] max-w-7xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col border border-white/10 shadow-[0_100px_200px_-50px_rgba(0,0,0,1)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Cinematic Visual Area */}
+              <div className="relative h-64 sm:h-[450px] bg-black overflow-hidden flex-shrink-0">
+                {selectedLocation.images[0] ? (
+                  <motion.img
+                    initial={{ scale: 1.2, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 0.6 }}
+                    src={selectedLocation.images[0]}
+                    alt={selectedLocation.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover grayscale brightness-75"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-zinc-900/50">
+                    <MapPin className="w-32 h-32 text-white/5" />
                   </div>
-                </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
 
-                <div className="flex flex-col gap-2 md:text-right">
-                  {selectedLocation.daily_rate && (
+                <button
+                  onClick={() => setSelectedLocation(null)}
+                  className="absolute top-10 right-10 p-4 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-brand-gold hover:text-black transition-all border border-white/10 shadow-3xl z-20 group"
+                  title="Close Space Terminal"
+                  aria-label="Close space terminal"
+                >
+                  <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" />
+                </button>
+
+                <div className="absolute bottom-12 left-12 right-12">
+                  <motion.div
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
+                    <div className="flex items-center gap-4 mb-6">
+                      <div className="w-12 h-px bg-brand-gold/50" />
+                      <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.5em] italic">SITE UNIT #{selectedLocation.id.slice(0, 8)}</span>
+                    </div>
+                    <h3 className="text-5xl sm:text-8xl lg:text-9xl font-black text-white tracking-tighter uppercase leading-[0.85] mb-8 italic">
+                      {selectedLocation.name.split(' ')[0]} <br />
+                      <span className="text-brand-gold not-italic">{selectedLocation.name.split(' ').slice(1).join(' ') || ''}</span>
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-8">
+                      <span className="bg-brand-gold text-black px-6 py-2 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic shadow-2xl">
+                        {selectedLocation.location_type.replace('_', ' ')}
+                      </span>
+                      <div className="h-6 w-px bg-white/10 mx-2" />
+                      <span className="flex items-center gap-3 text-gray-500 font-black text-[10px] uppercase tracking-[0.4em] italic">
+                        <MapPin className="w-4 h-4 text-brand-gold" />
+                        {selectedLocation.address}, {selectedLocation.city}
+                      </span>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto luxury-scroll p-12 sm:p-24 space-y-24">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-20">
+                  <div className="lg:col-span-7 space-y-16">
                     <div>
-                      <p className="text-3xl font-black text-black">
-                        PKR {selectedLocation.daily_rate.toLocaleString()}
+                      <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] mb-8 italic">Directive / Profile</h4>
+                      <p className="text-2xl md:text-3xl text-gray-400 leading-tight font-black uppercase tracking-tighter italic">
+                        "{selectedLocation.description}"
                       </p>
-                      <p className="text-sm text-gray-500 font-semibold uppercase tracking-wider">Daily Rate</p>
                     </div>
-                  )}
-                  {selectedLocation.hourly_rate && (
-                    <p className="text-sm text-gray-600 font-medium">
-                      Hourly: PKR {selectedLocation.hourly_rate.toLocaleString()}
-                    </p>
-                  )}
-                </div>
-              </div>
 
-              {selectedLocation.description && (
-                <div className="mb-8">
-                  <h4 className="font-bold text-gray-900 mb-3 uppercase text-sm tracking-wider">About Location</h4>
-                  <p className="text-gray-700 leading-relaxed text-lg">{selectedLocation.description}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                {selectedLocation.amenities.length > 0 && (
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-3 uppercase text-sm tracking-wider">Amenities</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedLocation.amenities.map((amenity, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-gray-100 text-black border border-gray-200 text-sm font-semibold rounded-lg"
-                        >
-                          {amenity}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {selectedLocation.capacity && (
-                  <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <div className="flex items-center gap-4">
-                      <div className="bg-white p-3 rounded-full shadow-sm">
-                        <Users className="w-6 h-6 text-black" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-500 font-bold uppercase tracking-wide">Capacity</p>
-                        <p className="text-xl font-bold text-black">{selectedLocation.capacity} People</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {packages[selectedLocation.id] && packages[selectedLocation.id].length > 0 && (
-                <div className="mb-8">
-                  <h4 className="font-bold text-gray-900 mb-4 uppercase text-sm tracking-wider flex items-center gap-2">
-                    <Package className="w-5 h-5" />
-                    Available Packages
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {packages[selectedLocation.id].map((pkg) => (
-                      <div
-                        key={pkg.id}
-                        className="border border-gray-200 rounded-2xl p-6 hover:border-black transition-all duration-300 group"
-                      >
-                        <div className="flex justify-between items-start mb-4">
-                          <h5 className="font-bold text-lg text-black group-hover:underline decoration-2">{pkg.name}</h5>
-                          <div className="text-right">
-                            <p className="font-black text-xl">PKR {pkg.price.toLocaleString()}</p>
-                            <p className="text-xs text-gray-500 font-bold flex items-center justify-end gap-1">
-                              <Clock className="w-3 h-3" />
-                              {pkg.duration_hours}H
-                            </p>
-                          </div>
+                    <div className="grid grid-cols-2 gap-10">
+                      <div className="bg-white/5 border border-white/5 rounded-[2.5rem] p-10 group hover:bg-white/10 transition-all duration-500">
+                        <Users className="w-10 h-10 text-brand-gold mb-6 group-hover:scale-110 transition-transform" />
+                        <div className="text-4xl font-black text-white italic tracking-tighter uppercase leading-none">
+                          {selectedLocation.capacity || 'FLX'}
+                          <span className="text-[10px] font-black not-italic text-gray-600 block mt-2 uppercase tracking-widest">Max Personnel</span>
                         </div>
-
-                        {pkg.description && (
-                          <p className="text-gray-600 text-sm mb-4">{pkg.description}</p>
-                        )}
-
-                        {pkg.included_services.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-6">
-                            {pkg.included_services.map((service, idx) => (
-                              <span
-                                key={idx}
-                                className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded"
-                              >
-                                {service}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        <button
-                          onClick={() => handleBooking(selectedLocation.id, pkg.id)}
-                          className="w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2 text-sm"
-                        >
-                          <span>Select Package</span>
-                        </button>
                       </div>
-                    ))}
+                      <div className="bg-white/5 border border-white/5 rounded-[2.5rem] p-10 group hover:bg-white/10 transition-all duration-500">
+                        <Sparkles className="w-10 h-10 text-brand-gold mb-6 group-hover:scale-110 transition-transform" />
+                        <div className="text-4xl font-black text-brand-gold italic tracking-tighter uppercase leading-none">
+                          {selectedLocation.daily_rate ? `PKR ${selectedLocation.daily_rate.toLocaleString()}` : "RES"}
+                          <span className="text-[10px] font-black not-italic text-gray-700 block mt-2 uppercase tracking-widest">Daily Acquisition</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-16">
+                    <div className="space-y-8">
+                      <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Tactical Amenities</h4>
+                      <div className="flex flex-wrap gap-3">
+                        {selectedLocation.amenities.map((amenity, idx) => (
+                          <span key={idx} className="px-6 py-3 bg-white/5 text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl border border-white/5 hover:border-brand-gold/30 hover:text-white transition-all duration-500">
+                            {amenity}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {packages[selectedLocation.id] && packages[selectedLocation.id].length > 0 && (
+                      <div className="space-y-8">
+                        <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Mission Bundles</h4>
+                        <div className="space-y-6">
+                          {packages[selectedLocation.id].map((pkg) => (
+                            <div key={pkg.id} className="bg-black/40 border border-white/5 rounded-[2.5rem] p-10 hover:border-brand-gold/30 transition-all duration-500 group relative">
+                              <div className="flex justify-between items-start mb-6">
+                                <div>
+                                  <h5 className="font-black text-2xl text-white tracking-tighter uppercase group-hover:text-brand-gold transition-colors">{pkg.name}</h5>
+                                  <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest flex items-center gap-2 mt-2 italic">
+                                    <Clock className="w-3.5 h-3.5" />
+                                    {pkg.duration_hours}H Deployment
+                                  </p>
+                                </div>
+                                <p className="text-2xl font-black text-brand-gold italic tracking-tighter">PKR {pkg.price.toLocaleString()}</p>
+                              </div>
+                              <button
+                                onClick={() => handleBooking(selectedLocation.id, pkg.id)}
+                                className="w-full py-5 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-brand-gold transition-all shadow-3xl"
+                              >
+                                Acquire Bundle
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
 
-              <button
-                onClick={() => handleBooking(selectedLocation.id)}
-                className="w-full bg-black text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex items-center justify-center space-x-3 text-lg"
-              >
-                <Calendar className="w-5 h-5" />
-                <span>Book Custom Dates</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              {/* Sticky Terminal Actions */}
+              <div className="p-12 sm:p-16 bg-black/60 backdrop-blur-3xl border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-10">
+                <div className="flex items-center gap-8">
+                  <div className="w-16 h-16 rounded-[2rem] bg-zinc-900 border border-white/10 flex items-center justify-center text-white shadow-3xl">
+                    <Calendar className="w-7 h-7 text-brand-gold" />
+                  </div>
+                  <div className="flex flex-col">
+                    <p className="text-[10px] font-black text-gray-700 uppercase tracking-[0.3em] mb-1 italic">Availability Lab</p>
+                    <p className="text-3xl font-black tracking-tighter text-white uppercase italic">Interface Operational</p>
+                  </div>
+                </div>
+                <div className="flex gap-6 w-full sm:w-auto">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setSelectedLocation(null)}
+                    className="hidden sm:block px-12 py-6 bg-zinc-950 border border-white/10 rounded-2xl text-gray-500 font-black uppercase tracking-[0.3em] text-[10px] hover:text-white transition-all shadow-3xl"
+                  >
+                    Dismiss
+                  </motion.button>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => handleBooking(selectedLocation.id)}
+                    className="flex-1 sm:flex-none px-16 py-6 bg-white text-black rounded-[2rem] font-black uppercase tracking-[0.3em] text-[10px] hover:bg-brand-gold transition-all shadow-[0_20px_40px_-10px_rgba(255,255,255,0.1)] active:scale-95 flex items-center justify-center gap-4 italic"
+                  >
+                    Schedule Intelligence
+                    <ChevronRight className="w-5 h-5" />
+                  </motion.button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
-}
+});
+

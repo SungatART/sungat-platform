@@ -1,9 +1,10 @@
-import { User, LogOut, Menu, X, ChevronDown } from 'lucide-react';
+import { User, LogOut, Menu, X, ChevronDown, Shield, Activity, Zap } from 'lucide-react';
 import Logo from './Logo';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useState, useEffect, useRef } from 'react';
 import { NotificationCenter } from './NotificationCenter';
+import { motion, AnimatePresence } from 'framer-motion';
 
 interface HeaderProps {
   currentView: string;
@@ -71,18 +72,18 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
   return (
     <header
       ref={menuRef}
-      className={`fixed top-0 w-full z-50 font-montserrat transition-all duration-500 ${isScrolled
-        ? 'bg-black/60 backdrop-blur-xl border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)] py-2'
-        : 'bg-transparent border-transparent py-4'
+      className={`fixed top-0 w-full z-50 transition-all duration-700 font-display ${isScrolled
+        ? 'bg-void/60 backdrop-blur-3xl border-b border-white/5 py-4 shadow-2xl'
+        : 'bg-transparent py-8'
         }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18 md:h-20">
+      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+        <div className="flex items-center justify-between h-14 md:h-18">
           {/* Logo */}
           <div className="flex-shrink-0">
             <button
               onClick={() => onViewChange('home')}
-              className="hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
+              className="hover:scale-105 active:scale-95 transition-all focus:outline-none"
               aria-label="Go to Home"
             >
               <Logo />
@@ -90,156 +91,157 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center space-x-1">
+          <nav className="hidden lg:flex items-center gap-1 bg-white/5 px-2 py-1.5 rounded-full border border-white/5 shadow-inner">
             {navItems.map((item) => (
-              <button
+              <motion.button
                 key={item.id}
                 onClick={() => onViewChange(item.id)}
-                aria-label={`Go to ${item.label}`}
-                className={`px-3 py-2 rounded-md text-sm font-semibold transition-all duration-200 min-h-[40px] touch-manipulation ${currentView === item.id
-                  ? 'bg-white/10 text-white'
-                  : 'text-gray-100 hover:bg-white/5 hover:text-white'
-                  } focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50`}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.98 }}
+                className={`relative px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.1em] transition-all duration-500 italic ${currentView === item.id
+                  ? 'text-white'
+                  : 'text-gray-500 hover:text-white'
+                  }`}
               >
                 {item.label}
-              </button>
+                {currentView === item.id && (
+                  <motion.div
+                    layoutId="header-active-pill"
+                    className="absolute inset-0 bg-white/5 border border-white/10 rounded-full -z-10"
+                    transition={{ type: "spring", bounce: 0.1, duration: 0.8 }}
+                  />
+                )}
+                {currentView === item.id && (
+                  <motion.div
+                    layoutId="header-active-underglow"
+                    className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-[1px] bg-brand-gold blur-[1.5px]"
+                    transition={{ type: "spring", bounce: 0, duration: 1 }}
+                  />
+                )}
+              </motion.button>
             ))}
           </nav>
 
-          {/* Auth Buttons */}
-          <div className="hidden lg:flex items-center space-x-3 ml-4">
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-4">
             {user ? (
-              <div className="flex items-center space-x-4">
-                {/* Notification Center */}
-                <NotificationCenter />
-
+              <>
+                <div className="hidden sm:block">
+                  <NotificationCenter />
+                </div>
                 <div className="relative group">
-                  <button
-                    onClick={() => onViewChange('profiles')}
-                    className="flex items-center text-sm font-medium text-white hover:text-gray-200 group-hover:text-gray-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded"
-                    aria-label="User Menu"
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 hover:border-brand-gold/30 transition-all duration-500"
+                    aria-label="User menu"
                   >
-                    <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center mr-2">
-                      <User className="h-4 w-4" />
+                    <div className="w-8 h-8 rounded-xl bg-brand-gold flex items-center justify-center text-black font-black text-sm shadow-xl shadow-brand-gold/20">
+                      {profile?.full_name?.charAt(0) || user.email?.charAt(0).toUpperCase()}
                     </div>
-                    <span className="truncate max-w-[120px]">
-                      {profile?.full_name || t('nav.profile')}
+                    <span className="hidden xl:inline text-[11px] font-black text-white uppercase tracking-widest italic">
+                      {profile?.full_name?.split(' ')[0] || 'Signal'}
                     </span>
-                    <ChevronDown className="ml-1 h-4 w-4 text-gray-400 group-hover:text-gray-300 transition-transform group-hover:rotate-180" />
-                  </button>
-                  <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-gray-900 ring-1 ring-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 origin-top-right">
-                    <div className="py-1">
-                      <button
-                        onClick={() => onViewChange('dashboard')}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
-                      >
-                        {t('nav.dashboard')}
-                      </button>
+                    <ChevronDown className="w-4 h-4 text-gray-500 group-hover:text-white transition-colors" />
+                  </motion.button>
+
+                  {/* Dropdown Menu */}
+                  <div className="absolute right-0 mt-4 w-64 bg-zinc-950/90 backdrop-blur-3xl rounded-[2.5rem] shadow-[0_40px_80px_rgba(0,0,0,0.8)] border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-500 overflow-hidden transform translate-y-4 group-hover:translate-y-0">
+                    <div className="p-8 border-b border-white/5 bg-white/5 relative">
+                      <div className="absolute top-0 right-0 p-4 opacity-10">
+                        <Activity className="w-12 h-12 text-brand-gold" />
+                      </div>
+                      <p className="text-sm font-black text-white tracking-widest uppercase italic">{profile?.full_name || 'Anonymous Node'}</p>
+                      <p className="text-[10px] text-gray-500 font-bold tracking-tight mt-1 truncate">{user.email}</p>
+                    </div>
+                    <div className="p-4">
+                      {[
+                        { icon: Zap, label: 'Control Center', id: 'dashboard' },
+                        { icon: User, label: 'Identity Node', id: 'profiles' },
+                        { icon: Shield, label: 'Master Grid', id: 'admin', hidden: profile?.role !== 'admin' }
+                      ].map((action) => !action.hidden && (
+                        <button
+                          key={action.id}
+                          onClick={() => onViewChange(action.id)}
+                          className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] italic text-gray-500 hover:text-white hover:bg-white/5 transition-all group/item"
+                        >
+                          <action.icon className="w-4 h-4 group-hover/item:scale-125 transition-transform" />
+                          <span>{action.label}</span>
+                        </button>
+                      ))}
+                      <div className="h-px bg-white/5 my-3 mx-4" />
                       <button
                         onClick={signOut}
-                        className="block w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-white/5 hover:text-red-400"
+                        className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] italic text-record-red hover:bg-record-red/10 transition-all"
                       >
-                        Sign Out
+                        <LogOut className="w-4 h-4" />
+                        <span>Terminate Link</span>
                       </button>
                     </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <>
-                <button
-                  onClick={onAuthClick}
-                  className="px-4 py-2 text-white text-sm font-semibold hover:text-gray-200 transition-colors"
-                >
-                  Sign In
-                </button>
-                <button
-                  onClick={onAuthClick}
-                  className="px-6 py-2 bg-white text-black text-sm font-semibold rounded-lg hover:bg-gray-100 transition-all duration-200 shadow-sm hover:shadow-md"
-                >
-                  Sign Up
-                </button>
               </>
+            ) : (
+              <motion.button
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={onAuthClick}
+                className="px-8 py-3.5 bg-brand-gold text-black rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-2xl shadow-brand-gold/20 hover:shadow-brand-gold/40 transition-all italic"
+              >
+                Establish Link
+              </motion.button>
             )}
-          </div>
 
-          {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center">
+            {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2.5 rounded-md text-gray-300 hover:text-white hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 min-w-[44px] min-h-[44px] touch-manipulation"
-              aria-expanded={isMobileMenuOpen}
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              className="lg:hidden p-3.5 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-all"
+              aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? (
-                <X className="block h-6 w-6" aria-hidden="true" />
+                <X className="w-5 h-5 text-white" />
               ) : (
-                <Menu className="block h-6 w-6" aria-hidden="true" />
+                <Menu className="w-5 h-5 text-white" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Menu - Legacy Theme */}
-      <div
-        className={`lg:hidden transition-all duration-300 ease-in-out overflow-hidden bg-[#030305] border-t border-white/10 ${isMobileMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'
-          }`}
-      >
-        <div className="px-2 pt-2 pb-4 space-y-1 sm:px-3 max-h-[calc(100vh-5rem)] overflow-y-auto">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onViewChange(item.id)}
-              aria-label={`Go to ${item.label}`}
-              className={`block w-full px-4 py-3 text-left rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation font-medium ${currentView === item.id
-                ? 'bg-white/10 text-white border border-white/10 shadow-glow-white'
-                : 'text-gray-300 hover:bg-white/5 hover:text-white hover:translate-x-1'
-                }`}
-            >
-              {item.label}
-            </button>
-          ))}
-
-          <div className="pt-4 mt-2 border-t border-white/10">
-            {user ? (
-              <>
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, scaleY: 0 }}
+            animate={{ opacity: 1, scaleY: 1 }}
+            exit={{ opacity: 0, scaleY: 0 }}
+            className="lg:hidden bg-zinc-950/98 backdrop-blur-3xl border-b border-white/5 shadow-[0_50px_100px_rgba(0,0,0,0.9)] origin-top overflow-hidden"
+          >
+            <nav className="px-8 py-12 space-y-4">
+              {navItems.map((item) => (
                 <button
-                  onClick={() => onViewChange('profiles')}
-                  className="flex items-center w-full px-4 py-3 text-left text-gray-300 hover:bg-white/5 hover:text-white rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation group"
+                  key={item.id}
+                  onClick={() => onViewChange(item.id)}
+                  className={`w-full text-left px-8 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[0.25em] transition-all duration-500 italic ${currentView === item.id
+                    ? 'bg-brand-gold text-black shadow-2xl shadow-brand-gold/20'
+                    : 'text-gray-500 hover:text-white hover:bg-white/5'
+                    }`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-electric-blue/20 to-talent-purple/20 flex items-center justify-center mr-3 group-hover:scale-110 transition-transform border border-white/10">
-                    <User className="h-4 w-4 text-white" />
-                  </div>
-                  <span>Profile</span>
+                  {item.label}
                 </button>
-                <button
-                  onClick={signOut}
-                  className="flex items-center w-full px-4 py-3 text-left text-record-red hover:bg-record-red/10 rounded-xl transition-all duration-300 min-h-[48px] touch-manipulation mt-1"
-                >
-                  <LogOut className="h-5 w-5 mr-3" />
-                  <span>Sign Out</span>
-                </button>
-              </>
-            ) : (
-              <div className="space-y-3 px-2">
+              ))}
+              {!user && (
                 <button
                   onClick={onAuthClick}
-                  className="w-full px-4 py-3 text-center text-white border border-white/20 rounded-xl hover:bg-white/10 transition-all duration-300 min-h-[48px] touch-manipulation font-semibold backdrop-blur-sm"
+                  className="w-full px-8 py-6 bg-white/5 border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:text-black transition-all duration-500 mt-10"
                 >
-                  Sign In
+                  Establish Link
                 </button>
-                <button
-                  onClick={onAuthClick}
-                  className="w-full px-4 py-3 text-center text-black bg-white rounded-xl hover:bg-gray-200 transition-all duration-300 min-h-[48px] touch-manipulation font-bold shadow-glow-white hover:scale-[1.02]"
-                >
-                  Sign Up
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+              )}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

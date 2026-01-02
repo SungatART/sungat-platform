@@ -1,5 +1,6 @@
 import { supabase } from "../config/supabase";
 import { decode } from "base64-arraybuffer";
+import { logger } from "../utils/logger";
 
 export const uploadService = {
   /**
@@ -16,8 +17,10 @@ export const uploadService = {
     contentType: string = "image/jpeg"
   ) {
     try {
-      console.log(
-        `Starting upload to bucket: ${bucketName}, path: ${filePath}`
+      logger.debug(
+        `Starting upload to bucket: ${bucketName}, path: ${filePath}`,
+        null,
+        "uploadService"
       );
 
       // Strip base64 prefix if present (common in web/expo-image-picker)
@@ -33,19 +36,23 @@ export const uploadService = {
         });
 
       if (error) {
-        console.error("Supabase Storage Error:", error);
+        logger.error("Supabase Storage Error", error, "uploadService");
         throw error;
       }
 
-      console.log("Upload successful, fetching public URL...");
+      logger.debug(
+        "Upload successful, fetching public URL...",
+        null,
+        "uploadService"
+      );
       const {
         data: { publicUrl },
       } = supabase.storage.from(bucketName).getPublicUrl(filePath);
 
-      console.log("File public URL:", publicUrl);
+      logger.debug(`File public URL: ${publicUrl}`, null, "uploadService");
       return publicUrl;
     } catch (error) {
-      console.error("Upload service failed:", error);
+      logger.error("Upload service failed", error, "uploadService");
       throw error;
     }
   },

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from './AuthContext';
 import { Database } from '../lib/supabase';
+import { logger } from '../lib/logger';
 
 type Notification = Database['public']['Tables']['notifications']['Row'];
 
@@ -43,7 +44,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                 if (error) throw error;
                 setNotifications(data || []);
             } catch (error) {
-                console.error('Error fetching notifications:', error);
+                logger.error('Error fetching notifications:', error, 'NotificationContext');
             } finally {
                 setLoading(false);
             }
@@ -95,7 +96,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
             if (error) throw error;
         } catch (error) {
-            console.error('Error marking notification as read:', error);
+            logger.error('Error marking notification as read:', error, 'NotificationContext');
             // Revert if needed, but for read status it's usually fine to stay optimistic
         }
     };
@@ -115,7 +116,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
             if (error) throw error;
         } catch (error) {
-            console.error('Error marking all as read:', error);
+            logger.error('Error marking all as read:', error, 'NotificationContext');
         }
     };
 

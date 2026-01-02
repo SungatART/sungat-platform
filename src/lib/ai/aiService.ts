@@ -104,7 +104,15 @@ export class AIService {
   protected rateLimiter: RateLimiter;
 
   constructor() {
-    validateConfig(this.config);
+    try {
+      validateConfig(this.config);
+    } catch (error) {
+      logger.warn(
+        "AI Service config validation failed",
+        { error },
+        "AIService"
+      );
+    }
     this.cache = new SimpleCache(CACHE_CONFIG.maxSize, CACHE_CONFIG.ttl);
     this.rateLimiter = new RateLimiter(
       RATE_LIMIT_CONFIG.maxRequests,
@@ -229,7 +237,7 @@ export class AIService {
 
       // Try to parse directly
       return JSON.parse(response);
-    } catch (error) {
+    } catch {
       logger.warn(
         "Failed to parse JSON response",
         { response: response.substring(0, 100) },

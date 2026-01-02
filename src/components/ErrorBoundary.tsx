@@ -1,6 +1,7 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { logErrorToService } from '../lib/errorService';
+import { logger } from '../lib/logger';
 
 interface Props {
     children: ReactNode;
@@ -33,8 +34,8 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-        // Log error to console
-        console.error('ErrorBoundary caught an error:', error, errorInfo);
+        // Log error with structured logging
+        logger.error('ErrorBoundary caught an error', { error, errorInfo }, 'ErrorBoundary');
 
         // Call custom error handler if provided
         this.props.onError?.(error, errorInfo);
@@ -135,38 +136,6 @@ export class ErrorBoundary extends Component<Props, State> {
 /**
  * Hook-based error boundary for functional components
  */
-export function withErrorBoundary<P extends object>(
-    Component: React.ComponentType<P>,
-    fallback?: ReactNode
-) {
-    return function WithErrorBoundaryWrapper(props: P) {
-        return (
-            <ErrorBoundary fallback={fallback}>
-                <Component {...props} />
-            </ErrorBoundary>
-        );
-    };
-}
 
-/**
- * Lightweight error boundary for specific sections
- */
-export function SectionErrorBoundary({ children }: { children: ReactNode }) {
-    return (
-        <ErrorBoundary
-            fallback={
-                <div className="bg-red-50 border-2 border-red-200 rounded-lg p-6 text-center">
-                    <AlertTriangle className="w-8 h-8 text-red-600 mx-auto mb-2" />
-                    <p className="text-red-800 font-medium">
-                        This section failed to load
-                    </p>
-                    <p className="text-red-600 text-sm mt-1">
-                        Please refresh the page to try again
-                    </p>
-                </div>
-            }
-        >
-            {children}
-        </ErrorBoundary>
-    );
-}
+
+

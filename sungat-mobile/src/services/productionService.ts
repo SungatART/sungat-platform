@@ -1,4 +1,5 @@
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 export interface ProductionHouse {
   id: string;
@@ -43,9 +44,10 @@ export const productionService = {
         .limit(10);
 
       if (error || !data || data.length === 0) {
-        console.warn(
-          "Supabase fetch error or empty, using mock productions:",
-          error
+        logger.warn(
+          "Supabase fetch error or empty, using mock productions",
+          error,
+          "productionService"
         );
         return MOCK_PRODUCTIONS;
       }
@@ -63,7 +65,7 @@ export const productionService = {
         services: item.services_offered || [],
       }));
     } catch (error) {
-      console.error(error);
+      logger.error("Error fetching productions", error, "productionService");
       return MOCK_PRODUCTIONS;
     }
   },
@@ -93,7 +95,11 @@ export const productionService = {
         services: data.services_offered || [],
       };
     } catch (error) {
-      console.error(error);
+      logger.error(
+        "Error fetching production by id",
+        error,
+        "productionService"
+      );
       return null;
     }
   },

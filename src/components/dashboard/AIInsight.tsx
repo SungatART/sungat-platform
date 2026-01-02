@@ -1,74 +1,107 @@
-import React, { memo } from 'react';
-import { Zap, Sparkles, TrendingUp, Info } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { memo, useState, useEffect } from 'react';
+import { Zap, Sparkles, TrendingUp, ArrowUpRight, Activity } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { analytics } from '../../services/analyticsService';
+import { analyticsAI, AnalyticsInsight } from '../../lib/ai/analyticsAI';
+import { logger } from '../../lib/logger';
 
 interface AIInsightProps {
     userType: 'talent' | 'producer';
 }
 
-export const AIInsight: React.FC<AIInsightProps> = memo(function AIInsight({ userType }) {
+export const AIInsight: React.FC<AIInsightProps> = memo(function AIInsight() {
+    const [insight, setInsight] = useState<AnalyticsInsight | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchInsight = async () => {
+            try {
+                const data = await analytics.getUserStats();
+                if (data) {
+                    const insights = await analyticsAI.generateInsights(data);
+                    if (insights.length > 0) {
+                        setInsight(insights[0]);
+                    }
+                }
+            } catch (error) {
+                logger.error('Failed to fetch AI insight', error, 'AIInsight');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchInsight();
+    }, []);
+
     return (
         <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="card-glass p-8 rounded-3xl border-tv-green/20 relative overflow-hidden group"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-zinc-950 rounded-[2.5rem] overflow-hidden relative group shadow-2xl border border-white/10"
         >
-            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Sparkles className="w-16 h-16 text-tv-green animate-pulse" />
+            {/* Background Effects */}
+            <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black z-0" />
+            <div className="absolute top-0 right-0 p-12 opacity-5 group-hover:opacity-10 transition-opacity z-0">
+                <Sparkles className="w-32 h-32 text-brand-gold blur-sm" />
             </div>
 
-            <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-6">
-                    <motion.div
-                        whileHover={{ rotate: 15, scale: 1.1 }}
-                        className="w-10 h-10 rounded-xl bg-tv-green text-black flex items-center justify-center shadow-glow-tv-green"
-                    >
-                        <Zap className="w-6 h-6" />
-                    </motion.div>
-                    <div>
-                        <h3 className="text-xl font-display font-black text-white italic uppercase tracking-tighter">AI Pulse Insight</h3>
-                        <p className="text-[10px] font-black text-tv-green uppercase tracking-widest">Predictive Analytics Online</p>
+            <div className="relative z-10 p-10">
+                <div className="flex items-center justify-between mb-10">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 rounded-2xl bg-brand-gold/10 backdrop-blur-xl border border-brand-gold/20 flex items-center justify-center text-brand-gold shadow-[0_0_20px_rgba(212,175,55,0.2)]">
+                            <Activity className="w-7 h-7 animate-pulse" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black text-white uppercase italic tracking-tighter italic">Market <span className="text-brand-gold">Intelligence</span></h3>
+                            <p className="text-[10px] text-gray-500 font-bold uppercase tracking-[0.3em]">AI Pulse Active</p>
+                        </div>
                     </div>
                 </div>
 
-                <div className="space-y-6">
-                    <motion.div
-                        whileHover={{ x: 5 }}
-                        className="p-5 bg-white/5 rounded-2xl border border-white/10 group-hover:border-tv-green/30 transition-all"
-                    >
-                        <div className="flex items-start gap-4">
-                            <div className="mt-1">
-                                <TrendingUp className="w-5 h-5 text-tv-green" />
+                <AnimatePresence mode="wait">
+                    {loading ? (
+                        <div className="py-6 space-y-4">
+                            <div className="h-4 bg-white/5 rounded-full w-3/4 animate-pulse" />
+                            <div className="h-4 bg-white/5 rounded-full w-1/2 animate-pulse" />
+                        </div>
+                    ) : (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="space-y-8"
+                        >
+                            <div className="p-6 bg-zinc-900/50 rounded-3xl border border-white/5 hover:border-brand-gold/30 transition-all group/card">
+                                <div className="flex items-start gap-4">
+                                    <TrendingUp className="w-6 h-6 text-brand-gold shrink-0 mt-1" />
+                                    <div>
+                                        <p className="text-sm font-black text-white mb-2 uppercase italic tracking-wider">{insight?.title || 'Signal detected'}</p>
+                                        <p className="text-xs text-gray-400 leading-relaxed font-medium">
+                                            {insight?.description || 'Synchronizing with global market trends to provide personalized growth metrics.'}
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <p className="text-sm font-bold text-white mb-1 uppercase italic tracking-tight">Market Velocity Alert</p>
-                                <p className="text-xs text-gray-400 leading-relaxed font-medium">
-                                    {userType === 'producer'
-                                        ? "There is a 15% increase in talent availability for 'Drama' projects today. Recommend initiating the 'Dastaan-e-Ishq' screen tests now."
-                                        : "Your profile visibility increased by 22% in the last 24 hours. High-profile producers from 'Hum TV' are currently browsing your category."}
-                                </p>
+
+                            <div className="flex items-center gap-4">
+                                <div className="flex-1 h-1 bg-zinc-900 rounded-full overflow-hidden">
+                                    <motion.div
+                                        animate={{ x: ['-100%', '300%'] }}
+                                        transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+                                        className="h-full w-1/4 bg-brand-gold shadow-[0_0_10px_rgba(212,175,55,0.8)] opacity-50"
+                                    />
+                                </div>
+                                <div className="flex items-center gap-2 text-[9px] font-black text-gray-600 uppercase tracking-widest italic">
+                                    <Zap className="w-2.5 h-2.5 text-brand-gold" />
+                                    <span>Real-time Neural Sync</span>
+                                </div>
                             </div>
-                        </div>
-                    </motion.div>
 
-                    <div className="flex items-center gap-4">
-                        <div className="flex-1 h-[2px] bg-white/5 relative overflow-hidden">
-                            <motion.div
-                                animate={{ x: ['-100%', '200%'] }}
-                                transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                                className="absolute top-0 left-0 h-full bg-tv-green w-1/3"
-                            />
-                        </div>
-                        <div className="flex items-center gap-2 text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                            <Info className="w-3 h-3" />
-                            98% Accuracy
-                        </div>
-                    </div>
-
-                    <button className="w-full py-4 bg-white/5 border border-white/10 hover:border-tv-green hover:text-tv-green rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:bg-tv-green/5">
-                        Deep Diver Analysis
-                    </button>
-                </div>
+                            <button className="w-full py-5 bg-white text-black font-black text-[10px] uppercase tracking-[0.2em] rounded-2xl hover:bg-brand-gold hover:text-white transition-all shadow-xl active:scale-95 group/btn">
+                                Access Full Pulse <ArrowUpRight className="inline-block ml-2 w-4 h-4 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
+                            </button>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         </motion.div>
     );

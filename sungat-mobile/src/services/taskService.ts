@@ -1,4 +1,5 @@
 import { supabase } from "../config/supabase";
+import { logger } from "../utils/logger";
 
 export interface DashboardTask {
   id: string;
@@ -74,7 +75,7 @@ export const taskService = {
         })
       );
     } catch (e) {
-      console.error(e);
+      logger.error("Error fetching daily tasks", e, "taskService");
       return MOCK_TASKS;
     }
   },

@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import {
   Building2, Camera, Plus, X, Save, Image as ImageIcon,
-  Award, Briefcase, MapPin, Film
+  Award, Briefcase, MapPin, Film, Globe, Phone, Mail
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useToast } from '../contexts/ToastContext';
+import { Spotlight } from './Spotlight';
 
 interface ProductionProfile {
   id?: string;
@@ -42,6 +44,7 @@ const SPECIALIZATIONS = [
 
 export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
   const { user } = useAuth();
+  const { showSuccess, showError } = useToast();
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState<ProductionProfile>({
     company_name: '',
@@ -101,11 +104,12 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
       if (error) throw error;
 
+      showSuccess('Production profile synchronized successfully');
       onSave();
       onClose();
     } catch (error) {
       console.error('Error saving production:', error);
-      alert('Failed to save production house. Please try again.');
+      showError('Failed to synchronize production data');
     } finally {
       setLoading(false);
     }
@@ -131,7 +135,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
       if (error) {
         console.error('Upload error:', error);
-        alert(`Upload failed: ${error.message}`);
+        showError(`Upload failed: ${error.message}`);
         continue;
       }
 
@@ -144,11 +148,13 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
     if (type === 'logo' && uploadedUrls.length > 0) {
       setProfile(prev => ({ ...prev, logo_url: uploadedUrls[0] }));
+      showSuccess('Company logo updated');
     } else {
       setProfile(prev => ({
         ...prev,
         images: [...prev.images, ...uploadedUrls]
       }));
+      showSuccess(`${uploadedUrls.length} assets added to gallery`);
     }
     setImageUploadProgress(0);
     setLoading(false);
@@ -186,6 +192,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
         past_projects: [...prev.past_projects, newProject]
       }));
       setNewProject({ name: '', year: '', role: '', description: '' });
+      showSuccess('Project added to portfolio');
     }
   };
 
@@ -203,6 +210,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
         awards: [...prev.awards, newAward]
       }));
       setNewAward({ title: '', year: '', organization: '' });
+      showSuccess('Achievement noted');
     }
   };
 
@@ -214,77 +222,82 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-start justify-center overflow-y-auto font-montserrat">
+    <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] flex items-start justify-center overflow-y-auto font-body">
       <div className="w-full min-h-screen flex items-center justify-center p-2 sm:p-4 md:p-6">
-        <div className="bg-white rounded-2xl sm:rounded-3xl w-full max-w-6xl my-4 sm:my-8 animate-scale-in border-2 border-black shadow-brutal">
-          <div className="p-4 sm:p-6 md:p-8 lg:p-10 max-h-[90vh] overflow-y-auto">
+        <div className="bg-zinc-900 border border-white/5 rounded-[2.5rem] w-full max-w-6xl my-4 sm:my-8 animate-scale-in shadow-2xl relative overflow-hidden">
+          <Spotlight className="-top-40 right-0" fill="white" />
+
+          <div className="p-6 sm:p-8 md:p-10 lg:p-12 max-h-[90vh] overflow-y-auto relative z-10">
             {/* Header - Sticky */}
-            <div className="sticky top-0 bg-white z-10 pb-4 sm:pb-6 mb-4 sm:mb-6 border-b-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
+            <div className="sticky top-0 bg-zinc-900/80 backdrop-blur-md z-20 pb-6 mb-8 border-b border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-black truncate">Production House</h2>
-                  <p className="text-sm sm:text-base text-gray-600 mt-1">Showcase your capabilities and portfolio</p>
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-8 h-px bg-brand-gold/50" />
+                    <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.4em]">Substructure Setup</span>
+                  </div>
+                  <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight text-glow">Production Studio</h2>
+                  <p className="text-sm sm:text-base text-gray-500 mt-2 font-medium">Define your house's operational capabilities</p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="flex-shrink-0 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all border border-white/5"
                   aria-label="Close"
                 >
-                  <X className="w-5 h-5 sm:w-6 sm:h-6" />
+                  <X className="w-6 h-6 text-white" />
                 </button>
               </div>
             </div>
 
-            <div className="space-y-6 sm:space-y-8">
-              {/* Company Information */}
+            <div className="space-y-12 sm:space-y-16">
+              {/* Basic Information */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Building2 className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Company Information</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Building2 className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Entity Details</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Company Name *</label>
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Company Name *</label>
                     <input
                       type="text"
                       value={profile.company_name}
                       onChange={(e) => setProfile(prev => ({ ...prev, company_name: e.target.value }))}
-                      className="input-modern text-sm sm:text-base"
-                      placeholder="Your Production House Name"
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                      placeholder="e.g., Red Dot Studios"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">Established Year</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Established Year</label>
                       <input
                         type="number"
                         value={profile.established_year || ''}
                         onChange={(e) => setProfile(prev => ({ ...prev, established_year: parseInt(e.target.value) || null }))}
-                        className="input-modern text-sm sm:text-base"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
                         min="1900"
                         max={new Date().getFullYear()}
-                        placeholder="e.g., 2010"
+                        placeholder="20XX"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs sm:text-sm font-bold text-black mb-2">Team Size</label>
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Team Size</label>
                       <input
                         type="number"
                         value={profile.team_size || ''}
                         onChange={(e) => setProfile(prev => ({ ...prev, team_size: parseInt(e.target.value) || null }))}
-                        className="input-modern text-sm sm:text-base"
-                        min="1"
-                        placeholder="Number of team members"
+                        className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold focus:border-brand-gold/50 outline-none transition-all"
+                        placeholder="Number of personnel"
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-black mb-2">Company Description</label>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Corporate Narrative</label>
                     <textarea
                       value={profile.description}
                       onChange={(e) => setProfile(prev => ({ ...prev, description: e.target.value }))}
-                      className="input-modern min-h-[100px] sm:min-h-[120px] text-sm sm:text-base"
-                      placeholder="Tell us about your production house, your vision, and what sets you apart..."
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-6 text-white font-medium focus:border-brand-gold/50 outline-none transition-all min-h-[160px] leading-relaxed"
+                      placeholder="Articulate your studio's vision, philosophy, and creative trajectory..."
                     />
                   </div>
                 </div>
@@ -292,19 +305,26 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
               {/* Logo Upload */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Company Logo</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <ImageIcon className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Visual Identity</span>
                 </h3>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
-                  {profile.logo_url && (
-                    <img
-                      src={profile.logo_url}
-                      alt="Company Logo"
-                      className="w-24 h-24 sm:w-32 sm:h-32 object-contain rounded-xl border-2 border-gray-200"
-                    />
-                  )}
-                  <div className="flex-1 w-full">
+                <div className="flex flex-col sm:flex-row items-center gap-8 bg-white/5 border border-white/10 p-8 rounded-[2.5rem]">
+                  <div className="relative group">
+                    {profile.logo_url ? (
+                      <img
+                        src={profile.logo_url}
+                        alt="Company Logo"
+                        loading="lazy"
+                        className="w-32 h-32 object-contain rounded-2xl border border-white/10 bg-black/40"
+                      />
+                    ) : (
+                      <div className="w-32 h-32 rounded-2xl border border-white/10 bg-black/40 flex items-center justify-center">
+                        <Building2 className="w-12 h-12 text-white/10" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 text-center sm:text-left">
                     <input
                       type="file"
                       accept="image/*"
@@ -312,29 +332,29 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
                       className="hidden"
                       id="logo-upload"
                     />
-                    <label htmlFor="logo-upload" className="btn-secondary cursor-pointer inline-flex items-center gap-2 text-sm sm:text-base">
-                      <Camera className="w-4 h-4 sm:w-5 sm:h-5" />
-                      Upload Logo
+                    <label htmlFor="logo-upload" className="inline-flex items-center gap-3 bg-white text-black px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-brand-gold transition-all cursor-pointer">
+                      <Camera className="w-4 h-4" />
+                      Update Mark
                     </label>
-                    <p className="text-xs sm:text-sm text-gray-500 mt-2">Recommended: Square image, at least 500x500px</p>
+                    <p className="text-[10px] text-gray-500 mt-4 uppercase font-black tracking-widest">SVG, PNG, JPG (MIN 500PX SQ)</p>
                   </div>
                 </div>
               </section>
 
               {/* Services Offered */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Briefcase className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Services Offered</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Briefcase className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Service Protocols</span>
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                   {PRODUCTION_SERVICES.map(service => (
                     <button
                       key={service}
                       onClick={() => toggleService(service)}
-                      className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.services_offered.includes(service)
-                        ? 'bg-black text-white border-black shadow-brutal'
-                        : 'bg-white text-black border-gray-200 hover:border-black'
+                      className={`p-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest transition-all border ${profile.services_offered.includes(service)
+                        ? 'bg-brand-gold text-black border-brand-gold shadow-lg shadow-brand-gold/20'
+                        : 'bg-white/5 text-gray-400 border-white/5 hover:border-white/20 hover:text-white'
                         }`}
                     >
                       {service}
@@ -345,18 +365,18 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
               {/* Specializations */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Film className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Specializations</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Film className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Creative Specializations</span>
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                   {SPECIALIZATIONS.map(spec => (
                     <button
                       key={spec}
                       onClick={() => toggleSpecialization(spec)}
-                      className={`p-2 sm:p-3 rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-all border-2 ${profile.specializations.includes(spec)
-                        ? 'bg-gray-900 text-white border-gray-900 shadow-brutal'
-                        : 'bg-white text-black border-gray-200 hover:border-black'
+                      className={`p-4 rounded-2xl font-bold text-[10px] uppercase tracking-widest transition-all border ${profile.specializations.includes(spec)
+                        ? 'bg-white text-white border-white'
+                        : 'bg-white/5 text-gray-500 border-white/5 hover:border-white/20 hover:text-white'
                         }`}
                     >
                       {spec}
@@ -367,141 +387,77 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
               {/* Past Projects */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Award className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Past Projects & Portfolio</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <Award className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Portfolio Repository</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="card p-3 sm:p-4 bg-gray-50">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-3">
+                <div className="space-y-6">
+                  <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem] space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input
                         type="text"
                         value={newProject.name}
                         onChange={(e) => setNewProject(prev => ({ ...prev, name: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
+                        className="bg-black/40 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
                         placeholder="Project Name"
                       />
                       <input
                         type="text"
                         value={newProject.year}
                         onChange={(e) => setNewProject(prev => ({ ...prev, year: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="Year (e.g., 2023)"
+                        className="bg-black/40 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                        placeholder="Completion Year"
                       />
                       <input
                         type="text"
                         value={newProject.role}
                         onChange={(e) => setNewProject(prev => ({ ...prev, role: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="Your Role (e.g., Producer)"
+                        className="bg-black/40 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                        placeholder="House Role"
                       />
                       <input
                         type="text"
                         value={newProject.description}
                         onChange={(e) => setNewProject(prev => ({ ...prev, description: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="Brief Description (optional)"
+                        className="bg-black/40 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                        placeholder="System Metadata"
                       />
                     </div>
-                    <button onClick={addProject} className="btn-primary w-full text-sm sm:text-base py-2 sm:py-3">
-                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                      Add Project
+                    <button onClick={addProject} className="w-full bg-white text-black py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-brand-gold transition-all flex items-center justify-center gap-3">
+                      <Plus className="w-4 h-4" />
+                      Archive Project
                     </button>
                   </div>
-                  <div className="space-y-2 sm:space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {profile.past_projects.map((project, index) => (
-                      <div key={index} className="card p-3 sm:p-4 flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-black text-sm sm:text-base truncate">{project.name}</h4>
-                          <p className="text-xs sm:text-sm text-gray-600">{project.year} • {project.role}</p>
+                      <div key={index} className="bg-white/5 border border-white/10 p-6 rounded-2xl flex items-start justify-between gap-4 group hover:bg-white/[0.07] transition-all">
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-white text-base truncate">{project.name}</h4>
+                          <p className="text-[10px] text-brand-gold font-black uppercase tracking-widest mt-1 italic">{project.year} • {project.role}</p>
                           {project.description && (
-                            <p className="text-xs sm:text-sm text-gray-500 mt-1 line-clamp-2">{project.description}</p>
+                            <p className="text-xs text-gray-500 mt-3 line-clamp-2 leading-relaxed">{project.description}</p>
                           )}
                         </div>
                         <button
                           onClick={() => removeProject(index)}
-                          className="flex-shrink-0 p-1.5 sm:p-2 hover:bg-red-50 rounded-lg text-red-600 transition-colors"
+                          className="p-2 bg-white/5 rounded-xl text-gray-600 hover:text-record-red hover:bg-record-red/10 transition-all"
                         >
-                          <X className="w-4 h-4 sm:w-5 sm:h-5" />
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
-                    {profile.past_projects.length === 0 && (
-                      <p className="text-gray-500 text-xs sm:text-sm italic text-center py-4">No projects added yet</p>
-                    )}
-                  </div>
-                </div>
-              </section>
-
-              {/* Awards & Recognition */}
-              <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <Award className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Awards & Recognition</span>
-                </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="card p-3 sm:p-4 bg-gray-50">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mb-3">
-                      <input
-                        type="text"
-                        value={newAward.title}
-                        onChange={(e) => setNewAward(prev => ({ ...prev, title: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="Award Title"
-                      />
-                      <input
-                        type="text"
-                        value={newAward.year}
-                        onChange={(e) => setNewAward(prev => ({ ...prev, year: e.target.value }))}
-                        className="input-modern text-sm sm:text-base"
-                        placeholder="Year"
-                      />
-                      <input
-                        type="text"
-                        value={newAward.organization}
-                        onChange={(e) => setNewAward(prev => ({ ...prev, organization: e.target.value }))}
-                        className="input-modern text-sm sm:text-base sm:col-span-1"
-                        placeholder="Organization"
-                      />
-                    </div>
-                    <button onClick={addAward} className="btn-primary w-full text-sm sm:text-base py-2 sm:py-3">
-                      <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                      Add Award
-                    </button>
-                  </div>
-                  <div className="space-y-2 sm:space-y-3">
-                    {profile.awards.map((award, index) => (
-                      <div key={index} className="card p-3 sm:p-4 flex items-start justify-between gap-3 bg-gradient-to-r from-yellow-50 to-amber-50">
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-black flex items-center text-sm sm:text-base">
-                            <Award className="w-3 h-3 sm:w-4 sm:h-4 mr-2 text-yellow-600 flex-shrink-0" />
-                            <span className="truncate">{award.title}</span>
-                          </h4>
-                          <p className="text-xs sm:text-sm text-gray-600">{award.year} • {award.organization}</p>
-                        </div>
-                        <button
-                          onClick={() => removeAward(index)}
-                          className="flex-shrink-0 p-1.5 sm:p-2 hover:bg-red-50 rounded-lg text-red-600 transition-colors"
-                        >
-                          <X className="w-4 h-4 sm:w-5 sm:h-5" />
-                        </button>
-                      </div>
-                    ))}
-                    {profile.awards.length === 0 && (
-                      <p className="text-gray-500 text-xs sm:text-sm italic text-center py-4">No awards added yet</p>
-                    )}
                   </div>
                 </div>
               </section>
 
               {/* Work Gallery */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Work Gallery</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <ImageIcon className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Visual Archive</span>
                 </h3>
-                <div className="space-y-3 sm:space-y-4">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl sm:rounded-2xl p-6 sm:p-8 text-center hover:border-black transition-colors">
+                <div className="space-y-6">
+                  <div className="border border-dashed border-white/10 bg-white/5 rounded-[2.5rem] p-12 text-center hover:border-brand-gold/50 transition-all group">
                     <input
                       type="file"
                       multiple
@@ -511,34 +467,27 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
                       id="gallery-upload"
                     />
                     <label htmlFor="gallery-upload" className="cursor-pointer">
-                      <Camera className="w-10 h-10 sm:w-12 sm:h-12 mx-auto text-gray-400 mb-3 sm:mb-4" />
-                      <p className="text-gray-900 font-semibold text-sm sm:text-base">Upload project images</p>
-                      <p className="text-xs sm:text-sm text-gray-500 mt-1">Showcase your best work</p>
-                    </label>
-                    {imageUploadProgress > 0 && (
-                      <div className="mt-4">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
-                          <div
-                            className="bg-black h-2 rounded-full transition-all"
-                            style={{ width: `${imageUploadProgress}%` }}
-                          />
-                        </div>
+                      <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                        <ImageIcon className="w-8 h-8 text-gray-500" />
                       </div>
-                    )}
+                      <p className="text-white font-bold text-sm tracking-tight">Upload High-Res Assets</p>
+                      <p className="text-[10px] text-gray-600 mt-2 uppercase font-black tracking-widest">Stills, Moodboards, Behind the Scenes</p>
+                    </label>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     {profile.images.map((url, index) => (
                       <div key={index} className="relative group aspect-square">
                         <img
                           src={url}
-                          alt={`Work ${index + 1}`}
-                          className="w-full h-full object-cover rounded-lg sm:rounded-xl border-2 border-gray-200 group-hover:border-black transition-colors"
+                          alt={`Agency work ${index + 1}`}
+                          loading="lazy"
+                          className="w-full h-full object-cover rounded-2xl border border-white/10 group-hover:border-brand-gold/50 transition-all"
                         />
                         <button
                           onClick={() => removeImage(index)}
-                          className="absolute top-1 right-1 sm:top-2 sm:right-2 p-1 sm:p-1.5 bg-black text-white rounded-md sm:rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="absolute top-3 right-3 p-2 bg-black/80 text-white rounded-xl opacity-0 group-hover:opacity-100 transition-opacity border border-white/10"
                         >
-                          <X className="w-3 h-3 sm:w-4 sm:h-4" />
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
@@ -548,69 +497,82 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
 
               {/* Contact Information */}
               <section>
-                <h3 className="text-lg sm:text-xl font-black text-black mb-3 sm:mb-4 flex items-center">
-                  <MapPin className="w-4 h-4 sm:w-5 sm:h-5 mr-2 flex-shrink-0" />
-                  <span>Contact Information</span>
+                <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-3">
+                  <MapPin className="w-5 h-5 text-brand-gold" />
+                  <span className="uppercase tracking-widest text-sm">Signal Base</span>
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                  <input
-                    type="text"
-                    value={profile.city}
-                    onChange={(e) => setProfile(prev => ({ ...prev, city: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="City"
-                  />
-                  <input
-                    type="text"
-                    value={profile.address}
-                    onChange={(e) => setProfile(prev => ({ ...prev, address: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Office Address"
-                  />
-                  <input
-                    type="tel"
-                    value={profile.phone}
-                    onChange={(e) => setProfile(prev => ({ ...prev, phone: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Phone Number"
-                  />
-                  <input
-                    type="email"
-                    value={profile.email}
-                    onChange={(e) => setProfile(prev => ({ ...prev, email: e.target.value }))}
-                    className="input-modern text-sm sm:text-base"
-                    placeholder="Email Address"
-                  />
-                  <input
-                    type="url"
-                    value={profile.website}
-                    onChange={(e) => setProfile(prev => ({ ...prev, website: e.target.value }))}
-                    className="input-modern sm:col-span-2 text-sm sm:text-base"
-                    placeholder="Website URL"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">HQ City</label>
+                    <input
+                      type="text"
+                      value={profile.city}
+                      onChange={(e) => setProfile(prev => ({ ...prev, city: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="e.g., Karachi"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Office Address</label>
+                    <input
+                      type="text"
+                      value={profile.address}
+                      onChange={(e) => setProfile(prev => ({ ...prev, address: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="Studio Location"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Direct Line</label>
+                    <input
+                      type="tel"
+                      value={profile.phone}
+                      onChange={(e) => setProfile(prev => ({ ...prev, phone: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="+92 XXX XXXXXXX"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Official Email</label>
+                    <input
+                      type="email"
+                      value={profile.email}
+                      onChange={(e) => setProfile(prev => ({ ...prev, email: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="transmission@studio.com"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 space-y-2">
+                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-widest ml-1">Web Domain</label>
+                    <input
+                      type="url"
+                      value={profile.website}
+                      onChange={(e) => setProfile(prev => ({ ...prev, website: e.target.value }))}
+                      className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-bold outline-none focus:border-brand-gold/50 transition-all text-sm"
+                      placeholder="https://studio.com"
+                    />
+                  </div>
                 </div>
               </section>
             </div>
 
             {/* Actions - Sticky */}
-            <div className="sticky bottom-0 bg-white pt-4 sm:pt-6 mt-6 sm:mt-8 border-t-2 border-gray-200 -mx-4 sm:-mx-6 md:-mx-8 lg:-mx-10 px-4 sm:px-6 md:px-8 lg:px-10">
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <button
-                  onClick={onClose}
-                  className="btn-secondary flex-1 order-2 sm:order-1 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="btn-primary flex-1 flex items-center justify-center gap-2 order-1 sm:order-2 text-sm sm:text-base py-2.5 sm:py-3"
-                  disabled={loading || !profile.company_name}
-                >
-                  <Save className="w-4 h-4 sm:w-5 sm:h-5" />
-                  {loading ? 'Saving...' : 'Save Profile'}
-                </button>
-              </div>
+            <div className="sticky bottom-0 bg-zinc-900 pt-8 mt-16 border-t border-white/5 -mx-6 sm:-mx-8 md:-mx-10 lg:-mx-12 px-6 sm:px-8 md:px-10 lg:px-12 flex flex-col sm:flex-row gap-4 pb-4">
+              <button
+                onClick={onClose}
+                className="flex-1 px-8 py-5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-white hover:bg-white/5 transition-all"
+                disabled={loading}
+              >
+                Abort Sync
+              </button>
+              <button
+                onClick={handleSave}
+                className="flex-1 px-8 py-5 bg-white text-black rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-brand-gold transition-all shadow-xl shadow-white/5 flex items-center justify-center gap-3"
+                disabled={loading || !profile.company_name}
+              >
+                <Save className="w-4 h-4" />
+                {loading ? 'Synchronizing...' : 'Finalize Calibration'}
+              </button>
             </div>
           </div>
         </div>

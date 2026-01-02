@@ -24,6 +24,7 @@ import { Typography, Layout, Card } from '../components';
 import { talentService } from '../services/talentService';
 import { locationService } from '../services/locationService';
 import { productionService } from '../services/productionService';
+import { logger } from '../utils/logger';
 
 type Props = CompositeScreenProps<
     BottomTabScreenProps<MainTabParamList, 'Explore'>,
@@ -63,7 +64,7 @@ export default function ExploreScreen({ navigation, route }: Props) {
                 setData(results);
             }
         } catch (error) {
-            console.error(error);
+            logger.error("Error fetching explore data", error, "ExploreScreen");
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -302,6 +303,10 @@ export default function ExploreScreen({ navigation, route }: Props) {
                         renderItem={renderItem}
                         keyExtractor={(item) => item.id}
                         contentContainerStyle={styles.listContainer}
+                        initialNumToRender={8}
+                        maxToRenderPerBatch={10}
+                        windowSize={5}
+                        removeClippedSubviews={true}
                         showsVerticalScrollIndicator={false}
                         refreshControl={
                             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.tvGreen} />
@@ -350,12 +355,12 @@ const styles = StyleSheet.create({
     filterBtn: {
         width: scale(48),
         height: scale(48),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.05)',
         justifyContent: 'center',
         alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     tabsContainer: {
         flexDirection: 'row',
@@ -381,7 +386,7 @@ const styles = StyleSheet.create({
         width: '100%',
         height: 2,
         backgroundColor: theme.colors.tvGreen,
-        borderRadius: 1,
+        borderRadius: 0,
     },
     searchSection: {
         paddingHorizontal: scale(25),
@@ -393,9 +398,10 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(255,255,255,0.03)',
         paddingHorizontal: scale(18),
         paddingVertical: verticalScale(12),
-        borderRadius: theme.roundness.md,
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderRadius: theme.roundness.none,
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
+        ...theme.elevation.sm,
     },
     searchInput: {
         flex: 1,
@@ -414,11 +420,11 @@ const styles = StyleSheet.create({
     subFilterChip: {
         paddingHorizontal: scale(20),
         paddingVertical: verticalScale(10),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.03)',
         marginRight: scale(10),
-        borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.2)',
     },
     activeSubFilterChip: {
         backgroundColor: theme.colors.tvGreen,
@@ -447,8 +453,10 @@ const styles = StyleSheet.create({
     avatar: {
         width: scale(60),
         height: scale(60),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.1)',
     },
     verifiedBadge: {
         position: 'absolute',
@@ -461,8 +469,10 @@ const styles = StyleSheet.create({
     locationImage: {
         width: scale(60),
         height: scale(60),
-        borderRadius: theme.roundness.md,
+        borderRadius: theme.roundness.none,
         backgroundColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 2,
+        borderColor: 'rgba(255,255,255,0.1)',
     },
     cardContent: {
         flex: 1,
@@ -488,7 +498,9 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(34, 197, 94, 0.08)',
         paddingHorizontal: scale(6),
         paddingVertical: verticalScale(2),
-        borderRadius: scale(6),
+        borderRadius: theme.roundness.none,
+        borderWidth: 1,
+        borderColor: 'rgba(34, 197, 94, 0.2)',
         gap: scale(4),
     },
     ratingText: {

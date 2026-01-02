@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Spotlight } from './Spotlight';
-import { BorderBeam } from './BorderBeam';
-import { Lock, AlertCircle, CheckCircle } from 'lucide-react';
+import { Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function ResetPasswordPage() {
@@ -12,14 +11,6 @@ export function ResetPasswordPage() {
     const [success, setSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
     const { updatePassword } = useAuth();
-    // In a real router setup, we'd use useNavigate. Since we control view state manually in App.tsx, 
-    // we might need to handle navigation differently or assuming this is rendered when the URL mandates it.
-    // However, for this codebase which seems to use a hybrid of manual state and some potential url changes, 
-    // we'll stick to visual state for now, but really this component should be mounted when the URL is /reset-password.
-    // Given the current App.tsx structure, we will add a new view 'reset-password'.
-
-    // NOTE: Supabase auth listener handles the session recovery from the URL hash automatically.
-    // So when this page loads, the user is technically 'signed in' with a recovery session.
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -42,7 +33,7 @@ export function ResetPasswordPage() {
             await updatePassword(password);
             setSuccess(true);
             setTimeout(() => {
-                window.location.href = '/'; // Simple redirect to home
+                window.location.href = '/';
             }, 3000);
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Failed to update password');
@@ -52,38 +43,42 @@ export function ResetPasswordPage() {
     };
 
     return (
-        <div className="min-h-screen bg-void flex items-center justify-center p-4 relative overflow-hidden">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={600} color="rgba(59, 130, 246, 0.15)">
+        <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-6 relative overflow-hidden">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={800} color="rgba(212, 175, 55, 0.05)">
                 <div />
             </Spotlight>
 
+            <div className="fixed inset-0 pointer-events-none opacity-5">
+                <div className="absolute inset-0 pattern-dots" />
+            </div>
+
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="card-glass max-w-md w-full p-8 relative shadow-2xl overflow-hidden"
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-zinc-900/50 backdrop-blur-2xl border border-white/5 max-w-lg w-full p-12 sm:p-16 rounded-[3rem] shadow-2xl relative overflow-hidden"
             >
-                <BorderBeam size={200} duration={12} delay={0} />
+                <div className="absolute top-0 left-0 w-full h-1.5 bg-brand-gold opacity-50" />
 
                 <div className="relative z-10">
-                    <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-white/5 rounded-full border border-white/10 mb-6">
-                            <Lock className="w-8 h-8 text-electric-blue" />
+                    <div className="text-center mb-12">
+                        <div className="inline-flex items-center justify-center w-20 h-20 bg-brand-gold/10 text-brand-gold rounded-3xl mb-8 border border-brand-gold/20 shadow-xl">
+                            <Lock className="w-10 h-10" />
                         </div>
-                        <h2 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase italic">
-                            Update Password
+                        <h2 className="text-4xl font-bold text-white mb-4 tracking-tight leading-tight">
+                            Password <br /><span className="text-brand-gold italic">Security Scan</span>
                         </h2>
-                        <p className="text-gray-400 font-medium">
-                            Secure your account with a new password.
+                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em] italic">
+                            Redefining your digital authentication
                         </p>
                     </div>
 
                     <AnimatePresence mode="wait">
                         {error && (
                             <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="bg-record-red/10 border-2 border-record-red/20 text-record-red p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.95 }}
+                                className="bg-red-500/10 text-red-400 p-6 border border-red-500/20 rounded-2xl mb-10 text-sm font-semibold flex items-center gap-4 shadow-lg backdrop-blur-md"
                             >
                                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                                 {error}
@@ -91,52 +86,60 @@ export function ResetPasswordPage() {
                         )}
                         {success && (
                             <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                className="bg-tv-green/10 border-2 border-tv-green/20 text-tv-green p-4 rounded-xl mb-6 text-sm font-bold flex items-center gap-3"
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.95 }}
+                                className="bg-green-500/10 text-green-400 p-6 border border-green-500/20 rounded-2xl mb-10 text-sm font-semibold flex items-center gap-4 shadow-lg backdrop-blur-md"
                             >
-                                <CheckCircle className="w-5 h-5 flex-shrink-0" />
-                                Password updated successfully! Redirecting...
+                                <ShieldCheck className="w-6 h-6 flex-shrink-0" />
+                                Credentials updated. Accessing dashboard...
                             </motion.div>
                         )}
                     </AnimatePresence>
 
                     {!success && (
-                        <form onSubmit={handleSubmit} className="space-y-4">
-                            <div className="space-y-2">
-                                <label className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                                    New Password
+                        <form onSubmit={handleSubmit} className="space-y-10">
+                            <div className="space-y-4">
+                                <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
+                                    New Access Key
                                 </label>
-                                <input
-                                    type="password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
-                                    placeholder="••••••••"
-                                    required
-                                />
+                                <div className="relative group">
+                                    <input
+                                        type="password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        className="w-full bg-black/40 border border-white/5 rounded-2xl px-6 py-5 text-white placeholder-gray-700 focus:bg-black/60 focus:border-brand-gold/50 transition-all outline-none text-lg shadow-inner"
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                    <div className="absolute inset-0 rounded-2xl border border-brand-gold opacity-0 group-focus-within:opacity-20 pointer-events-none transition-opacity" />
+                                </div>
                             </div>
-                            <div className="space-y-2">
-                                <label className="block text-xs font-black text-gray-400 uppercase tracking-widest">
-                                    Confirm New Password
+
+                            <div className="space-y-4">
+                                <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-widest ml-1">
+                                    Confirm Credentials
                                 </label>
-                                <input
-                                    type="password"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-600 focus:bg-white/10 focus:border-electric-blue/50 focus:ring-1 focus:ring-electric-blue/50 transition-all outline-none font-medium"
-                                    placeholder="••••••••"
-                                    required
-                                />
+                                <div className="relative group">
+                                    <input
+                                        type="password"
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="w-full bg-black/40 border border-white/5 rounded-2xl px-6 py-5 text-white placeholder-gray-700 focus:bg-black/60 focus:border-brand-gold/50 transition-all outline-none text-lg shadow-inner"
+                                        placeholder="••••••••"
+                                        required
+                                    />
+                                    <div className="absolute inset-0 rounded-2xl border border-brand-gold opacity-0 group-focus-within:opacity-20 pointer-events-none transition-opacity" />
+                                </div>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-white text-black py-4 px-6 rounded-xl font-black uppercase tracking-widest hover:bg-gray-200 disabled:opacity-50 transition-all mt-4"
+                                className="w-full bg-white text-black py-6 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-brand-gold hover:text-white disabled:opacity-50 transition-all mt-4 shadow-2xl active:scale-95 border-none relative overflow-hidden group"
                             >
-                                {loading ? 'Updating...' : 'Set New Password'}
+                                <div className="absolute inset-0 bg-brand-gold transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+                                <span className="relative z-10">{loading ? 'Processing Scopes...' : 'Apply Security Update'}</span>
                             </button>
                         </form>
                     )}

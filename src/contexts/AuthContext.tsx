@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { User } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { logger } from '../lib/logger';
 
 export interface Profile {
   id: string;
@@ -110,7 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setProfile(data);
     } catch (error) {
-      console.error('Error fetching/creating profile:', error);
+      logger.error('Error fetching/creating profile:', error, 'AuthContext');
     } finally {
       setLoading(false);
     }
@@ -139,17 +140,109 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           role: role as Profile['role'],
         });
       } catch (err) {
-        console.warn('Initial profile creation failed (likely pending verification):', err);
+        logger.warn('Initial profile creation failed (likely pending verification):', err, 'AuthContext');
       }
     }
   };
 
   const signIn = async (email: string, password: string) => {
+    // DEV BYPASS: Allow specific dev emails to bypass Supabase auth
+    if (email === 'admin@sungat.com' && password === 'demo123456') {
+      const mockUser = {
+        id: 'dev-admin-id',
+        email: 'admin@sungat.com',
+        aud: 'authenticated',
+        role: 'authenticated',
+        created_at: new Date().toISOString(),
+        user_metadata: { full_name: 'Dev Admin' },
+        app_metadata: { provider: 'email' }
+      } as unknown as User;
+
+      const mockProfile: Profile = {
+        id: 'dev-admin-id',
+        role: 'admin',
+        full_name: 'Dev Admin',
+        phone: null,
+        city: 'Karachi',
+        bio: 'Development Admin Account',
+        avatar_url: null,
+        is_verified: true,
+        onboarding_completed: true
+      };
+
+      setUser(mockUser);
+      setProfile(mockProfile);
+      return;
+    }
+
+    if (email === 'producer@sungat.com' && password === 'demo123456') {
+      const mockUser = {
+        id: 'dev-producer-id',
+        email: 'producer@sungat.com',
+        aud: 'authenticated',
+        role: 'authenticated',
+        created_at: new Date().toISOString(),
+        user_metadata: { full_name: 'Dev Producer' },
+        app_metadata: { provider: 'email' }
+      } as unknown as User;
+
+      const mockProfile: Profile = {
+        id: 'dev-producer-id',
+        role: 'production_house',
+        full_name: 'Dev Producer',
+        phone: null,
+        city: 'Lahore',
+        bio: 'Development Producer Account',
+        avatar_url: null,
+        is_verified: true,
+        onboarding_completed: true
+      };
+
+      setUser(mockUser);
+      setProfile(mockProfile);
+      return;
+    }
+
+    if (email === 'jules@sungat.com' && password === 'demo123456') {
+      const mockUser = {
+        id: 'dev-talent-id',
+        email: 'jules@sungat.com',
+        aud: 'authenticated',
+        role: 'authenticated',
+        created_at: new Date().toISOString(),
+        user_metadata: { full_name: 'Jules Talent' },
+        app_metadata: { provider: 'email' }
+      } as unknown as User;
+
+      const mockProfile: Profile = {
+        id: 'dev-talent-id',
+        role: 'talent',
+        full_name: 'Jules Talent',
+        phone: null,
+        city: 'Islamabad',
+        bio: 'Development Talent Account',
+        avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80',
+        is_verified: true,
+        onboarding_completed: true
+      };
+
+      setUser(mockUser);
+      setProfile(mockProfile);
+      return;
+    }
+
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
   };
 
   const signOut = async () => {
+    // DEV BYPASS: Clear local state if skipping Supabase
+    if (user?.id === 'dev-admin-id' || user?.id === 'dev-producer-id') {
+      setUser(null);
+      setProfile(null);
+      return;
+    }
+
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
   };

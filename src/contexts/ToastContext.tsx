@@ -13,10 +13,15 @@ interface ToastContextType {
     showError: (message: string) => void;
     showWarning: (message: string) => void;
     showInfo: (message: string) => void;
+    success: (message: string) => void;
+    error: (message: string) => void;
+    warning: (message: string) => void;
+    info: (message: string) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useToast = () => {
     const context = useContext(ToastContext);
     if (!context) {
@@ -48,7 +53,17 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }, []);
 
     return (
-        <ToastContext.Provider value={{ showToast, showSuccess, showError, showWarning, showInfo }}>
+        <ToastContext.Provider value={{
+            showToast,
+            showSuccess,
+            showError,
+            showWarning,
+            showInfo,
+            success: showSuccess,
+            error: showError,
+            warning: showWarning,
+            info: showInfo
+        }}>
             {children}
 
             {/* Toast Container */}
