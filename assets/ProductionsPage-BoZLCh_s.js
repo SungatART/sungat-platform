@@ -1,4 +1,4 @@
-import{j as e,m as r,J as o,a5 as j,Q as x,n as p,p as m,A as v,X as w,G as N,a7 as k,P}from"./ui-76r0d_my.js";import{r as i}from"./vendor-BGhqdYZY.js";import{s as _,l as h,e as c,a as z}from"./index-C8f9-oWV.js";import"./supabase-DDRcjJno.js";const A=i.memo(function(){const[d,l]=i.useState([]),[g,b]=i.useState(!0),[a,n]=i.useState(null);i.useEffect(()=>{u()},[]);const u=async()=>{try{const{data:t,error:s}=await _.from("production_houses").select(`
+import{j as e,m as r,J as o,a5 as j,Q as x,n as p,p as m,A as v,X as w,G as N,a7 as k,P}from"./ui-76r0d_my.js";import{r as i}from"./vendor-BGhqdYZY.js";import{s as _,l as h,e as c,a as z}from"./index-DKAEPT2f.js";import"./supabase-DDRcjJno.js";const A=i.memo(function(){const[d,l]=i.useState([]),[g,b]=i.useState(!0),[a,n]=i.useState(null);i.useEffect(()=>{u()},[]);const u=async()=>{try{const{data:t,error:s}=await _.from("production_houses").select(`
           *,
           profiles (
             city,
