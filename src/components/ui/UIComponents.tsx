@@ -37,7 +37,8 @@ export const Button: React.FC<ButtonProps> = ({
         lg: 'px-10 py-4.5 text-sm font-black uppercase tracking-widest'
     };
 
-    const { onDrag, ...motionProps } = props as any;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+    const { onDrag: _onDrag, ...motionProps } = props as any;
 
     return (
         <motion.button

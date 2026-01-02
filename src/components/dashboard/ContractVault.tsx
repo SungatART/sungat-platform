@@ -29,7 +29,7 @@ interface ContractVaultProps {
 }
 
 export function ContractVault({ contracts, userType, onRefresh }: ContractVaultProps) {
-    const [vaultView, setVaultView] = useState(true); // Permanent dark vault view
+    // const [vaultView, setVaultView] = useState(true); // Permanent dark vault view (Unused)
     const [selectedContract, setSelectedContract] = useState<Contract | null>(null);
     const { showSuccess, showError } = useToast();
 

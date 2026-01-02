@@ -6,9 +6,26 @@ import { analyticsAI, AnalyticsInsight } from '../../lib/ai/analyticsAI';
 import { Spotlight } from '../Spotlight';
 import { logger } from '../../lib/logger';
 
+import { LucideIcon } from 'lucide-react';
+
+interface Stats {
+    totalViews: number;
+    searches: number;
+    engagements: number;
+    [key: string]: number;
+}
+
+interface MetricCardProps {
+    label: string;
+    value: number | string;
+    icon: LucideIcon;
+    detail: string;
+    color: string;
+}
+
 export function PulseAnalytics() {
     const [loading, setLoading] = useState(true);
-    const [stats, setStats] = useState<any>(null);
+    const [stats, setStats] = useState<Stats | null>(null);
     const [insights, setInsights] = useState<AnalyticsInsight[]>([]);
     const [isSyncing, setIsSyncing] = useState(false);
 
@@ -18,7 +35,7 @@ export function PulseAnalytics() {
 
         try {
             const data = await analytics.getUserStats();
-            setStats(data);
+            setStats(data as Stats);
 
             if (data) {
                 const aiInsights = await analyticsAI.generateInsights(data);
@@ -159,7 +176,7 @@ export function PulseAnalytics() {
     );
 }
 
-function MetricCard({ label, value, icon: Icon, detail, color }: any) {
+function MetricCard({ label, value, icon: Icon, detail, color }: MetricCardProps) {
     return (
         <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 p-8 rounded-[2.5rem] group hover:border-brand-gold/30 transition-all duration-500 relative overflow-hidden">
             <div className="relative z-10">

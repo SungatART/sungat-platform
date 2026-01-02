@@ -90,6 +90,7 @@ export function getCategoryGradient(category: CategoryType): string {
 /**
  * Utility function to get category-specific text color classes
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function getCategoryTextClass(_category: CategoryType): string {
     // For Sungat's premium theme, we primarily use brand-gold for all active category highlights
     return "text-brand-gold";

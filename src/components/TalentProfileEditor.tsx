@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 import { ProfileBuilderWizard } from './ProfileBuilderWizard';
 import { PortfolioMediaCenter } from './PortfolioMediaCenter';
 import {
-  User, Plus, X, Save,
-  Award, Briefcase, Languages, Globe, Sparkles, Shield, Play, Wand2
+  User, X, Save,
+  Award, Briefcase, Sparkles, Shield, Play, Wand2
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -46,9 +46,9 @@ const COMMON_SKILLS = [
   'Guitar', 'Piano', 'Drums', 'Vocals', 'Music Production'
 ];
 
-const COMMON_LANGUAGES = [
-  'Urdu', 'English', 'Punjabi', 'Sindhi', 'Pashto', 'Balochi', 'Hindi'
-];
+// const COMMON_LANGUAGES = [
+//   'Urdu', 'English', 'Punjabi', 'Sindhi', 'Pashto', 'Balochi', 'Hindi'
+// ];
 
 export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; onSave: () => void }) {
   const { user } = useAuth();
@@ -69,7 +69,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     social_links: {}
   });
   const [newSkill, setNewSkill] = useState('');
-  const [newLanguage, setNewLanguage] = useState('');
+  // const [newLanguage, setNewLanguage] = useState(''); // Unused
   const [newVideoLink, setNewVideoLink] = useState('');
   const [isEnhancing, setIsEnhancing] = useState(false);
   const { showSuccess, showError } = useToast();
@@ -180,6 +180,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
     }));
   };
 
+  /* Unused language functions
   const addLanguage = () => {
     if (newLanguage && !profile.languages.includes(newLanguage)) {
       setProfile((prev: TalentProfile) => ({
@@ -196,6 +197,7 @@ export function TalentProfileEditor({ onClose, onSave }: { onClose: () => void; 
       languages: prev.languages.filter((l: string) => l !== lang)
     }));
   };
+  */
 
   const handleAIEnhance = async () => {
     setIsEnhancing(true);

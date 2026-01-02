@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   Building2, Camera, Plus, X, Save, Image as ImageIcon,
-  Award, Briefcase, MapPin, Film, Globe, Phone, Mail
+  Award, Briefcase, MapPin, Film
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -65,8 +65,8 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
     verified: false
   });
   const [newProject, setNewProject] = useState({ name: '', year: '', role: '', description: '' });
-  const [newAward, setNewAward] = useState({ title: '', year: '', organization: '' });
-  const [imageUploadProgress, setImageUploadProgress] = useState(0);
+  // const [newAward, setNewAward] = useState({ title: '', year: '', organization: '' }); // Unused
+  // const [imageUploadProgress, setImageUploadProgress] = useState(0); // Unused
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -127,7 +127,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
       const fileExt = file.name.split('.').pop();
       const fileName = `productions/${user.id}/${type}/${Math.random()}.${fileExt}`;
 
-      setImageUploadProgress(((i + 1) / files.length) * 100);
+      // setImageUploadProgress(((i + 1) / files.length) * 100);
 
       const { error } = await supabase.storage
         .from('productions')
@@ -156,7 +156,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
       }));
       showSuccess(`${uploadedUrls.length} assets added to gallery`);
     }
-    setImageUploadProgress(0);
+    // setImageUploadProgress(0);
     setLoading(false);
   };
 
@@ -203,6 +203,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
     }));
   };
 
+  /* Unused award functions
   const addAward = () => {
     if (newAward.title && newAward.year && newAward.organization) {
       setProfile(prev => ({
@@ -220,6 +221,7 @@ export function ProductionProfileEditor({ onClose, onSave }: { onClose: () => vo
       awards: prev.awards.filter((_, i) => i !== index)
     }));
   };
+  */
 
   return (
     <div className="fixed inset-0 bg-black/95 backdrop-blur-md z-[60] flex items-start justify-center overflow-y-auto font-body">

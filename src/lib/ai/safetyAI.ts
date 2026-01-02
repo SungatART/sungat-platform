@@ -83,13 +83,21 @@ export class SafetyAIService extends AIService {
         temperature: 0,
         maxTokens: 150,
       });
-      const parsed = this.parseJSON(result) as any;
+
+      interface ScreeningResult {
+        safe: boolean;
+        score: number;
+        flaggedWords: string[];
+      }
+
+      const parsed = this.parseJSON(result) as unknown as ScreeningResult;
       return {
         safe: parsed?.safe ?? true,
         score: parsed?.score ?? 0,
         flaggedWords: parsed?.flaggedWords ?? [],
       };
-    } catch (error) {
+    } catch {
+      // Silent fail safe default
       return { safe: true, score: 0, flaggedWords: [] };
     }
   }

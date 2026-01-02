@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { Flame, Trophy, Award, Zap } from 'lucide-react';
+import { Flame, Trophy } from 'lucide-react';
 import { BorderBeam } from '../BorderBeam';
 import { motion } from 'framer-motion';
 
@@ -15,7 +15,7 @@ interface ConsistencyEngineProps {
 
 export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = memo(function ConsistencyEngine({ streak, compact = false }) {
     return (
-        <div className="bg-zinc-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/5 shadow-2xl overflow-hidden relative group p-8 sm:p-10 transition-all duration-700 hover:border-brand-gold/30">
+        <div className={`bg-zinc-900/40 backdrop-blur-xl rounded-[2.5rem] border border-white/5 shadow-2xl overflow-hidden relative group transition-all duration-700 hover:border-brand-gold/30 ${compact ? 'p-6' : 'p-8 sm:p-10'}`}>
             <BorderBeam size={200} duration={8} colorFrom="#D4AF37" colorTo="#EAB308" delay={2} />
 
             {/* Background Glow */}
@@ -40,7 +40,7 @@ export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = memo(function
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="bg-zinc-950/50 p-6 rounded-3xl border border-white/5 shadow-inner">
                         <p className="text-[9px] font-black text-gray-600 uppercase tracking-[0.2em] mb-3 italic">Current Momentum</p>
                         <div className="flex items-baseline gap-2">

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, memo } from 'react';
-import { Share2, Eye, MapPin } from 'lucide-react';
+import { Share2, Eye } from 'lucide-react';
 import { GridLayout, MasonryLayout, CarouselLayout, MagazineLayout, LayoutSelector } from './PortfolioLayouts';
 import { ImageGallery } from './ImageGallery';
 import { logger } from '../lib/logger';
@@ -36,7 +36,7 @@ interface PortfolioShowcaseProps {
 export const PortfolioShowcase = memo(function PortfolioShowcase({
     images,
     layout = 'grid',
-    theme = { style: 'dark' }, // Default to dark for premium look
+    // theme = { style: 'dark' }, // Unused
     coverImage,
     talentName,
     talentCategory,

@@ -22,7 +22,7 @@ export const calendarService = {
       if (tasksError) throw tasksError;
 
       // 2. Fetch from bookings (as either talent or client)
-      const { data: bookings, error: bookingsError } = await supabase
+      const { data: rawBookings, error: bookingsError } = await supabase
         .from("bookings")
         .select(
           `
@@ -34,6 +34,14 @@ export const calendarService = {
         .or(`client_id.eq.${userId},talent_id.eq.${userId}`);
 
       if (bookingsError) throw bookingsError;
+
+      // Type the joined response
+      type JoinedBooking = (typeof rawBookings)[0] & {
+        talent: { profiles: { full_name: string } } | null;
+        client: { profiles: { full_name: string } } | null;
+      };
+
+      const bookings = rawBookings as unknown as JoinedBooking[];
 
       // 3. Map and Merge
       const mappedTasks: CalendarEvent[] = (tasks || []).map((t) => ({
@@ -48,25 +56,35 @@ export const calendarService = {
         status: t.completed ? "confirmed" : "pending",
       }));
 
-      const mappedBookings: CalendarEvent[] = (bookings || []).map((b) => ({
-        id: b.id,
-        title: `Booking: ${b.notes || "Production"}`,
-        date: new Date(b.start_date),
-        startTime: this.formatTime(new Date(b.start_date)),
-        endTime: this.formatTime(new Date(b.end_date)),
-        type: b.talent_id ? "shoot" : "meeting",
-        status:
-          b.status === "confirmed"
-            ? "confirmed"
-            : b.status === "pending"
-            ? "pending"
-            : "cancelled",
-        location: "Studio", // Default
-        participants: [
-          (b as any).talent?.profiles?.full_name,
-          (b as any).client?.profiles?.full_name,
-        ].filter(Boolean),
-      }));
+      const mappedBookings: CalendarEvent[] = bookings.map((b) => {
+        // Safe access helper
+        const getFullName = (
+          relation: {
+            profiles: { full_name: string } | { full_name: string }[] | null;
+          } | null
+        ) =>
+          // @ts-expect-error - Supabase join types are complex
+          relation?.profiles?.full_name || relation?.profiles?.[0]?.full_name;
+
+        return {
+          id: b.id,
+          title: `Booking: ${b.notes || "Production"}`,
+          date: new Date(b.start_date),
+          startTime: this.formatTime(new Date(b.start_date)),
+          endTime: this.formatTime(new Date(b.end_date)),
+          type: b.talent_id ? "shoot" : "meeting",
+          status:
+            b.status === "confirmed"
+              ? "confirmed"
+              : b.status === "pending"
+              ? "pending"
+              : "cancelled",
+          location: "Studio", // Default
+          participants: [getFullName(b.talent), getFullName(b.client)].filter(
+            Boolean
+          ) as string[],
+        };
+      });
 
       return [...mappedTasks, ...mappedBookings].sort(
         (a, b) => a.date.getTime() - b.date.getTime()
@@ -141,7 +159,9 @@ export const calendarService = {
     event: Partial<CalendarEvent>
   ): Promise<boolean> {
     try {
-      const updates: any = {};
+      // Build updates object for database
+      const updates: Record<string, string | number> = {};
+
       if (event.title) updates.title = event.title;
       if (event.date && event.startTime) {
         const dueTime = new Date(event.date);
@@ -150,9 +170,10 @@ export const calendarService = {
         updates.due_time = dueTime.toISOString();
         updates.time_sort_key = dueTime.getTime();
       }
-      if (event.type)
+      if (event.type) {
         updates.task_type =
           event.type === "availability" ? "meeting" : event.type;
+      }
 
       const { error } = await supabase
         .from("agency_tasks")

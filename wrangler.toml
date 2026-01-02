@@ -4,13 +4,13 @@ compatibility_date = "2024-01-01"
 
 # KV Namespaces for rate limiting and logging
 # Run `wrangler kv:namespace create "RATE_LIMIT_KV"` and `wrangler kv:namespace create "SECURITY_LOGS_KV"` to get IDs
-[[kv_namespaces]]
-binding = "RATE_LIMIT_KV"
-id = "YOUR_KV_NAMESPACE_ID_1"
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "YOUR_KV_NAMESPACE_ID_1"
 
-[[kv_namespaces]]
-binding = "SECURITY_LOGS_KV"
-id = "YOUR_KV_NAMESPACE_ID_2"
+# [[kv_namespaces]]
+# binding = "SECURITY_LOGS_KV"
+# id = "YOUR_KV_NAMESPACE_ID_2"
 
 # Routes - Update with your actual domain
 routes = [

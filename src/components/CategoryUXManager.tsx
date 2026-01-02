@@ -10,13 +10,12 @@ export type CategoryType = 'talent' | 'location' | 'production';
 interface CategoryUXManagerProps {
     currentCategory: string | null;
     onCategorySelect: (category: string) => void;
-    profile: any;
+    // profile prop removed as it was unused and 'any' typed
 }
 
 export const CategoryUXManager: React.FC<CategoryUXManagerProps> = ({
     currentCategory,
-    onCategorySelect,
-    profile: _profile
+    onCategorySelect
 }) => {
     const [isSelecting, setIsSelecting] = useState(!currentCategory);
 

@@ -13,6 +13,7 @@ export class AnalyticsAIService extends AIService {
   /**
    * Generate personalized insights based on user activity data.
    */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   async generateInsights(activityData: any): Promise<AnalyticsInsight[]> {
     const prompt = `
             You are a Data Scientist for the Sungat platform. Analyze this user activity and provide 3-4 professional insights.

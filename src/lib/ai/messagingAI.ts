@@ -78,9 +78,7 @@ export class MessagingAIService extends AIService {
   /**
    * Analyze the sentiment and tone of a conversation snippet.
    */
-  async analyzeTone(
-    content: string
-  ): Promise<{
+  async analyzeTone(content: string): Promise<{
     tone: string;
     sentiment: "positive" | "neutral" | "urgent" | "professional";
   }> {
@@ -101,9 +99,11 @@ export class MessagingAIService extends AIService {
 
       const parsed = this.parseJSON(result);
       if (parsed && typeof parsed === "object") {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const p = parsed as any;
         return {
-          tone: (parsed as any).tone || "Neutral",
-          sentiment: (parsed as any).sentiment || "neutral",
+          tone: p.tone || "Neutral",
+          sentiment: p.sentiment || "neutral",
         };
       }
       return { tone: "Professional", sentiment: "professional" };

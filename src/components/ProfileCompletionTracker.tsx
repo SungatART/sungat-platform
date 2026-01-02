@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { CheckCircle, Circle, AlertCircle, Sparkles, ChevronRight } from 'lucide-react';
 import { CategoryType } from '../types/category';
-import { getCategoryGradient, getCategoryTextClass } from './CategoryBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { BorderBeam } from './BorderBeam';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 interface CompletionItem {
     id: string;
@@ -31,15 +30,74 @@ export function ProfileCompletionTracker({
     const [completionPercentage, setCompletionPercentage] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        if (user) {
-            fetchCompletionStatus();
-        }
-    }, [user, category]);
+    const fetchCompletionStatus = useCallback(async () => {
+        if (!user) return;
 
-    const fetchCompletionStatus = async () => {
         setIsLoading(true);
         try {
+            const getTalentCompletionItems = async (): Promise<CompletionItem[]> => {
+                const { data } = await supabase
+                    .from('talent_profiles')
+                    .select('*')
+                    .eq('user_id', user?.id)
+                    .single();
+
+                const profile = data || {};
+
+                return [
+                    { id: 'category', label: 'Identity Class', completed: !!profile.category, required: true, weight: 10 },
+                    { id: 'bio', label: 'Bio Protocol', completed: !!profile.bio && profile.bio.length > 50, required: true, weight: 15 },
+                    { id: 'skills', label: 'Skill Matrix', completed: profile.skills?.length >= 3, required: true, weight: 15 },
+                    { id: 'portfolio', label: 'Asset Gallery', completed: profile.portfolio_images?.length >= 3, required: true, weight: 20 },
+                    { id: 'experience', label: 'Operational History', completed: profile.experience_years > 0, required: true, weight: 10 },
+                    { id: 'languages', label: 'Linguistic Logic', completed: profile.languages?.length > 0, required: false, weight: 10 },
+                    { id: 'rate', label: 'Credit Valuation', completed: profile.daily_rate > 0, required: false, weight: 10 },
+                    { id: 'social', label: 'Network Links', completed: !!(profile.instagram || profile.facebook || profile.youtube), required: false, weight: 10 }
+                ];
+            };
+
+            const getLocationCompletionItems = async (): Promise<CompletionItem[]> => {
+                const { data } = await supabase
+                    .from('locations')
+                    .select('*')
+                    .eq('user_id', user?.id)
+                    .single();
+
+                const profile = data || {};
+
+                return [
+                    { id: 'name', label: 'Location Identifier', completed: !!profile.name, required: true, weight: 10 },
+                    { id: 'description', label: 'Spatial Specs', completed: !!profile.description && profile.description.length > 50, required: true, weight: 15 },
+                    { id: 'type', label: 'Environment Category', completed: !!profile.location_type, required: true, weight: 10 },
+                    { id: 'images', label: 'Visual Documentation', completed: profile.images?.length >= 5, required: true, weight: 25 },
+                    { id: 'amenities', label: 'Operational Tools', completed: profile.amenities?.length >= 3, required: true, weight: 15 },
+                    { id: 'pricing', label: 'Resource Valuation', completed: !!(profile.hourly_rate || profile.daily_rate), required: true, weight: 10 },
+                    { id: 'contact', label: 'Direct Frequency', completed: !!(profile.contact_person && profile.contact_phone), required: true, weight: 10 },
+                    { id: 'capacity', label: 'Node Capacity', completed: profile.capacity > 0, required: false, weight: 5 }
+                ];
+            };
+
+            const getProductionCompletionItems = async (): Promise<CompletionItem[]> => {
+                const { data } = await supabase
+                    .from('production_houses')
+                    .select('*')
+                    .eq('user_id', user?.id)
+                    .single();
+
+                const profile = data || {};
+
+                return [
+                    { id: 'company_name', label: 'Network Name', completed: !!profile.company_name, required: true, weight: 10 },
+                    { id: 'description', label: 'Operational Mandate', completed: !!profile.description && profile.description.length > 100, required: true, weight: 15 },
+                    { id: 'logo', label: 'Visual Identifier', completed: !!profile.logo_url, required: true, weight: 15 },
+                    { id: 'services', label: 'Protocol Offerings', completed: profile.services_offered?.length >= 3, required: true, weight: 15 },
+                    { id: 'projects', label: 'Execution History', completed: profile.past_projects?.length >= 2, required: true, weight: 20 },
+                    { id: 'specializations', label: 'Core Expertise', completed: profile.specializations?.length > 0, required: false, weight: 10 },
+                    { id: 'team_info', label: 'Unit Structure', completed: !!(profile.team_size && profile.established_year), required: false, weight: 10 },
+                    { id: 'contact', label: 'Transmission Intel', completed: !!(profile.phone && profile.email), required: true, weight: 5 }
+                ];
+            };
+
             let items: CompletionItem[] = [];
 
             switch (category) {
@@ -61,70 +119,13 @@ export function ProfileCompletionTracker({
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [category, user]);
 
-    const getTalentCompletionItems = async (): Promise<CompletionItem[]> => {
-        const { data } = await supabase
-            .from('talent_profiles')
-            .select('*')
-            .eq('user_id', user?.id)
-            .single();
-
-        const profile = data || {};
-
-        return [
-            { id: 'category', label: 'Identity Class', completed: !!profile.category, required: true, weight: 10 },
-            { id: 'bio', label: 'Bio Protocol', completed: !!profile.bio && profile.bio.length > 50, required: true, weight: 15 },
-            { id: 'skills', label: 'Skill Matrix', completed: profile.skills?.length >= 3, required: true, weight: 15 },
-            { id: 'portfolio', label: 'Asset Gallery', completed: profile.portfolio_images?.length >= 3, required: true, weight: 20 },
-            { id: 'experience', label: 'Operational History', completed: profile.experience_years > 0, required: true, weight: 10 },
-            { id: 'languages', label: 'Linguistic Logic', completed: profile.languages?.length > 0, required: false, weight: 10 },
-            { id: 'rate', label: 'Credit Valuation', completed: profile.daily_rate > 0, required: false, weight: 10 },
-            { id: 'social', label: 'Network Links', completed: !!(profile.instagram || profile.facebook || profile.youtube), required: false, weight: 10 }
-        ];
-    };
-
-    const getLocationCompletionItems = async (): Promise<CompletionItem[]> => {
-        const { data } = await supabase
-            .from('locations')
-            .select('*')
-            .eq('user_id', user?.id)
-            .single();
-
-        const profile = data || {};
-
-        return [
-            { id: 'name', label: 'Location Identifier', completed: !!profile.name, required: true, weight: 10 },
-            { id: 'description', label: 'Spatial Specs', completed: !!profile.description && profile.description.length > 50, required: true, weight: 15 },
-            { id: 'type', label: 'Environment Category', completed: !!profile.location_type, required: true, weight: 10 },
-            { id: 'images', label: 'Visual Documentation', completed: profile.images?.length >= 5, required: true, weight: 25 },
-            { id: 'amenities', label: 'Operational Tools', completed: profile.amenities?.length >= 3, required: true, weight: 15 },
-            { id: 'pricing', label: 'Resource Valuation', completed: !!(profile.hourly_rate || profile.daily_rate), required: true, weight: 10 },
-            { id: 'contact', label: 'Direct Frequency', completed: !!(profile.contact_person && profile.contact_phone), required: true, weight: 10 },
-            { id: 'capacity', label: 'Node Capacity', completed: profile.capacity > 0, required: false, weight: 5 }
-        ];
-    };
-
-    const getProductionCompletionItems = async (): Promise<CompletionItem[]> => {
-        const { data } = await supabase
-            .from('production_houses')
-            .select('*')
-            .eq('user_id', user?.id)
-            .single();
-
-        const profile = data || {};
-
-        return [
-            { id: 'company_name', label: 'Network Name', completed: !!profile.company_name, required: true, weight: 10 },
-            { id: 'description', label: 'Operational Mandate', completed: !!profile.description && profile.description.length > 100, required: true, weight: 15 },
-            { id: 'logo', label: 'Visual Identifier', completed: !!profile.logo_url, required: true, weight: 15 },
-            { id: 'services', label: 'Protocol Offerings', completed: profile.services_offered?.length >= 3, required: true, weight: 15 },
-            { id: 'projects', label: 'Execution History', completed: profile.past_projects?.length >= 2, required: true, weight: 20 },
-            { id: 'specializations', label: 'Core Expertise', completed: profile.specializations?.length > 0, required: false, weight: 10 },
-            { id: 'team_info', label: 'Unit Structure', completed: !!(profile.team_size && profile.established_year), required: false, weight: 10 },
-            { id: 'contact', label: 'Transmission Intel', completed: !!(profile.phone && profile.email), required: true, weight: 5 }
-        ];
-    };
+    useEffect(() => {
+        if (user) {
+            fetchCompletionStatus();
+        }
+    }, [user, fetchCompletionStatus]);
 
     const calculateCompletion = (items: CompletionItem[]) => {
         const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);

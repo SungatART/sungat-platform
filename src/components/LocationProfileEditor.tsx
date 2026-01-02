@@ -72,7 +72,7 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
     equipment_available: [],
     outdoor_space: false
   });
-  const [imageUploadProgress, setImageUploadProgress] = useState(0);
+  // const [imageUploadProgress, setImageUploadProgress] = useState(0); // Unused
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -133,7 +133,7 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
       const fileExt = file.name.split('.').pop();
       const fileName = `locations/${user.id}/${Math.random()}.${fileExt}`;
 
-      setImageUploadProgress(((i + 1) / files.length) * 100);
+      // setImageUploadProgress(((i + 1) / files.length) * 100);
 
       const { error } = await supabase.storage
         .from('locations')
@@ -157,7 +157,7 @@ export function LocationProfileEditor({ onClose, onSave }: { onClose: () => void
       images: [...prev.images, ...uploadedUrls]
     }));
     showSuccess(`${uploadedUrls.length} assets integrated into node`);
-    setImageUploadProgress(0);
+    // setImageUploadProgress(0);
     setLoading(false);
   };
 

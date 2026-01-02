@@ -17,6 +17,7 @@ import { useAuth } from './contexts/AuthContext';
 import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
 import { SpeedInsightsComponent } from './components/SpeedInsights';
+import { HelmetProvider, Helmet } from 'react-helmet-async';
 
 // Lazy load page components
 const HomePage = lazy(() => import('./components/HomePage').then(m => ({ default: m.HomePage })));
@@ -47,29 +48,49 @@ function AppContent() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
+  // Initialize Routing and SEO
   useEffect(() => {
     initGA();
 
-    // Check for reset password URL
-    if (window.location.pathname === '/reset-password') {
-      setCurrentView('reset-password');
-    }
-    // Check for messages URL
-    if (window.location.pathname.startsWith('/messages')) {
-      setCurrentView('messages');
-    }
+    const handleLocationChange = () => {
+      const path = window.location.pathname.substring(1) || 'home'; // Remove leading slash
 
+      // Basic client-side router logic
+      if (path === 'reset-password') setCurrentView('reset-password');
+      else if (path.startsWith('messages')) setCurrentView('messages');
+      else if (path === 'dashboard') setCurrentView('dashboard');
+      else if (path === 'profiles') setCurrentView('profiles');
+      else if (path === 'community') setCurrentView('community');
+      else if (path === 'opportunities') setCurrentView('opportunities');
+      else if (path === 'talent') setCurrentView('talent');
+      else if (path === 'locations') setCurrentView('locations');
+      else if (path === 'productions') setCurrentView('productions');
+      else if (path === 'about') setCurrentView('about');
+      else if (path === 'contact') setCurrentView('contact');
+      else if (path === 'careers') setCurrentView('careers');
+      else if (path === 'how-it-works') setCurrentView('how-it-works');
+      else if (path === 'success-stories') setCurrentView('success-stories');
+      else setCurrentView('home');
+    };
+
+    // Handle initial load
+    handleLocationChange();
+
+    // Handle back/forward buttons
+    window.addEventListener('popstate', handleLocationChange);
+    return () => window.removeEventListener('popstate', handleLocationChange);
   }, []);
 
+  // Update URL and Track Page View when currentView changes
   useEffect(() => {
+    const path = currentView === 'home' ? '/' : `/${currentView}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+
     // Only track if not resetting password, or track it specifically
     if (currentView !== 'reset-password') {
       trackPageView(currentView);
-    }
-
-    // Update URL for messages
-    if (currentView === 'messages') {
-      window.history.pushState({}, '', '/messages');
     }
 
     // Protected Route Check
@@ -85,6 +106,23 @@ function AppContent() {
     onHome: () => setCurrentView('home'),
     onProfile: () => setCurrentView('profiles'),
   });
+
+  const getPageTitle = (view: string) => {
+    const titles: Record<string, string> = {
+      'home': 'Sungat - Pakistan\'s Premier Media Hub',
+      'dashboard': 'Dashboard | Sungat',
+      'opportunities': 'Casting Calls & Jobs | Sungat',
+      'talent': 'Discover Talent | Sungat',
+      'productions': 'Production Houses | Sungat',
+      'locations': 'Filming Locations | Sungat',
+      'about': 'About Us | Sungat',
+      'contact': 'Contact Support | Sungat',
+      'community': 'Community | Sungat',
+      'profiles': 'My Profile | Sungat',
+      'messages': 'Messages | Sungat'
+    };
+    return titles[view] || 'Sungat - Connect, Create, Collaborate';
+  };
 
   const renderView = () => {
     // Reset Password View (No header/footer typically, but we'll see)
@@ -152,6 +190,11 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
+      <Helmet>
+        <title>{getPageTitle(currentView)}</title>
+        <meta name="description" content="Sungat connects Pakistan's best talent, production houses, and locations. Join the revolution in media production today." />
+      </Helmet>
+
       <AstraBackground />
 
       {/* Verification Banner shows above header if user needs verification */}
@@ -210,21 +253,23 @@ function AppContent() {
 function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <LanguageProvider>
-          <KeyboardShortcutsProvider>
-            <ToastProvider>
-              <NotificationProvider>
-                <MessagingProvider>
-                  <CommunityProvider>
-                    <AppContent />
-                  </CommunityProvider>
-                </MessagingProvider>
-              </NotificationProvider>
-            </ToastProvider>
-          </KeyboardShortcutsProvider>
-        </LanguageProvider>
-      </AuthProvider>
+      <HelmetProvider>
+        <AuthProvider>
+          <LanguageProvider>
+            <KeyboardShortcutsProvider>
+              <ToastProvider>
+                <NotificationProvider>
+                  <MessagingProvider>
+                    <CommunityProvider>
+                      <AppContent />
+                    </CommunityProvider>
+                  </MessagingProvider>
+                </NotificationProvider>
+              </ToastProvider>
+            </KeyboardShortcutsProvider>
+          </LanguageProvider>
+        </AuthProvider>
+      </HelmetProvider>
     </ErrorBoundary>
   );
 }
