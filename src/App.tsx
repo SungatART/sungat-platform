@@ -31,6 +31,8 @@ const ProfileDashboard = lazy(() => import('./components/ProfileDashboard').then
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
 const MessagingLayout = lazy(() => import('./components/messages/MessagingLayout').then(m => ({ default: m.MessagingLayout })));
 const CommunityFeed = lazy(() => import('./components/CommunityFeed').then(m => ({ default: m.CommunityFeed })));
+const ForYouFeed = lazy(() => import('./components/ForYouFeed').then(m => ({ default: m.ForYouFeed })));
+const ExplorePage = lazy(() => import('./components/ExplorePage').then(m => ({ default: m.ExplorePage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
 const ContactPage = lazy(() => import('./components/ContactPage').then(m => ({ default: m.ContactPage })));
 const CareersPage = lazy(() => import('./components/CareersPage').then(m => ({ default: m.CareersPage })));
@@ -61,6 +63,8 @@ function AppContent() {
       else if (path === 'dashboard') setCurrentView('dashboard');
       else if (path === 'profiles') setCurrentView('profiles');
       else if (path === 'community') setCurrentView('community');
+      else if (path === 'for-you') setCurrentView('for-you');
+      else if (path === 'explore') setCurrentView('explore');
       else if (path === 'opportunities') setCurrentView('opportunities');
       else if (path === 'talent') setCurrentView('talent');
       else if (path === 'locations') setCurrentView('locations');
@@ -181,6 +185,10 @@ function AppContent() {
         return <MessagingLayout />;
       case 'community':
         return <CommunityFeed />;
+      case 'for-you':
+        return user ? <ForYouFeed /> : <HomePage onViewChange={setCurrentView} onSearchClick={() => setIsCommandPaletteOpen(true)} />;
+      case 'explore':
+        return <ExplorePage onViewChange={setCurrentView} />;
       case '404':
         return <NotFoundPage onGoHome={() => setCurrentView('home')} onGoBack={() => setCurrentView('home')} onSearch={() => setCurrentView('opportunities')} />;
       default:

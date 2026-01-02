@@ -109,6 +109,7 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [completedSteps, setCompletedSteps] = useState<string[]>([]);
     const [showAIWizard, setShowAIWizard] = useState(false);
+    const [showBrowsingOption, setShowBrowsingOption] = useState(true);
 
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '');
@@ -222,6 +223,11 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
             currentStep: currentStepIndex,
             totalSteps: steps.length
         }, 'Onboarding');
+        onSkip();
+    };
+
+    const handleJustBrowsing = () => {
+        logger.info('User chose to browse without full profile', {}, 'Onboarding');
         onSkip();
     };
 
@@ -447,46 +453,80 @@ export function OnboardingWizard({ onComplete, onSkip, userRole }: OnboardingWiz
 
                 {/* Content */}
                 <div className="p-8 min-h-[400px] bg-gray-50/50">
-                    <AnimatePresence mode="wait">
+                    {showBrowsingOption && currentStepIndex === 0 && currentStep.id === 'welcome' ? (
                         <motion.div
-                            key={currentStep.id}
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                            transition={{ duration: 0.3 }}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
                             className="space-y-6"
                         >
-                            {/* Step Title Section */}
-                            <div className="flex items-start gap-6">
-                                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center flex-shrink-0 border border-gray-100">
-                                    <currentStep.icon className="w-8 h-8 text-gray-900" />
+                            <div className="text-center py-8">
+                                <h3 className="text-2xl font-bold text-gray-900 mb-4">
+                                    Get Started
+                                </h3>
+                                <p className="text-gray-600 mb-8 max-w-md mx-auto">
+                                    Create your profile to unlock all features, or start browsing right away
+                                </p>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
+                                    <button
+                                        onClick={() => setShowBrowsingOption(false)}
+                                        className="px-8 py-6 bg-brand-gold text-black rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-brand-gold/90 transition-all shadow-lg"
+                                    >
+                                        Create Profile
+                                    </button>
+                                    <button
+                                        onClick={handleJustBrowsing}
+                                        className="px-8 py-6 bg-white border-2 border-gray-200 text-gray-700 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-gray-50 transition-all"
+                                    >
+                                        Just Browsing
+                                    </button>
                                 </div>
-                                <div className="flex-1 pt-2">
-                                    <h3 className="text-2xl font-bold text-gray-900 mb-1">
-                                        {currentStep.title}
-                                    </h3>
-                                    <p className="text-gray-500 text-lg">
-                                        {currentStep.description}
-                                    </p>
-                                    <div className="mt-4 flex items-center gap-3">
-                                        <div className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">
-                                            {currentStep.estimatedTime} MIN
-                                        </div>
-                                        {currentStep.optional && (
-                                            <div className="px-3 py-1 bg-brand-gold/10 text-brand-gold text-xs font-semibold rounded-full">
-                                                Optional
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Main Content Area */}
-                            <div className="mt-8 ml-22">
-                                {renderStepContent(currentStep.id)}
+                                <p className="text-xs text-gray-500 mt-6">
+                                    You can complete your profile anytime from settings
+                                </p>
                             </div>
                         </motion.div>
-                    </AnimatePresence>
+                    ) : (
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={currentStep.id}
+                                initial={{ opacity: 0, x: 20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: -20 }}
+                                transition={{ duration: 0.3 }}
+                                className="space-y-6"
+                            >
+                                {/* Step Title Section */}
+                                <div className="flex items-start gap-6">
+                                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center flex-shrink-0 border border-gray-100">
+                                        <currentStep.icon className="w-8 h-8 text-gray-900" />
+                                    </div>
+                                    <div className="flex-1 pt-2">
+                                        <h3 className="text-2xl font-bold text-gray-900 mb-1">
+                                            {currentStep.title}
+                                        </h3>
+                                        <p className="text-gray-500 text-lg">
+                                            {currentStep.description}
+                                        </p>
+                                        <div className="mt-4 flex items-center gap-3">
+                                            <div className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-semibold rounded-full">
+                                                {currentStep.estimatedTime} MIN
+                                            </div>
+                                            {currentStep.optional && (
+                                                <div className="px-3 py-1 bg-brand-gold/10 text-brand-gold text-xs font-semibold rounded-full">
+                                                    Optional
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Main Content Area */}
+                                <div className="mt-8 ml-22">
+                                    {renderStepContent(currentStep.id)}
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+                    )}
                 </div>
 
                 {/* Footer */}

@@ -49,11 +49,10 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
 
   const navItems = [
     { id: 'home', label: t('nav.home') },
-    { id: 'how-it-works', label: t('nav.howItWorks') },
-    { id: 'success-stories', label: t('nav.successStories') },
+    { id: 'for-you', label: 'For You' },
+    { id: 'explore', label: 'Explore' },
     { id: 'opportunities', label: t('nav.castingCalls') },
-    { id: 'talent', label: t('nav.talent') },
-    { id: 'locations', label: t('nav.locations') },
+    { id: 'how-it-works', label: t('nav.howItWorks') },
   ];
 
   // Add dashboard, profile and messages items if user is logged in
@@ -156,9 +155,9 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                     </div>
                     <div className="p-4">
                       {[
-                        { icon: Zap, label: 'Control Center', id: 'dashboard' },
-                        { icon: User, label: 'Identity Node', id: 'profiles' },
-                        { icon: Shield, label: 'Master Grid', id: 'admin', hidden: profile?.role !== 'admin' }
+                        { icon: Zap, label: 'Dashboard', id: 'dashboard' },
+                        { icon: User, label: 'Profile', id: 'profiles' },
+                        { icon: Shield, label: 'Admin', id: 'admin', hidden: profile?.role !== 'admin' }
                       ].map((action) => !action.hidden && (
                         <button
                           key={action.id}
@@ -175,7 +174,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                         className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] italic text-record-red hover:bg-record-red/10 transition-all"
                       >
                         <LogOut className="w-4 h-4" />
-                        <span>Terminate Link</span>
+                        <span>Sign Out</span>
                       </button>
                     </div>
                   </div>
@@ -188,7 +187,7 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 onClick={onAuthClick}
                 className="px-8 py-3.5 bg-brand-gold text-black rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-2xl shadow-brand-gold/20 hover:shadow-brand-gold/40 transition-all italic"
               >
-                Establish Link
+                Sign Up
               </motion.button>
             )}
 

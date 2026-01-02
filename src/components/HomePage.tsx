@@ -1,8 +1,11 @@
-import { memo, useRef } from 'react';
-import { Search, Users, MapPin, Building2, Star, ArrowRight, Play, TrendingUp, Award, Sparkles } from 'lucide-react';
+import { memo, useRef, useState, useEffect } from 'react';
+import { Search, Users, MapPin, Building2, Star, ArrowRight, Play, TrendingUp, Award, Sparkles, Heart, Eye, Share2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton, useScaleOnScroll, useHeroReveal, useParallax, useParallaxImages } from '../hooks/useGSAP';
 import { SpotlightGrid } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 interface HomePageProps {
   onViewChange: (view: string) => void;
@@ -33,34 +36,34 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
   const features = [
     {
       icon: Users,
-      title: 'Talent Archive',
-      description: 'Connect with Pakistan\'s most prestigious pool of verified professional actors and models.',
+      title: 'Discover Talent',
+      description: 'Browse amazing actors, models, and performers. Find your perfect match for your next project.',
       action: () => onViewChange('talent'),
-      stats: '500+ VERIFIED',
+      stats: '500+ TALENT',
       image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=800',
     },
     {
       icon: MapPin,
-      title: 'Location Bureau',
-      description: 'Access exclusive heritage sites and modern architectural marvels for your production.',
+      title: 'Amazing Locations',
+      description: 'Explore stunning filming locations from heritage sites to modern spaces across Pakistan.',
       action: () => onViewChange('locations'),
-      stats: '120+ PRIME SITES',
+      stats: '120+ LOCATIONS',
       image: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=800',
     },
     {
       icon: Building2,
-      title: 'Production Grid',
-      description: 'State-of-the-art production facilities equipped with world-class gear and tech.',
+      title: 'Production Studios',
+      description: 'Connect with professional production houses and studios ready to bring your vision to life.',
       action: () => onViewChange('productions'),
-      stats: '45+ SMART STUDIOS',
+      stats: '45+ STUDIOS',
       image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&q=80&w=800',
     },
     {
       icon: Star,
-      title: 'Success Scripts',
-      description: 'Explore how we\'ve empowered the next generation of professional storytellers.',
+      title: 'Success Stories',
+      description: 'See how talented creators found their opportunities and made their dreams come true.',
       action: () => onViewChange('success-stories'),
-      stats: '8K+ SUCCESSFUL',
+      stats: '8K+ STORIES',
       image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=800',
     },
   ];
@@ -193,14 +196,14 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
                 <span className="italic text-brand-gold">All In One Place</span>
               </h2>
               <p className="text-gray-500 text-base md:text-xl font-medium mt-6 leading-relaxed border-l-2 border-brand-gold/20 pl-6 md:pl-8">
-                Sungat connects you with verified professionals, premium locations, and world-class production facilities across Pakistan.
+                Discover amazing talent, explore beautiful locations, and connect with production studios. Your next opportunity is just a click away.
               </p>
             </div>
             <button
               onClick={() => onViewChange('talent')}
               className="group flex items-center gap-4 text-[10px] md:text-xs font-black uppercase tracking-[0.3em] text-white hover:text-brand-gold transition-colors mt-4 md:mt-0"
             >
-              View All Talent
+              Browse All
               <ArrowRight className="w-4 h-4 md:w-5 md:h-5 group-hover:translate-x-2 transition-transform" />
             </button>
           </div>
@@ -241,10 +244,10 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
                 <div className="relative z-10 p-8 md:p-10 pt-0">
                   <button
                     onClick={feature.action}
-                    aria-label={`Initialize protocol for ${feature.title}`}
+                    aria-label={`Explore ${feature.title}`}
                     className="w-full py-4 md:py-5 bg-white/5 border border-white/10 text-white rounded-[1.5rem] font-black text-[10px] uppercase tracking-widest group-hover:bg-brand-gold group-hover:text-black group-hover:border-brand-gold transition-all duration-500 italic flex items-center justify-center gap-3"
                   >
-                    Initialize Protocol
+                    Explore Now
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -305,6 +308,89 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Trending Now Section */}
+      <section className="py-20 md:py-32 relative bg-void/50">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex items-center justify-between mb-12 md:mb-16">
+            <div>
+              <div className="flex items-center gap-3 text-brand-gold mb-4">
+                <TrendingUp className="w-5 h-5 fill-brand-gold" />
+                <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em]">Trending Now</span>
+              </div>
+              <h2 className="text-3xl md:text-5xl font-black text-white tracking-tighter uppercase">
+                What's <span className="italic text-brand-gold">Hot</span> Right Now
+              </h2>
+            </div>
+          </div>
+
+          {/* Quick Action Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16">
+            <motion.button
+              onClick={() => onViewChange('talent')}
+              whileHover={{ scale: 1.02, y: -4 }}
+              whileTap={{ scale: 0.98 }}
+              className="group relative overflow-hidden bg-zinc-950/40 backdrop-blur-3xl border border-white/10 rounded-[2rem] p-8 hover:border-brand-gold/30 transition-all duration-500 text-left"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-brand-gold/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-brand-gold/20 group-hover:bg-brand-gold transition-colors flex items-center justify-center mb-6">
+                  <Users className="w-7 h-7 text-brand-gold group-hover:text-black transition-colors" />
+                </div>
+                <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight">Browse Talent</h3>
+                <p className="text-gray-500 text-sm font-medium">Discover amazing actors, models, and performers</p>
+              </div>
+            </motion.button>
+
+            <motion.button
+              onClick={() => onViewChange('opportunities')}
+              whileHover={{ scale: 1.02, y: -4 }}
+              whileTap={{ scale: 0.98 }}
+              className="group relative overflow-hidden bg-zinc-950/40 backdrop-blur-3xl border border-white/10 rounded-[2rem] p-8 hover:border-brand-gold/30 transition-all duration-500 text-left"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-brand-gold/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-brand-gold/20 group-hover:bg-brand-gold transition-colors flex items-center justify-center mb-6">
+                  <Star className="w-7 h-7 text-brand-gold group-hover:text-black transition-colors" />
+                </div>
+                <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight">Find Opportunities</h3>
+                <p className="text-gray-500 text-sm font-medium">Explore casting calls and job openings</p>
+              </div>
+            </motion.button>
+
+            <motion.button
+              onClick={() => onViewChange('locations')}
+              whileHover={{ scale: 1.02, y: -4 }}
+              whileTap={{ scale: 0.98 }}
+              className="group relative overflow-hidden bg-zinc-950/40 backdrop-blur-3xl border border-white/10 rounded-[2rem] p-8 hover:border-brand-gold/30 transition-all duration-500 text-left"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-brand-gold/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-brand-gold/20 group-hover:bg-brand-gold transition-colors flex items-center justify-center mb-6">
+                  <MapPin className="w-7 h-7 text-brand-gold group-hover:text-black transition-colors" />
+                </div>
+                <h3 className="text-xl font-black text-white mb-2 uppercase tracking-tight">Explore Locations</h3>
+                <p className="text-gray-500 text-sm font-medium">Find the perfect filming location</p>
+              </div>
+            </motion.button>
+          </div>
+
+          {/* Featured Content Feed Preview */}
+          <div className="bg-zinc-950/40 backdrop-blur-3xl border border-white/5 rounded-[2.5rem] p-8 md:p-12">
+            <p className="text-gray-500 text-sm font-medium mb-6 text-center">
+              Discover trending talent, popular locations, and exciting opportunities
+            </p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={() => onViewChange('talent')}
+                className="px-6 py-3 bg-brand-gold text-black rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-transform"
+              >
+                Explore All
+              </button>
             </div>
           </div>
         </div>

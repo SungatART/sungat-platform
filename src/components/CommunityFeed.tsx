@@ -1,18 +1,55 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useCommunity } from '../contexts/CommunityContext';
+import { useAuth } from '../contexts/AuthContext';
 import { CommunityPost as CommunityPostComponent } from './community/CommunityPost';
 import { CreatePostModal } from './community/CreatePostModal';
-import { Plus, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { Plus, Sparkles, TrendingUp, Users, Heart } from 'lucide-react';
 import { Spotlight } from './Spotlight';
+import { followService } from '../services/followService';
 
 export function CommunityFeed() {
     const { posts, loading } = useCommunity();
+    const { user } = useAuth();
     const [showCreateModal, setShowCreateModal] = useState(false);
+    const [feedType, setFeedType] = useState<'trending' | 'following'>('trending');
     const [filter, setFilter] = useState<'all' | 'update' | 'urgent' | 'workshop' | 'showcase'>('all');
 
-    const filteredPosts = filter === 'all'
-        ? posts
-        : posts.filter(post => post.type === filter);
+    // Get following list for filtering
+    const [followingIds, setFollowingIds] = useState<string[]>([]);
+    
+    useEffect(() => {
+        if (user && feedType === 'following') {
+            followService.getFollowing(user.id).then(following => {
+                setFollowingIds(following.map(f => f.following_id));
+            });
+        } else {
+            setFollowingIds([]);
+        }
+    }, [user, feedType]);
+
+    // Filter posts based on feed type and filter
+    const filteredPosts = useMemo(() => {
+        let filtered = posts;
+
+        // Apply feed type filter
+        if (feedType === 'following' && user) {
+            filtered = filtered.filter(post => followingIds.includes(post.user_id));
+        } else if (feedType === 'trending') {
+            // Sort by likes + comments for trending
+            filtered = [...filtered].sort((a, b) => {
+                const aScore = (a.likes_count || 0) + (a.comments_count || 0);
+                const bScore = (b.likes_count || 0) + (b.comments_count || 0);
+                return bScore - aScore;
+            });
+        }
+
+        // Apply type filter
+        if (filter !== 'all') {
+            filtered = filtered.filter(post => post.type === filter);
+        }
+
+        return filtered;
+    }, [posts, feedType, filter, followingIds, user]);
 
     const filterButtons = [
         { value: 'all' as const, label: 'All Activity', icon: Sparkles },
@@ -38,7 +75,7 @@ export function CommunityFeed() {
                                     Community <span className="text-brand-gold">Feed</span>
                                 </h1>
                                 <p className="text-gray-400 text-sm font-medium tracking-wide">
-                                    The heartbeat of production excellence.
+                                    Discover what's happening in the community
                                 </p>
                             </div>
                             <button
@@ -48,6 +85,34 @@ export function CommunityFeed() {
                                 <Plus className="w-5 h-5" />
                                 Share Update
                             </button>
+                        </div>
+
+                        {/* Feed Type Tabs */}
+                        <div className="flex items-center gap-4 mb-6 border-b border-white/10 pb-4">
+                            <button
+                                onClick={() => setFeedType('trending')}
+                                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${
+                                    feedType === 'trending'
+                                        ? 'bg-brand-gold text-black shadow-lg shadow-brand-gold/20'
+                                        : 'bg-white/5 text-gray-500 hover:text-white'
+                                }`}
+                            >
+                                <TrendingUp className="w-4 h-4" />
+                                Trending
+                            </button>
+                            {user && (
+                                <button
+                                    onClick={() => setFeedType('following')}
+                                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${
+                                        feedType === 'following'
+                                            ? 'bg-brand-gold text-black shadow-lg shadow-brand-gold/20'
+                                            : 'bg-white/5 text-gray-500 hover:text-white'
+                                    }`}
+                                >
+                                    <Users className="w-4 h-4" />
+                                    Following
+                                </button>
+                            )}
                         </div>
 
                         {/* Filter Tabs */}
