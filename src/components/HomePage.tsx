@@ -200,11 +200,11 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
             </button>
           </div>
 
-          <SpotlightGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6 md:gap-8">
+          <SpotlightGrid className="grid grid-cols-1 gap-16 max-w-3xl mx-auto">
             {features.map((feature, i) => (
               <div
                 key={i}
-                className="card-premium card-animate group relative overflow-hidden h-[450px] md:h-[540px] flex flex-col justify-between"
+                className="card-premium card-animate group relative overflow-hidden h-[400px] md:h-[500px] flex flex-col justify-between"
               >
                 <div className="absolute inset-0 z-0">
                   <img
