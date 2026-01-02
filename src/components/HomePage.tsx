@@ -1,6 +1,6 @@
 import { memo, useRef } from 'react';
 import { Search, Users, MapPin, Building2, Star, ArrowRight, Play, TrendingUp, Award, Sparkles } from 'lucide-react';
-import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton, useScaleOnScroll } from '../hooks/useGSAP';
+import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton, useScaleOnScroll, useHeroReveal, useParallax, useParallaxImages } from '../hooks/useGSAP';
 import { SpotlightGrid } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
 
@@ -12,17 +12,22 @@ interface HomePageProps {
 export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: HomePageProps) {
   const heroRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const mainHeadingRef = useRef<HTMLHeadingElement>(null);
   const taglineRef = useRef<HTMLParagraphElement>(null);
   const scoutBtnRef = useRef<HTMLButtonElement>(null);
   const pillarsRef = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const heroVideoRef = useRef<HTMLDivElement>(null);
 
   // Initialize animations
   useScrollReveal();
   useStaggerCards(pillarsRef);
+  useParallaxImages(pillarsRef);
   useScaleOnScroll(portalRef);
   useWordReveal(titleRef);
+  useHeroReveal(mainHeadingRef);
   useWordReveal(taglineRef);
+  useParallax(heroVideoRef);
   useMagneticButton(scoutBtnRef);
 
   const features = [
@@ -75,7 +80,7 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
       {/* Hero Section */}
       <section ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-20 md:pb-0">
         {/* Subtle Video Background */}
-        <div className="absolute inset-0 z-0 select-none pointer-events-none">
+        <div ref={heroVideoRef} className="absolute inset-0 z-0 select-none pointer-events-none">
           <video
             autoPlay
             loop
@@ -111,9 +116,9 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
 
             <div className="h-px w-20 md:w-32 bg-gradient-to-r from-transparent via-brand-gold to-transparent mx-auto my-8 md:my-12" />
 
-            <h2 className="text-4xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-brand-gold to-yellow-600 leading-[1.1] tracking-tighter uppercase animate-fade-in stagger-3 px-2">
-              Find Your Next<br className="hidden md:block" />
-              <span className="italic block md:inline mt-2 md:mt-0"> Iconic Talent</span>
+            <h2 ref={mainHeadingRef} className="text-4xl md:text-7xl lg:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-brand-gold to-yellow-600 leading-[1.1] tracking-tighter uppercase animate-fade-in stagger-3 px-2">
+              <span className="hero-line block">Find Your Next</span>
+              <span className="hero-line italic block md:inline mt-2 md:mt-0"> Iconic Talent</span>
             </h2>
           </div>
 
@@ -206,7 +211,7 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
                 key={i}
                 className="card-premium card-animate group relative overflow-hidden h-[400px] md:h-[500px] flex flex-col justify-between"
               >
-                <div className="absolute inset-0 z-0">
+                <div className="absolute inset-0 z-0 parallax-img-container">
                   <img
                     src={feature.image}
                     alt={feature.title}

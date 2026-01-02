@@ -12,7 +12,7 @@ import { AuthModal } from './components/AuthModal';
 import { CommandPalette } from './components/CommandPalette';
 import { AstraBackground } from './components/AstraBackground';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from './contexts/AuthContext';
 import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
@@ -205,26 +205,29 @@ function AppContent() {
         onViewChange={setCurrentView}
         onAuthClick={() => setShowAuthModal(true)}
       />
-      <motion.main
-        key={currentView}
-        initial={{ opacity: 0, scale: 0.99, y: 5 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="flex-1 flex flex-col relative w-full overflow-x-hidden"
-      >
-        <Suspense fallback={
-          <div className="p-12 max-w-7xl mx-auto w-full space-y-10 animate-pulse">
-            <div className="h-16 w-1/3 bg-white/5 rounded-3xl" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
-              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
-              <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={currentView}
+          initial={{ opacity: 0, scale: 0.98, y: 10, filter: 'blur(8px)' }}
+          animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+          exit={{ opacity: 0, scale: 1.02, y: -10, filter: 'blur(8px)' }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1 flex flex-col relative w-full overflow-x-hidden"
+        >
+          <Suspense fallback={
+            <div className="p-12 max-w-7xl mx-auto w-full space-y-10 animate-pulse">
+              <div className="h-16 w-1/3 bg-white/5 rounded-3xl" />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+              </div>
             </div>
-          </div>
-        }>
-          {renderView()}
-        </Suspense>
-      </motion.main>
+          }>
+            {renderView()}
+          </Suspense>
+        </motion.main>
+      </AnimatePresence>
       <AuthModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}

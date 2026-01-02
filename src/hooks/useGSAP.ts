@@ -348,3 +348,77 @@ export function useWordReveal(ref: React.RefObject<HTMLElement>) {
     );
   }, [ref]);
 }
+/**
+ * Cinematic reveal for hero text (lines)
+ */
+export function useHeroReveal(ref: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    if (!ref.current) return;
+
+    const element = ref.current;
+    const lines = element.querySelectorAll(".hero-line");
+
+    if (lines.length === 0) return;
+
+    gsap.fromTo(
+      lines,
+      {
+        y: "100%",
+        rotate: 3,
+        opacity: 0,
+        filter: "blur(12px)",
+        transformOrigin: "left top",
+      },
+      {
+        y: "0%",
+        rotate: 0,
+        opacity: 1,
+        filter: "blur(0px)",
+        duration: 1.5,
+        ease: "power4.out",
+        stagger: 0.15,
+        scrollTrigger: {
+          trigger: element,
+          start: "top 80%",
+          toggleActions: "play none none reverse",
+        },
+      }
+    );
+  }, [ref]);
+}
+
+/**
+ * Parallax effect for images inside containers
+ */
+export function useParallaxImages(scopeRef: React.RefObject<HTMLElement>) {
+  useEffect(() => {
+    if (!scopeRef.current) return;
+
+    const containers = scopeRef.current.querySelectorAll(
+      ".parallax-img-container"
+    );
+
+    containers.forEach((container) => {
+      const img = container.querySelector("img");
+      if (!img) return;
+
+      gsap.fromTo(
+        img,
+        {
+          yPercent: -15,
+          scale: 1.15, // Scale up slightly to avoid empty space
+        },
+        {
+          yPercent: 15,
+          ease: "none",
+          scrollTrigger: {
+            trigger: container,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        }
+      );
+    });
+  }, [scopeRef]);
+}
