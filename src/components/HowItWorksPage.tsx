@@ -7,35 +7,35 @@ export function HowItWorksPage() {
         talent: [
             {
                 icon: UserPlus,
-                title: 'Initialize Profile',
-                description: 'Build your professional portfolio and get verified by the Sungat network elite.'
+                title: 'Join The Cast',
+                description: 'Build your verified portfolio and enter the elite network.'
             },
             {
                 icon: Search,
-                title: 'Discover Opportunities',
-                description: 'Access curated casting calls filtered by premium production requirements.'
+                title: 'Find The Role',
+                description: 'Access curated casting calls from top-tier productions.'
             },
             {
                 icon: Calendar,
-                title: 'Secure Bookings',
-                description: 'Finalize auditions and contracts within our secure, high-end digital pipeline.'
+                title: 'Secure The Part',
+                description: 'Manage auditions and contracts in one secure workspace.'
             }
         ],
         producers: [
             {
                 icon: Search,
                 title: 'Scout Talent',
-                description: 'Scan our verified talent database using AI-driven precision parameters.'
+                description: 'AI-driven search for verified professionals.'
             },
             {
                 icon: Calendar,
-                title: 'Manage Projects',
-                description: 'Coordinate production timelines and manage your casting directives seamlessly.'
+                title: 'Manage Production',
+                description: 'Coordinate timelines and casting directives effortlessly.'
             },
             {
                 icon: CheckCircle,
-                title: 'Finalize Cast',
-                description: 'Secure legal contracts and initiate your production workflow with confidence.'
+                title: 'Action',
+                description: 'Secure contracts and start filming with confidence.'
             }
         ]
     };
@@ -69,15 +69,7 @@ export function HowItWorksPage() {
             </Spotlight>
             {/* Header Section */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 mb-32 text-center relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8 }}
-                    className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-6"
-                >
-                    <Sparkles className="w-3 h-3 text-brand-gold animate-pulse" />
-                    <span className="text-gray-400 font-black uppercase tracking-[0.2em] text-[10px] italic">Methodology</span>
-                </motion.div>
+
 
                 <motion.h1
                     initial={{ opacity: 0, y: 20 }}

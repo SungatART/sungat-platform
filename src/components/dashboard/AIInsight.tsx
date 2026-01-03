@@ -48,7 +48,7 @@ export const AIInsight: React.FC<AIInsightProps> = memo(function AIInsight() {
             <div className="relative z-10 p-10">
                 <div className="flex items-center justify-between mb-10">
                     <div className="flex items-center gap-5">
-                        <div className="w-14 h-14 rounded-2xl bg-brand-gold/10 backdrop-blur-xl border border-brand-gold/20 flex items-center justify-center text-brand-gold shadow-[0_0_20px_rgba(212,175,55,0.2)]">
+                        <div className="w-14 h-14 rounded-2xl bg-brand-gold/10 backdrop-blur-xl border border-brand-gold/20 flex items-center justify-center text-brand-gold shadow-[0_0_20px_rgba(57,255,20,0.2)]">
                             <Activity className="w-7 h-7 animate-pulse" />
                         </div>
                         <div>
@@ -87,7 +87,7 @@ export const AIInsight: React.FC<AIInsightProps> = memo(function AIInsight() {
                                     <motion.div
                                         animate={{ x: ['-100%', '300%'] }}
                                         transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
-                                        className="h-full w-1/4 bg-brand-gold shadow-[0_0_10px_rgba(212,175,55,0.8)] opacity-50"
+                                        className="h-full w-1/4 bg-brand-gold shadow-[0_0_10px_rgba(57,255,20,0.8)] opacity-50"
                                     />
                                 </div>
                                 <div className="flex items-center gap-2 text-[9px] font-black text-gray-600 uppercase tracking-widest italic">

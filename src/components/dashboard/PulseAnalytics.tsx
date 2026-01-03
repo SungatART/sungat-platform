@@ -77,7 +77,7 @@ export function PulseAnalytics() {
                         <div className="p-2.5 bg-brand-gold/10 rounded-xl border border-brand-gold/20">
                             <Activity className={`w-5 h-5 text-brand-gold ${isSyncing ? 'animate-bounce' : ''}`} />
                         </div>
-                        <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.4em] italic drop-shadow-[0_0_10px_rgba(212,175,55,0.3)]">Performance Intelligence</span>
+                        <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.4em] italic drop-shadow-[0_0_10px_rgba(57,255,20,0.3)]">Performance Intelligence</span>
                     </div>
                     <h2 className="text-5xl md:text-7xl font-black text-white tracking-tighter uppercase italic leading-[0.85]">Pulse <br /><span className="text-brand-gold">Analytics</span></h2>
                 </div>
@@ -166,7 +166,7 @@ export function PulseAnalytics() {
                                 initial={{ height: 0 }}
                                 animate={{ height: `${h}%` }}
                                 transition={{ delay: i * 0.05, duration: 1, ease: "circOut" }}
-                                className={`flex-1 rounded-t-lg bg-gradient-to-t ${i === 11 ? 'from-brand-gold to-white shadow-[0_0_20px_rgba(212,175,55,0.4)]' : 'from-brand-gold/20 to-brand-gold/60 opacity-30 group-hover:opacity-60 transition-opacity'}`}
+                                className={`flex-1 rounded-t-lg bg-gradient-to-t ${i === 11 ? 'from-brand-gold to-white shadow-[0_0_20px_rgba(57,255,20,0.4)]' : 'from-brand-gold/20 to-brand-gold/60 opacity-30 group-hover:opacity-60 transition-opacity'}`}
                             />
                         ))}
                     </div>

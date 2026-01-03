@@ -43,9 +43,9 @@ export function Footer({ onViewChange }: FooterProps) {
             {/* Social Links */}
             <div className="flex gap-4 pt-2">
               {[
-                { icon: Instagram, href: "https://www.instagram.com/sungat.art" },
-                { icon: Facebook, href: "https://www.facebook.com/sungat.art" },
-                { icon: Linkedin, href: "https://www.linkedin.com/company/sungat/" }
+                { icon: Instagram, href: "https://www.instagram.com/sungat.art", label: "Instagram" },
+                { icon: Facebook, href: "https://www.facebook.com/sungat.art", label: "Facebook" },
+                { icon: Linkedin, href: "https://www.linkedin.com/company/sungat/", label: "LinkedIn" }
               ].map((social, idx) => {
                 const Icon = social.icon;
                 return (
@@ -54,6 +54,7 @@ export function Footer({ onViewChange }: FooterProps) {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Visit our ${social.label} page`}
                     className="w-11 h-11 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 hover:bg-brand-gold hover:text-black hover:border-brand-gold hover:-translate-y-1 transition-all duration-500 shadow-2xl"
                   >
                     <Icon className="w-5 h-5" />
@@ -116,14 +117,14 @@ export function Footer({ onViewChange }: FooterProps) {
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 mb-8">Contact Node</h3>
+            <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 mb-8">Contact Us</h3>
             <ul className="space-y-8">
               <li className="flex items-start gap-4 group">
                 <div className="w-10 h-10 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-gray-500 shrink-0 group-hover:bg-brand-gold group-hover:text-black transition-all">
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Transmission</p>
+                  <p className="text-[9px] text-gray-600 font-bold uppercase tracking-widest mb-1 italic">Phone</p>
                   <a href="tel:+922135550123" className="text-sm font-bold text-gray-300 hover:text-brand-gold transition-colors block">
                     +92 (21) 3555-0123
                   </a>
@@ -134,7 +135,7 @@ export function Footer({ onViewChange }: FooterProps) {
                   <Mail className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Electronic Mail</p>
+                  <p className="text-[9px] text-gray-600 font-bold uppercase tracking-widest mb-1 italic">Email</p>
                   <a href="mailto:info@sungat.art" className="text-sm font-bold text-gray-300 hover:text-brand-gold transition-colors block">
                     info@sungat.art
                   </a>
@@ -145,7 +146,7 @@ export function Footer({ onViewChange }: FooterProps) {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-[9px] text-gray-600 font-black uppercase tracking-widest mb-1 italic">Physical Access</p>
+                  <p className="text-[9px] text-gray-600 font-bold uppercase tracking-widest mb-1 italic">Address</p>
                   <p className="text-sm font-bold text-gray-300 leading-relaxed group-hover:text-white transition-colors">
                     G8 Al Mariam Arcade<br />Karachi, Pakistan
                   </p>
@@ -170,6 +171,6 @@ export function Footer({ onViewChange }: FooterProps) {
       </div>
 
       <SocialHubModal isOpen={isSocialModalOpen} onClose={() => setIsSocialModalOpen(false)} />
-    </footer>
+    </footer >
   );
 }

@@ -4,16 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        'void': '#020202',
-        'cinema': '#0A0A0B',
-        'off-stage': '#111113',
+        'void': '#050110',
+        'cinema': '#0A0510',
+        'off-stage': '#11081A',
         'spotlight': '#FFFFFF',
         'script': '#94A3B8',
-        'tv-green': '#22C55E',
+        'tv-green': '#39FF14',
         'electric-blue': '#3B82F6',
-        'talent-purple': '#8B5CF6',
+        'talent-purple': '#D54CFF',
         'record-red': '#EF4444',
-        'brand-gold': '#D4AF37',
+        'brand-gold': '#39FF14',
       },
       fontFamily: {
         display: ['Montserrat', 'sans-serif'],
@@ -22,12 +22,12 @@ export default {
       },
       boxShadow: {
         'glow-blue': '0 0 20px rgba(59, 130, 246, 0.5)',
-        'glow-purple': '0 0 20px rgba(139, 92, 246, 0.5)',
+        'glow-purple': '0 0 20px rgba(213, 76, 255, 0.5)',
         'glow-white': '0 0 20px rgba(255, 255, 255, 0.3)',
-        'glow-tv-green': '0 0 20px rgba(34, 197, 94, 0.5)',
+        'glow-tv-green': '0 0 20px rgba(57, 255, 20, 0.5)',
         'glass-rim': 'inset 0 0 0 1px rgba(255, 255, 255, 0.1)',
         'premium': '0 20px 40px -15px rgba(0,0,0,0.4)',
-        'gold-soft': '0 10px 30px -10px rgba(212, 175, 55, 0.2)',
+        'gold-soft': '0 10px 30px -10px rgba(57, 255, 20, 0.2)',
       },
       transitionTimingFunction: {
         'premium': 'cubic-bezier(0.16, 1, 0.3, 1)',

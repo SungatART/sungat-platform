@@ -270,7 +270,7 @@ export const ProgressBar: React.FC<{ progress: number }> = ({ progress }) => (
             initial={{ width: 0 }}
             animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
             transition={{ duration: 1, ease: "circOut" }}
-            className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-brand-gold shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+            className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-brand-gold shadow-[0_0_20px_rgba(57,255,20,0.4)]"
             style={{ backgroundSize: '200% 100%' }}
         />
     </div>
@@ -299,7 +299,7 @@ export const CircularProgress: React.FC<{ size?: number }> = ({ size = 56 }) => 
                 strokeWidth="3"
                 strokeDasharray="60"
                 strokeLinecap="round"
-                style={{ filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.6))' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgba(57,255,20,0.6))' }}
             />
         </motion.svg>
     </div>

@@ -93,8 +93,8 @@ export function AdminDashboard() {
                     <div className="w-24 h-24 bg-record-red/10 rounded-[2rem] flex items-center justify-center mx-auto mb-8 border border-record-red/20">
                         <Shield className="w-12 h-12 text-record-red" />
                     </div>
-                    <h1 className="text-4xl font-black mb-4 tracking-tighter uppercase italic">Access Denied</h1>
-                    <p className="text-gray-500 font-medium">Your credentials do not grant access to this restricted node. Unauthorized entry is logged.</p>
+                    <h1 className="text-4xl font-black mb-4 tracking-tighter uppercase italic">Restricted Access</h1>
+                    <p className="text-gray-500 font-medium">Your credentials do not grant access to this restricted area. Please contact support if you believe this is an error.</p>
                 </div>
             </div>
         );
@@ -124,7 +124,7 @@ export function AdminDashboard() {
                     <div className="w-8 h-8 rounded-full bg-brand-gold/20 border border-brand-gold/30 flex items-center justify-center">
                         <Users className="w-4 h-4 text-brand-gold" />
                     </div>
-                    <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Master Node: {profile.full_name?.split(' ')[0]}</span>
+                    <span className="text-xs font-black text-gray-400 uppercase tracking-widest">Administrator: {profile.full_name?.split(' ')[0]}</span>
                 </div>
             </header>
 
@@ -139,13 +139,13 @@ export function AdminDashboard() {
                             onClick={() => setActiveTab('overview')}
                         />
                         <NavItem
-                            label="User Nodes"
+                            label="Users"
                             icon={Users}
                             isActive={activeTab === 'users'}
                             onClick={() => setActiveTab('users')}
                         />
                         <NavItem
-                            label="Content Grid"
+                            label="Content"
                             icon={FileText}
                             isActive={activeTab === 'content'}
                             onClick={() => setActiveTab('content')}
@@ -187,10 +187,10 @@ export function AdminDashboard() {
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                                        <StatCard label="Unified Users" value={stats.totalUsers} icon={Users} color="brand-gold" detail="+12% this week" />
-                                        <StatCard label="Talent Nodes" value={stats.totalTalent} icon={Zap} color="tv-green" detail="Verified 98%" />
-                                        <StatCard label="Producer Hubs" value={stats.totalProducers} icon={Activity} color="electric-blue" detail="Active 85%" />
-                                        <StatCard label="Casting Pipelines" value={stats.openCastingCalls} icon={FileText} color="record-red" detail="Live Now" />
+                                        <StatCard label="Total Users" value={stats.totalUsers} icon={Users} color="brand-gold" detail="+12% this week" />
+                                        <StatCard label="Talent Profiles" value={stats.totalTalent} icon={Zap} color="tv-green" detail="Verified 98%" />
+                                        <StatCard label="Production Houses" value={stats.totalProducers} icon={Activity} color="electric-blue" detail="Active 85%" />
+                                        <StatCard label="Casting Calls" value={stats.openCastingCalls} icon={FileText} color="record-red" detail="Live Now" />
                                     </div>
 
                                     {/* Additional Overview Content could go here */}
@@ -210,14 +210,14 @@ export function AdminDashboard() {
                                 <div className="space-y-10">
                                     <div className="flex items-center justify-between gap-6">
                                         <div>
-                                            <h2 className="text-4xl font-black text-white tracking-tighter uppercase italic">User <span className="text-brand-gold">Nodes</span></h2>
-                                            <p className="text-gray-500 font-medium mt-1">Manage and vet platform identities across the grid.</p>
+                                            <h2 className="text-4xl font-black text-white tracking-tighter uppercase italic">User <span className="text-brand-gold">Management</span></h2>
+                                            <p className="text-gray-500 font-medium mt-1">Manage and vet platform identities across the ecosystem.</p>
                                         </div>
                                         <div className="relative group max-w-md w-full">
                                             <Search className="w-5 h-5 absolute left-5 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-brand-gold transition-colors" />
                                             <input
                                                 type="text"
-                                                placeholder="Search nodes by identity..."
+                                                placeholder="Search users by identity..."
                                                 value={searchTerm}
                                                 onChange={(e) => setSearchTerm(e.target.value)}
                                                 className="w-full pl-14 pr-16 py-4 bg-zinc-900/50 border border-white/10 rounded-2xl text-sm font-bold text-white placeholder-gray-600 focus:outline-none focus:border-brand-gold/50 transition-all shadow-2xl"
@@ -225,7 +225,7 @@ export function AdminDashboard() {
                                             <button
                                                 onClick={fetchUsers}
                                                 className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 bg-brand-gold text-black rounded-lg flex items-center justify-center hover:scale-110 transition-transform"
-                                                title="Re-sync Nodes"
+                                                title="Re-sync Users"
                                             >
                                                 <Zap className="w-4 h-4" />
                                             </button>
@@ -237,8 +237,8 @@ export function AdminDashboard() {
                                             <table className="w-full text-left">
                                                 <thead className="bg-white/5 border-b border-white/5">
                                                     <tr>
-                                                        <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">Identity Node</th>
-                                                        <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">Classification</th>
+                                                        <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">User</th>
+                                                        <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">Role</th>
                                                         <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">Security Status</th>
                                                         <th className="px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-widest">Onboard Date</th>
                                                         <th className="px-8 py-6 text-right text-[10px] font-black text-gray-500 uppercase tracking-widest">Operations</th>
@@ -256,7 +256,7 @@ export function AdminDashboard() {
                                                         </tr>
                                                     ) : users.length === 0 ? (
                                                         <tr>
-                                                            <td colSpan={5} className="px-8 py-24 text-center text-gray-600 font-bold italic">No match found in current grid sector.</td>
+                                                            <td colSpan={5} className="px-8 py-24 text-center text-gray-600 font-bold italic">No match found in current sector.</td>
                                                         </tr>
                                                     ) : (
                                                         users.map((user) => (
@@ -293,7 +293,7 @@ export function AdminDashboard() {
                                                                     {new Date(user.created_at).toLocaleDateString()}
                                                                 </td>
                                                                 <td className="px-8 py-6 text-right">
-                                                                    <button className="p-2 text-gray-600 hover:text-white transition-colors" title="Manage Node">
+                                                                    <button className="p-2 text-gray-600 hover:text-white transition-colors" title="Manage User">
                                                                         <MoreVertical className="w-5 h-5" />
                                                                     </button>
                                                                 </td>
@@ -318,7 +318,7 @@ export function AdminDashboard() {
                                             <div className="px-6 py-4 bg-brand-gold/10 border border-brand-gold/20 rounded-2xl flex items-center gap-4">
                                                 <div className="w-2 h-2 bg-brand-gold rounded-full animate-ping" />
                                                 <div className="text-[10px] font-black text-brand-gold uppercase tracking-widest">
-                                                    {users.filter(u => !u.is_verified).length} Nodes Pending Vetting
+                                                    {users.filter(u => !u.is_verified).length} Users Pending Vetting
                                                 </div>
                                             </div>
                                         </div>
@@ -334,7 +334,7 @@ export function AdminDashboard() {
                                                         </div>
                                                         <div>
                                                             <h4 className="font-black text-xl text-white tracking-tight uppercase italic">{user.full_name}</h4>
-                                                            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Classification: {user.role}</p>
+                                                            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Role: {user.role}</p>
                                                         </div>
                                                     </div>
                                                     <div className="p-3 bg-zinc-950 border border-white/5 rounded-xl">
@@ -357,11 +357,11 @@ export function AdminDashboard() {
                                                         onClick={async () => {
                                                             await dashboardService.verifyIdentity(user.id);
                                                             fetchUsers();
-                                                            toast.showToast('Node verified successfully.', 'success');
+                                                            toast.showToast('User verified successfully.', 'success');
                                                         }}
                                                         className="flex-1 py-4 bg-brand-gold text-black font-black uppercase tracking-widest text-[9px] rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-brand-gold/10"
                                                     >
-                                                        Approve Node
+                                                        Approve User
                                                     </button>
                                                     <button className="flex-1 py-4 bg-white/5 border border-white/10 text-white font-black uppercase tracking-widest text-[9px] rounded-xl hover:bg-white/10 transition-all">
                                                         Investigate
@@ -386,7 +386,7 @@ export function AdminDashboard() {
                                     <div className="w-24 h-24 bg-white/5 border border-white/10 rounded-[2rem] flex items-center justify-center mb-10 opacity-20">
                                         <FileText className="w-12 h-12" />
                                     </div>
-                                    <h3 className="text-2xl font-black uppercase italic tracking-widest mb-4 opacity-30">Node Offline</h3>
+                                    <h3 className="text-2xl font-black uppercase italic tracking-widest mb-4 opacity-30">Area Offline</h3>
                                     <p className="text-sm font-medium opacity-30">Content management protocols are currently in development.</p>
                                 </div>
                             )}

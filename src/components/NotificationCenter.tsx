@@ -84,7 +84,7 @@ export function NotificationCenter() {
                                 <div>
                                     <h3 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
                                         Inbox
-                                        <div className="w-1.5 h-1.5 bg-brand-gold rounded-full animate-pulse shadow-[0_0_8px_rgba(212,175,55,0.5)]" />
+                                        <div className="w-1.5 h-1.5 bg-brand-gold rounded-full animate-pulse shadow-[0_0_8px_rgba(57,255,20,0.5)]" />
                                     </h3>
                                     <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">Smart Notification System</p>
                                 </div>
@@ -140,7 +140,7 @@ export function NotificationCenter() {
                                                 }`}
                                         >
                                             {!notification.read && (
-                                                <div className="absolute left-0 top-6 bottom-6 w-1 bg-brand-gold rounded-r-full shadow-[2px_0_8px_rgba(212,175,55,0.4)]" />
+                                                <div className="absolute left-0 top-6 bottom-6 w-1 bg-brand-gold rounded-r-full shadow-[2px_0_8px_rgba(57,255,20,0.4)]" />
                                             )}
 
                                             <div className="flex gap-4">
@@ -169,7 +169,7 @@ export function NotificationCenter() {
                                                             {notification.created_at ? formatDistanceToNow(new Date(notification.created_at), { addSuffix: true }) : 'En Route'}
                                                         </p>
                                                         {!notification.read && (
-                                                            <div className="w-1.5 h-1.5 bg-brand-gold rounded-full shadow-[0_0_8px_rgba(212,175,55,0.5)]" />
+                                                            <div className="w-1.5 h-1.5 bg-brand-gold rounded-full shadow-[0_0_8px_rgba(57,255,20,0.5)]" />
                                                         )}
                                                     </div>
                                                 </div>

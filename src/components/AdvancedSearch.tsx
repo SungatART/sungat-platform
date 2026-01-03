@@ -65,9 +65,9 @@ export function AdvancedSearch({
         <div className="w-full">
             {/* Search Bar */}
             <div className="relative group">
-                <div className="absolute -inset-1 bg-gradient-to-r from-tv-green/20 to-blue-500/20 rounded-2xl blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-                <div className="relative flex items-center bg-void/50 backdrop-blur-3xl border-2 border-white/10 rounded-2xl transition-all duration-500 group-hover:border-white/20 focus-within:border-tv-green/50 focus-within:shadow-[0_0_30px_rgba(34,197,94,0.1)] group-hover:shadow-[0_0_50px_rgba(255,255,255,0.05)]">
-                    <Search className="absolute left-6 w-6 h-6 text-gray-500 group-hover:text-tv-green transition-colors duration-500" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-brand-gold/20 to-brand-gold/20 rounded-2xl blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                <div className="relative flex items-center bg-zinc-950/80 backdrop-blur-3xl border border-white/10 rounded-2xl transition-all duration-500 group-hover:border-white/20 focus-within:border-brand-gold/50 focus-within:shadow-[0_0_30px_rgba(57,255,20,0.1)] group-hover:shadow-[0_0_50px_rgba(255,255,255,0.05)]">
+                    <Search className="absolute left-6 w-6 h-6 text-gray-500 group-hover:text-brand-gold transition-colors duration-500" />
                     <input
                         type="text"
                         value={query}
@@ -81,14 +81,14 @@ export function AdvancedSearch({
                             <button
                                 onClick={() => setShowFilterPanel(!showFilterPanel)}
                                 className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black uppercase tracking-widest text-[10px] transition-all duration-500 ${showFilterPanel || activeFiltersCount > 0
-                                    ? 'bg-tv-green text-black shadow-glow-tv-green'
+                                    ? 'bg-brand-gold text-black shadow-lg shadow-brand-gold/20'
                                     : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
                                     }`}
                             >
                                 <SlidersHorizontal className={`w-4 h-4 ${showFilterPanel ? 'rotate-90' : ''} transition-transform duration-500`} />
                                 INTEL
                                 {activeFiltersCount > 0 && (
-                                    <span className="ml-1 px-2 py-0.5 bg-black text-tv-green text-[10px] rounded-md font-black shadow-sm">
+                                    <span className="ml-1 px-2 py-0.5 bg-black text-brand-gold text-[10px] rounded-md font-black shadow-sm">
                                         {activeFiltersCount}
                                     </span>
                                 )}
@@ -99,7 +99,7 @@ export function AdvancedSearch({
                             className="px-8 py-2.5 bg-white text-black rounded-xl font-black uppercase tracking-widest text-[10px] hover:scale-[1.05] active:scale-[0.95] transition-all duration-500 shadow-glow-white overflow-hidden relative group/btn"
                         >
                             <span className="relative z-10">Execute</span>
-                            <div className="absolute inset-0 bg-tv-green translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500"></div>
+                            <div className="absolute inset-0 bg-brand-gold translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500"></div>
                         </button>
                     </div>
                 </div>
@@ -108,7 +108,7 @@ export function AdvancedSearch({
             {/* Active Filters Pills */}
             {activeFiltersCount > 0 && (
                 <div className="flex items-center gap-2 mt-3 flex-wrap">
-                    <span className="text-sm text-gray-600">Active filters:</span>
+                    <span className="text-sm text-gray-500">Active filters:</span>
                     {filters.location && (
                         <FilterPill
                             label={`Location: ${filters.location}`}
@@ -147,7 +147,7 @@ export function AdvancedSearch({
                     )}
                     <button
                         onClick={clearFilters}
-                        className="text-sm text-gray-600 hover:text-black underline"
+                        className="text-sm text-gray-500 hover:text-white underline"
                     >
                         Clear all
                     </button>
@@ -156,23 +156,23 @@ export function AdvancedSearch({
 
             {/* Filter Panel */}
             {showFilterPanel && (
-                <div className="mt-4 p-6 bg-white border-2 border-gray-200 rounded-xl">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="mt-4 p-8 bg-zinc-950/90 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl relative overflow-hidden">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                         {/* Location Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                <MapPin className="w-4 h-4 inline mr-1" />
+                        <div className="space-y-3">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                                <MapPin className="w-3 h-3 inline mr-2 text-brand-gold" />
                                 Location
                             </label>
                             <select
                                 title="Location"
                                 value={filters.location || ''}
                                 onChange={(e) => setFilters({ ...filters, location: e.target.value || undefined })}
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black"
+                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-0 focus:border-brand-gold/50 appearance-none text-sm font-medium transition-colors"
                             >
-                                <option value="">All Locations</option>
+                                <option value="" className="bg-zinc-900 text-gray-400">All Locations</option>
                                 {availableLocations.map((loc) => (
-                                    <option key={loc} value={loc}>
+                                    <option key={loc} value={loc} className="bg-zinc-900 text-white">
                                         {loc}
                                     </option>
                                 ))}
@@ -180,47 +180,47 @@ export function AdvancedSearch({
                         </div>
 
                         {/* Experience Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                <Star className="w-4 h-4 inline mr-1" />
+                        <div className="space-y-3">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                                <Star className="w-3 h-3 inline mr-2 text-brand-gold" />
                                 Experience Level
                             </label>
                             <select
                                 title="Experience Level"
                                 value={filters.experience || ''}
                                 onChange={(e) => setFilters({ ...filters, experience: e.target.value || undefined })}
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black"
+                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-0 focus:border-brand-gold/50 appearance-none text-sm font-medium transition-colors"
                             >
-                                <option value="">Any Experience</option>
-                                <option value="beginner">Beginner (0-2 years)</option>
-                                <option value="intermediate">Intermediate (2-5 years)</option>
-                                <option value="expert">Expert (5+ years)</option>
+                                <option value="" className="bg-zinc-900 text-gray-400">Any Experience</option>
+                                <option value="beginner" className="bg-zinc-900 text-white">Beginner (0-2 years)</option>
+                                <option value="intermediate" className="bg-zinc-900 text-white">Intermediate (2-5 years)</option>
+                                <option value="expert" className="bg-zinc-900 text-white">Expert (5+ years)</option>
                             </select>
                         </div>
 
                         {/* Availability Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                <Calendar className="w-4 h-4 inline mr-1" />
+                        <div className="space-y-3">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+                                <Calendar className="w-3 h-3 inline mr-2 text-brand-gold" />
                                 Availability
                             </label>
                             <select
                                 title="Availability"
                                 value={filters.availability || ''}
                                 onChange={(e) => setFilters({ ...filters, availability: e.target.value || undefined })}
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black"
+                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-0 focus:border-brand-gold/50 appearance-none text-sm font-medium transition-colors"
                             >
-                                <option value="">Any Time</option>
-                                <option value="immediate">Immediate</option>
-                                <option value="this-week">This Week</option>
-                                <option value="this-month">This Month</option>
-                                <option value="flexible">Flexible</option>
+                                <option value="" className="bg-zinc-900 text-gray-400">Any Time</option>
+                                <option value="immediate" className="bg-zinc-900 text-white">Immediate</option>
+                                <option value="this-week" className="bg-zinc-900 text-white">This Week</option>
+                                <option value="this-month" className="bg-zinc-900 text-white">This Month</option>
+                                <option value="flexible" className="bg-zinc-900 text-white">Flexible</option>
                             </select>
                         </div>
 
                         {/* Rating Filter */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="space-y-3">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Minimum Rating
                             </label>
                             <div className="flex gap-2">
@@ -233,9 +233,9 @@ export function AdvancedSearch({
                                                 rating: filters.rating === rating ? undefined : rating,
                                             })
                                         }
-                                        className={`flex-1 px-3 py-2 rounded-lg border-2 transition-all duration-200 ${filters.rating === rating
-                                            ? 'bg-black text-white border-black'
-                                            : 'bg-white text-gray-700 border-gray-300 hover:border-gray-400'
+                                        className={`flex-1 px-3 py-2.5 rounded-xl border transition-all duration-300 font-bold text-sm ${filters.rating === rating
+                                            ? 'bg-brand-gold text-black border-brand-gold shadow-lg shadow-brand-gold/20'
+                                            : 'bg-white/5 text-gray-500 border-white/5 hover:border-brand-gold/30 hover:text-white'
                                             }`}
                                     >
                                         {rating}★
@@ -245,8 +245,8 @@ export function AdvancedSearch({
                         </div>
 
                         {/* Sort By */}
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="space-y-3">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
                                 Sort By
                             </label>
                             <select
@@ -258,20 +258,20 @@ export function AdvancedSearch({
                                         sortBy: e.target.value as SearchFilters['sortBy'],
                                     })
                                 }
-                                className="w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black"
+                                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:ring-0 focus:border-brand-gold/50 appearance-none text-sm font-medium transition-colors"
                             >
-                                <option value="relevance">Most Relevant</option>
-                                <option value="rating">Highest Rated</option>
-                                <option value="recent">Most Recent</option>
-                                <option value="price">Price: Low to High</option>
+                                <option value="relevance" className="bg-zinc-900 text-white">Most Relevant</option>
+                                <option value="rating" className="bg-zinc-900 text-white">Highest Rated</option>
+                                <option value="recent" className="bg-zinc-900 text-white">Most Recent</option>
+                                <option value="price" className="bg-zinc-900 text-white">Price: Low to High</option>
                             </select>
                         </div>
                     </div>
 
                     {/* Skills Filter (Multi-select) */}
                     {availableSkills.length > 0 && (
-                        <div className="mt-6">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <div className="mt-8 pt-8 border-t border-white/5">
+                            <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-4">
                                 Skills
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -285,9 +285,9 @@ export function AdvancedSearch({
                                                 : [...currentSkills, skill];
                                             setFilters({ ...filters, skills: newSkills });
                                         }}
-                                        className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${filters.skills?.includes(skill)
-                                            ? 'bg-black text-white'
-                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        className={`px-4 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all duration-300 border ${filters.skills?.includes(skill)
+                                            ? 'bg-brand-gold text-black border-brand-gold'
+                                            : 'bg-white/5 text-gray-400 border-white/5 hover:border-white/20 hover:text-white'
                                             }`}
                                     >
                                         {skill}
@@ -298,10 +298,10 @@ export function AdvancedSearch({
                     )}
 
                     {/* Apply/Clear Buttons */}
-                    <div className="mt-6 flex items-center justify-end gap-3">
+                    <div className="mt-8 flex items-center justify-end gap-4">
                         <button
                             onClick={clearFilters}
-                            className="px-4 py-2 text-gray-700 hover:text-black font-medium"
+                            className="px-6 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 hover:text-white transition-colors"
                         >
                             Clear All
                         </button>
@@ -310,7 +310,7 @@ export function AdvancedSearch({
                                 handleSearch();
                                 setShowFilterPanel(false);
                             }}
-                            className="px-6 py-2 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 transition-all duration-200"
+                            className="px-8 py-3 bg-white text-black rounded-xl font-black uppercase tracking-[0.2em] text-[10px] hover:bg-brand-gold transition-all duration-300 shadow-lg"
                         >
                             Apply Filters
                         </button>
@@ -318,6 +318,7 @@ export function AdvancedSearch({
                 </div>
             )}
         </div>
+
     );
 }
 
@@ -326,11 +327,11 @@ export function AdvancedSearch({
  */
 function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }) {
     return (
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-black text-white text-sm rounded-full">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 border border-white/5 text-gray-300 text-[11px] font-bold uppercase tracking-wider rounded-lg">
             {label}
             <button
                 onClick={onRemove}
-                className="hover:bg-white/20 rounded-full p-0.5 transition-colors"
+                className="hover:bg-white/20 rounded-full p-0.5 transition-colors text-gray-400 hover:text-white"
                 aria-label="Remove filter"
             >
                 <X className="w-3 h-3" />

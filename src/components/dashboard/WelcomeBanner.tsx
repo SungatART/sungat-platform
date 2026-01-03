@@ -140,7 +140,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
                 <div className="w-full xl:w-auto flex flex-col items-center gap-8 p-10 rounded-[2.5rem] bg-zinc-950/50 border border-white/5 backdrop-blur-3xl relative overflow-hidden group/gauge shadow-inner">
                     <div className="absolute inset-0 bg-brand-gold/5 opacity-0 group-hover/gauge:opacity-100 transition-opacity" />
                     <div className="relative w-44 h-44">
-                        <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_15px_rgba(212,175,55,0.2)]" viewBox="0 0 36 36">
+                        <svg className="w-full h-full -rotate-90 drop-shadow-[0_0_15px_rgba(57,255,20,0.2)]" viewBox="0 0 36 36">
                             <circle
                                 cx="18" cy="18" r="16"
                                 fill="none"

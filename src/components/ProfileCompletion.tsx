@@ -57,7 +57,7 @@ export function ProfileCompletion({ profile, userType = 'talent', onEdit }: Prof
             <div className="mb-12 relative">
                 <div className="h-4 bg-zinc-950 rounded-full overflow-hidden p-1 shadow-inner border border-white/5">
                     <div
-                        className="h-full bg-gradient-to-r from-brand-gold to-yellow-500 transition-all duration-1000 ease-out rounded-full shadow-[0_0_15px_rgba(212,175,55,0.4)]"
+                        className="h-full bg-gradient-to-r from-brand-gold to-yellow-500 transition-all duration-1000 ease-out rounded-full shadow-[0_0_15px_rgba(57,255,20,0.4)]"
                         style={{ width: `${completion.percentage}%` }}
                     />
                 </div>
@@ -119,7 +119,7 @@ export function ProfileCompletion({ profile, userType = 'talent', onEdit }: Prof
                             "Elite Network Status"
                         ].map((text, i) => (
                             <li key={i} className="flex items-center gap-3 text-xs font-semibold text-gray-400">
-                                <div className="w-1.5 h-1.5 bg-brand-gold rounded-full shadow-[0_0_8px_rgba(212,175,55,0.6)]" />
+                                <div className="w-1.5 h-1.5 bg-brand-gold rounded-full shadow-[0_0_8px_rgba(57,255,20,0.6)]" />
                                 {text}
                             </li>
                         ))}

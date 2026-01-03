@@ -163,7 +163,7 @@ export function ProfileCompletionTracker({
                         initial={{ width: 0 }}
                         animate={{ width: `${completionPercentage}%` }}
                         transition={{ duration: 1.5, ease: "circOut" }}
-                        className="absolute inset-y-0 left-0 bg-brand-gold shadow-[0_0_10px_rgba(212,175,55,0.5)]"
+                        className="absolute inset-y-0 left-0 bg-brand-gold shadow-[0_0_10px_rgba(57,255,20,0.5)]"
                     />
                 </div>
             </div>
@@ -192,7 +192,7 @@ export function ProfileCompletionTracker({
                         </h3>
                     </div>
                     <div className="text-right">
-                        <div className="text-5xl font-black text-white italic tracking-tighter drop-shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+                        <div className="text-5xl font-black text-white italic tracking-tighter drop-shadow-[0_0_15px_rgba(57,255,20,0.3)]">
                             {completionPercentage}%
                         </div>
                     </div>
@@ -204,7 +204,7 @@ export function ProfileCompletionTracker({
                         initial={{ width: 0 }}
                         animate={{ width: `${completionPercentage}%` }}
                         transition={{ duration: 2, ease: "circOut" }}
-                        className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-yellow-600 rounded-full shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+                        className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-yellow-600 rounded-full shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                     />
                 </div>
 

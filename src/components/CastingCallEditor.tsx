@@ -420,7 +420,7 @@ export function CastingCallEditor({ onSave, onCancel, initialData }: CastingCall
                                         {formData.perks?.map((perk, idx) => (
                                             <div key={idx} className="flex items-center justify-between p-5 bg-brand-gold/5 border border-brand-gold/10 rounded-2xl group hover:border-brand-gold/30 transition-all font-black text-[10px] uppercase tracking-widest italic text-brand-gold">
                                                 <span className="flex-1 truncate inline-flex items-center gap-3">
-                                                    <div className="w-2 h-2 bg-brand-gold shadow-[0_0_10px_rgba(212,175,55,1)] rounded-full" />
+                                                    <div className="w-2 h-2 bg-brand-gold shadow-[0_0_10px_rgba(57,255,20,1)] rounded-full" />
                                                     {perk}
                                                 </span>
                                                 <button

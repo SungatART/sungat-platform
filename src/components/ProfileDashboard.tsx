@@ -188,7 +188,7 @@ export function ProfileDashboard() {
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: '94%' }}
-                  className="bg-brand-gold h-full rounded-full shadow-[0_0_15px_rgba(212,175,55,0.5)]"
+                  className="bg-brand-gold h-full rounded-full shadow-[0_0_15px_rgba(57,255,20,0.5)]"
                 />
               </div>
               <div className="flex items-center gap-2 text-[10px] font-black text-brand-gold bg-brand-gold/10 px-4 py-2 rounded-xl w-fit border border-brand-gold/20 uppercase italic tracking-widest">

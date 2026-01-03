@@ -7,19 +7,19 @@ export function AboutPage() {
         {
             icon: Target,
             title: "Merit First",
-            description: "Every profile is meticulously verified. We eliminate the noise so true talent can connect with the right project.",
+            description: "No noise. Just verified talent connecting with serious projects.",
             tag: "ACCURACY"
         },
         {
             icon: Shield,
-            title: "Seamless Workflow",
-            description: "Centralizing the production pipeline. From initial casting calls to secure, reliable bookings.",
+            title: "Seamless Flow",
+            description: "From casting call to final cut. A unified production pipeline.",
             tag: "RELIABILITY"
         },
         {
             icon: Globe,
             title: "Global Reach",
-            description: "Sungat prepares local creators for the world stage, bridging the gap between Pakistan and global cinema.",
+            description: "Bridging the gap between local creators and the world stage.",
             tag: "VISION"
         }
     ];

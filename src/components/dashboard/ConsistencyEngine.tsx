@@ -73,7 +73,7 @@ export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = memo(function
                                         animate={{
                                             backgroundColor: isActive ? '#D4AF37' : 'rgba(255,255,255,0.05)',
                                             scale: isActive ? 1 : 0.95,
-                                            boxShadow: isActive ? '0 0 15px rgba(212,175,55,0.3)' : 'none'
+                                            boxShadow: isActive ? '0 0 15px rgba(57,255,20,0.3)' : 'none'
                                         }}
                                         className="w-full aspect-[2/3] rounded-lg transition-all duration-500 relative overflow-hidden"
                                     >
@@ -102,7 +102,7 @@ export const ConsistencyEngine: React.FC<ConsistencyEngineProps> = memo(function
                             initial={{ width: 0 }}
                             animate={{ width: `${streak.dedIndex}%` }}
                             transition={{ duration: 1.5, ease: 'circOut' }}
-                            className="bg-brand-gold h-full rounded-full shadow-[0_0_20px_rgba(212,175,55,0.4)]"
+                            className="bg-brand-gold h-full rounded-full shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                         />
                     </div>
                 </div>

@@ -194,7 +194,7 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
 
                             <div className="p-10 md:p-20 space-y-16 overflow-y-auto flex-1 luxury-scroll bg-transparent">
                                 <div className="bg-zinc-900/40 p-12 md:p-20 rounded-[3rem] border border-white/5 font-serif text-xl md:text-2xl leading-relaxed text-gray-300 shadow-2xl relative overflow-hidden group">
-                                    <div className="absolute top-0 left-0 w-2 h-full bg-brand-gold shadow-[0_0_30px_rgba(212,175,55,0.3)]"></div>
+                                    <div className="absolute top-0 left-0 w-2 h-full bg-brand-gold shadow-[0_0_30px_rgba(57,255,20,0.3)]"></div>
                                     {selectedContract.content.split('\n').map((para, i) => (
                                         <p key={i} className="mb-8 last:mb-0 first-letter:text-6xl first-letter:font-black first-letter:text-brand-gold first-letter:mr-4 first-letter:float-left first-letter:leading-none">
                                             {para}

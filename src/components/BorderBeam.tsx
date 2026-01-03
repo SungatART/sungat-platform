@@ -19,8 +19,8 @@ export function BorderBeam({
     size = 200,
     duration = 15,
     borderWidth = 1.5,
-    colorFrom = "#3b82f6", // electric-blue
-    colorTo = "#8b5cf6",   // talent-purple
+    colorFrom = "#39FF14", // tv-green
+    colorTo = "#D54CFF",   // talent-purple
     delay = 0,
 }: BorderBeamProps) {
     const beamRef = useRef<HTMLDivElement>(null);

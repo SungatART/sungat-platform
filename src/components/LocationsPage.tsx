@@ -40,6 +40,8 @@ export const LocationsPage = memo(function LocationsPage() {
   const [packages, setPackages] = useState<Record<string, LocationPackage[]>>({});
   const [loading, setLoading] = useState(true);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [selectedCity, setSelectedCity] = useState('all');
   const { user } = useAuth();
   const { showSuccess, showError, showWarning } = useToast();
@@ -114,25 +116,34 @@ export const LocationsPage = memo(function LocationsPage() {
     }
   };
 
-  const handleBooking = async (locationId: string, packageId?: string) => {
+  const handleBookingClick = (packageId?: string) => {
     if (!user) {
       showWarning('Please sign in to book locations');
       return;
     }
+    setSelectedPackageId(packageId || null);
+    setIsBooking(true);
+  };
 
-    const startDate = prompt('Enter start date (YYYY-MM-DD):');
-    if (!startDate) return;
+  const submitBooking = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user || !selectedLocation) return;
 
-    const endDate = prompt('Enter end date (YYYY-MM-DD):');
-    if (!endDate) return;
+    const formData = new FormData(e.currentTarget);
+    const startDate = formData.get('startDate') as string;
+    const endDate = formData.get('endDate') as string;
+    const message = formData.get('message') as string;
 
-    const message = prompt('Add a message (optional):');
+    if (!startDate || !endDate) {
+      showError('Please select start and end dates');
+      return;
+    }
 
     try {
       const { error } = await supabase.from('bookings').insert({
         client_id: user.id,
-        location_id: locationId,
-        package_id: packageId || null,
+        location_id: selectedLocation.id,
+        package_id: selectedPackageId || null,
         start_date: startDate,
         end_date: endDate,
         message: message || null,
@@ -141,6 +152,7 @@ export const LocationsPage = memo(function LocationsPage() {
 
       if (error) throw error;
       showSuccess('Booking request sent successfully!');
+      setIsBooking(false);
       setSelectedLocation(null);
     } catch (error) {
       logger.error('Error creating booking:', error, 'LocationsPage');
@@ -185,7 +197,7 @@ export const LocationsPage = memo(function LocationsPage() {
             transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
             className="w-16 h-16 border-4 border-white/5 border-t-brand-gold rounded-full mx-auto mb-6"
           />
-          <p className="text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] animate-pulse">Initializing Territory Map...</p>
+          <p className="text-gray-500 font-bold uppercase tracking-[0.2em] text-[10px] animate-pulse">Loading Location Registry...</p>
         </div>
       </div>
     );
@@ -212,7 +224,7 @@ export const LocationsPage = memo(function LocationsPage() {
             className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-8 shadow-2xl"
           >
             <MapPin className="w-3 h-3 text-brand-gold animate-pulse" />
-            <span className="text-gray-400 font-black uppercase tracking-[0.2em] text-[10px] italic">Premium Scenery</span>
+            <span className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[10px] italic">Verified Locations</span>
           </motion.div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
@@ -221,7 +233,7 @@ export const LocationsPage = memo(function LocationsPage() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
-                className="text-6xl md:text-8xl lg:text-[10rem] font-black mb-10 tracking-tighter leading-[0.8] uppercase"
+                className="text-5xl sm:text-6xl md:text-8xl lg:text-[10rem] font-black mb-10 tracking-tighter leading-[0.8] uppercase text-white"
               >
                 Exclusive <br />
                 <span className="text-brand-gold italic">Locations</span>
@@ -234,7 +246,7 @@ export const LocationsPage = memo(function LocationsPage() {
                 className="text-xl md:text-2xl text-gray-500 max-w-2xl font-medium leading-relaxed uppercase tracking-tight"
               >
                 Discover prime heritage and contemporary creative spaces.
-                <span className="text-white italic"> A curated atlas of cinematic scouting.</span>
+                <span className="text-white italic"> A curated selection for cinematic production.</span>
               </motion.p>
             </div>
 
@@ -247,8 +259,8 @@ export const LocationsPage = memo(function LocationsPage() {
                 <Globe className="w-8 h-8 text-black" />
               </div>
               <div>
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-700 mb-1">TERRITORY GRID</div>
-                <div className="text-3xl font-black text-white uppercase italic tracking-tighter">{locations.length}+ Prime Sites</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-700 mb-1">REGISTRY</div>
+                <div className="text-3xl font-black text-white uppercase italic tracking-tighter">{locations.length}+ Listings</div>
               </div>
             </motion.div>
           </div>
@@ -257,9 +269,9 @@ export const LocationsPage = memo(function LocationsPage() {
         {/* City Filter Controls */}
         <div className="mb-20 space-y-10">
           <div className="flex items-center gap-3 overflow-x-auto pb-6 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div className="flex items-center gap-3 px-6 py-4 bg-zinc-950/60 backdrop-blur-3xl text-gray-400 border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic">
+            <div className="flex items-center gap-3 px-6 py-4 bg-zinc-950/60 backdrop-blur-3xl text-gray-400 border border-white/5 rounded-2xl text-[10px] font-bold uppercase tracking-[0.3em] italic">
               <LayoutGrid className="w-4 h-4 text-brand-gold" />
-              <span>REGIONS</span>
+              <span>CITIES</span>
             </div>
             {cities.map((city) => (
               <button
@@ -270,7 +282,7 @@ export const LocationsPage = memo(function LocationsPage() {
                   : 'bg-black/40 text-gray-600 border-white/5 hover:border-brand-gold/30 hover:text-brand-gold'
                   }`}
               >
-                {city === 'all' ? 'All Territories' : city}
+                {city === 'all' ? 'All Cities' : city}
               </button>
             ))}
           </div>
@@ -288,8 +300,8 @@ export const LocationsPage = memo(function LocationsPage() {
               <div className="w-24 h-24 bg-brand-gold/5 rounded-[2.5rem] flex items-center justify-center mb-10 border border-brand-gold/10">
                 <MapPin className="w-10 h-10 text-brand-gold/20" />
               </div>
-              <h3 className="text-4xl font-black text-white mb-4 uppercase tracking-tighter italic">Grid Vacant</h3>
-              <p className="text-gray-500 font-medium uppercase text-[10px] tracking-[0.3em]">No spaces are currently indexed for this regional directive.</p>
+              <h3 className="text-4xl font-black text-white mb-4 uppercase tracking-tighter italic">No Locations Found</h3>
+              <p className="text-gray-500 font-medium uppercase text-[10px] tracking-[0.3em]">No spaces are currently listed for this area.</p>
             </motion.div>
           ) : (
             <motion.div
@@ -321,32 +333,32 @@ export const LocationsPage = memo(function LocationsPage() {
                       </div>
                     )}
                     {location.featured && (
-                      <div className="absolute top-6 right-6 bg-brand-gold text-black px-5 py-2 rounded-full flex items-center gap-2 text-[10px] font-black shadow-2xl z-20 uppercase tracking-[0.1em] italic">
+                      <div className="absolute top-6 right-6 bg-brand-gold text-black px-5 py-2 rounded-full flex items-center gap-2 text-[10px] font-bold shadow-2xl z-20 uppercase tracking-[0.1em] italic">
                         <Star className="w-3.5 h-3.5 fill-black" />
-                        Premier Space
+                        Featured
                       </div>
                     )}
                     <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-black/40 to-transparent transition-opacity duration-700"></div>
                   </div>
 
-                  <div className="p-10">
+                  <div className="p-6 sm:p-10">
                     <div className="flex items-center gap-3 mb-4">
                       <span className="text-[8px] font-black text-black bg-brand-gold px-2.5 py-1 rounded-lg uppercase tracking-[0.2em] italic">
                         {location.location_type.replace('_', ' ')}
                       </span>
-                      <div className="flex items-center gap-2 text-[10px] font-black text-gray-600 uppercase tracking-widest italic group-hover:text-gray-400">
+                      <div className="flex items-center gap-2 text-[10px] font-bold text-gray-600 uppercase tracking-widest italic group-hover:text-gray-400">
                         <MapPin className="w-3.5 h-3.5 text-brand-gold" />
                         <span>{location.city}</span>
                       </div>
                     </div>
 
-                    <h3 className="font-black text-3xl text-white mb-8 tracking-tighter group-hover:text-brand-gold transition-colors duration-500 uppercase truncate">
+                    <h3 className="font-black text-2xl sm:text-3xl text-white mb-8 tracking-tighter group-hover:text-brand-gold transition-colors duration-500 uppercase truncate">
                       {location.name}
                     </h3>
 
                     <div className="pt-8 border-t border-white/5 flex items-end justify-between">
                       <div>
-                        <p className="text-[9px] font-black text-gray-700 uppercase tracking-[0.3em] mb-1 italic">Daily Rate</p>
+                        <p className="text-[9px] font-bold text-gray-700 uppercase tracking-[0.3em] mb-1 italic">Daily Rate</p>
                         <p className="text-2xl font-black text-brand-gold italic tracking-tighter">
                           PKR {location.daily_rate?.toLocaleString() || 'RESERVED'}
                         </p>
@@ -363,179 +375,259 @@ export const LocationsPage = memo(function LocationsPage() {
         </AnimatePresence>
       </div>
 
-      {/* Space Explorer Modal */}
+      {/* Location Detail Modal */}
       <AnimatePresence>
         {selectedLocation && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/95 backdrop-blur-2xl flex items-end sm:items-center justify-center z-[110] p-0 sm:p-6"
-            onClick={() => setSelectedLocation(null)}
+            className="fixed inset-0 bg-black/95 backdrop-blur-2xl flex items-center justify-center z-[110] p-4 sm:p-6 overflow-y-auto"
+            onClick={() => { setSelectedLocation(null); setIsBooking(false); }}
           >
             <motion.div
-              initial={{ y: "100%", opacity: 0, scale: 0.95 }}
+              initial={{ y: 50, opacity: 0, scale: 0.95 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: "100%", opacity: 0, scale: 0.95 }}
+              exit={{ y: 50, opacity: 0, scale: 0.95 }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="bg-zinc-950/80 backdrop-blur-3xl rounded-t-[4rem] sm:rounded-[4rem] max-w-7xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col border border-white/10 shadow-[0_100px_200px_-50px_rgba(0,0,0,1)]"
+              className="bg-zinc-950/80 backdrop-blur-3xl rounded-[3rem] max-w-7xl w-full max-h-[90vh] overflow-hidden flex flex-col border border-white/10 shadow-[0_100px_200px_-50px_rgba(0,0,0,1)] my-auto relative"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Cinematic Visual Area */}
-              <div className="relative h-64 sm:h-[450px] bg-black overflow-hidden flex-shrink-0">
-                {selectedLocation.images[0] ? (
-                  <motion.img
-                    initial={{ scale: 1.2, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 0.6 }}
-                    src={selectedLocation.images[0]}
-                    alt={selectedLocation.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover grayscale brightness-75"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-zinc-900/50">
-                    <MapPin className="w-32 h-32 text-white/5" />
+              {/* Close Button */}
+              <button
+                onClick={() => { setSelectedLocation(null); setIsBooking(false); }}
+                className="absolute top-8 right-8 z-30 p-3 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-white hover:text-black transition-all border border-white/10 shadow-3xl group"
+                aria-label="Close detail view"
+              >
+                <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-500" />
+              </button>
+
+              <div className="flex flex-col lg:flex-row h-full">
+                {/* Visual Area - Left/Top */}
+                <div className={`relative ${isBooking ? 'lg:w-5/12' : 'lg:w-[45%]'} h-64 lg:h-auto bg-black transition-all duration-500 flex-shrink-0`}>
+                  {selectedLocation.images[0] ? (
+                    <motion.img
+                      initial={{ scale: 1.2, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 0.6 }}
+                      src={selectedLocation.images[0]}
+                      alt={selectedLocation.name}
+                      className="w-full h-full object-cover grayscale brightness-75 bg-zinc-900"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-zinc-900/50">
+                      <MapPin className="w-32 h-32 text-white/5" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-zinc-950" />
+
+                  <div className="absolute bottom-0 left-0 p-8 lg:p-12 w-full">
+                    <motion.div layout>
+                      <div className="flex items-center gap-4 mb-4">
+                        <div className="w-12 h-px bg-brand-gold/50" />
+                        <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.5em] italic">LOCATION ID #{selectedLocation.id.slice(0, 8)}</span>
+                      </div>
+                      <h3 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tighter uppercase leading-[0.85] mb-6 italic">
+                        {selectedLocation.name.split(' ')[0]} <br />
+                        <span className="text-brand-gold not-italic">{selectedLocation.name.split(' ').slice(1).join(' ') || ''}</span>
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-6">
+                        <span className="bg-brand-gold text-black px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] italic shadow-2xl">
+                          {selectedLocation.location_type.replace('_', ' ')}
+                        </span>
+                        <span className="flex items-center gap-2 text-gray-400 font-black text-[10px] uppercase tracking-[0.2em] italic">
+                          <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+                          {selectedLocation.address}, {selectedLocation.city}
+                        </span>
+                      </div>
+                    </motion.div>
                   </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
-
-                <button
-                  onClick={() => setSelectedLocation(null)}
-                  className="absolute top-10 right-10 p-4 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-brand-gold hover:text-black transition-all border border-white/10 shadow-3xl z-20 group"
-                  title="Close Space Terminal"
-                  aria-label="Close space terminal"
-                >
-                  <X className="w-6 h-6 group-hover:rotate-90 transition-transform duration-500" />
-                </button>
-
-                <div className="absolute bottom-12 left-12 right-12">
-                  <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-12 h-px bg-brand-gold/50" />
-                      <span className="text-[10px] font-black text-brand-gold uppercase tracking-[0.5em] italic">SITE UNIT #{selectedLocation.id.slice(0, 8)}</span>
-                    </div>
-                    <h3 className="text-5xl sm:text-8xl lg:text-9xl font-black text-white tracking-tighter uppercase leading-[0.85] mb-8 italic">
-                      {selectedLocation.name.split(' ')[0]} <br />
-                      <span className="text-brand-gold not-italic">{selectedLocation.name.split(' ').slice(1).join(' ') || ''}</span>
-                    </h3>
-                    <div className="flex flex-wrap items-center gap-8">
-                      <span className="bg-brand-gold text-black px-6 py-2 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] italic shadow-2xl">
-                        {selectedLocation.location_type.replace('_', ' ')}
-                      </span>
-                      <div className="h-6 w-px bg-white/10 mx-2" />
-                      <span className="flex items-center gap-3 text-gray-500 font-black text-[10px] uppercase tracking-[0.4em] italic">
-                        <MapPin className="w-4 h-4 text-brand-gold" />
-                        {selectedLocation.address}, {selectedLocation.city}
-                      </span>
-                    </div>
-                  </motion.div>
                 </div>
-              </div>
 
-              <div className="flex-1 overflow-y-auto luxury-scroll p-12 sm:p-24 space-y-24">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-20">
-                  <div className="lg:col-span-7 space-y-16">
-                    <div>
-                      <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] mb-8 italic">Directive / Profile</h4>
-                      <p className="text-2xl md:text-3xl text-gray-400 leading-tight font-black uppercase tracking-tighter italic">
-                        "{selectedLocation.description}"
-                      </p>
-                    </div>
+                {/* Content Area - Right/Bottom */}
+                <div className="flex-1 bg-zinc-950 flex flex-col h-full overflow-hidden relative">
+                  <AnimatePresence mode="wait">
+                    {!isBooking ? (
+                      <motion.div
+                        key="details"
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="flex flex-col h-full"
+                      >
+                        <div className="flex-1 overflow-y-auto luxury-scroll p-8 lg:p-12 space-y-12">
+                          <div>
+                            <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-[0.4em] mb-4 italic">About Location</h4>
+                            <p className="text-xl sm:text-2xl text-gray-300 leading-tight font-medium uppercase tracking-tight">
+                              "{selectedLocation.description}"
+                            </p>
+                          </div>
 
-                    <div className="grid grid-cols-2 gap-10">
-                      <div className="bg-white/5 border border-white/5 rounded-[2.5rem] p-10 group hover:bg-white/10 transition-all duration-500">
-                        <Users className="w-10 h-10 text-brand-gold mb-6 group-hover:scale-110 transition-transform" />
-                        <div className="text-4xl font-black text-white italic tracking-tighter uppercase leading-none">
-                          {selectedLocation.capacity || 'FLX'}
-                          <span className="text-[10px] font-black not-italic text-gray-600 block mt-2 uppercase tracking-widest">Max Personnel</span>
-                        </div>
-                      </div>
-                      <div className="bg-white/5 border border-white/5 rounded-[2.5rem] p-10 group hover:bg-white/10 transition-all duration-500">
-                        <Sparkles className="w-10 h-10 text-brand-gold mb-6 group-hover:scale-110 transition-transform" />
-                        <div className="text-4xl font-black text-brand-gold italic tracking-tighter uppercase leading-none">
-                          {selectedLocation.daily_rate ? `PKR ${selectedLocation.daily_rate.toLocaleString()}` : "RES"}
-                          <span className="text-[10px] font-black not-italic text-gray-700 block mt-2 uppercase tracking-widest">Daily Acquisition</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-5 space-y-16">
-                    <div className="space-y-8">
-                      <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Tactical Amenities</h4>
-                      <div className="flex flex-wrap gap-3">
-                        {selectedLocation.amenities.map((amenity, idx) => (
-                          <span key={idx} className="px-6 py-3 bg-white/5 text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl border border-white/5 hover:border-brand-gold/30 hover:text-white transition-all duration-500">
-                            {amenity}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {packages[selectedLocation.id] && packages[selectedLocation.id].length > 0 && (
-                      <div className="space-y-8">
-                        <h4 className="text-[10px] font-black text-gray-700 uppercase tracking-[0.4em] italic">Mission Bundles</h4>
-                        <div className="space-y-6">
-                          {packages[selectedLocation.id].map((pkg) => (
-                            <div key={pkg.id} className="bg-black/40 border border-white/5 rounded-[2.5rem] p-10 hover:border-brand-gold/30 transition-all duration-500 group relative">
-                              <div className="flex justify-between items-start mb-6">
-                                <div>
-                                  <h5 className="font-black text-2xl text-white tracking-tighter uppercase group-hover:text-brand-gold transition-colors">{pkg.name}</h5>
-                                  <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest flex items-center gap-2 mt-2 italic">
-                                    <Clock className="w-3.5 h-3.5" />
-                                    {pkg.duration_hours}H Deployment
-                                  </p>
-                                </div>
-                                <p className="text-2xl font-black text-brand-gold italic tracking-tighter">PKR {pkg.price.toLocaleString()}</p>
+                          <div className="grid grid-cols-2 gap-6">
+                            <div className="bg-zinc-900/50 border border-white/5 rounded-[2rem] p-6 lg:p-8 group hover:bg-zinc-900 transition-all duration-500">
+                              <Users className="w-8 h-8 text-brand-gold mb-4 group-hover:scale-110 transition-transform" />
+                              <div className="text-3xl lg:text-4xl font-black text-white italic tracking-tighter uppercase leading-none">
+                                {selectedLocation.capacity || 'FLX'}
+                                <span className="text-[10px] font-black not-italic text-gray-600 block mt-2 uppercase tracking-widest">Capacity</span>
                               </div>
-                              <button
-                                onClick={() => handleBooking(selectedLocation.id, pkg.id)}
-                                className="w-full py-5 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-brand-gold transition-all shadow-3xl"
-                              >
-                                Acquire Bundle
-                              </button>
                             </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+                            <div className="bg-zinc-900/50 border border-white/5 rounded-[2rem] p-6 lg:p-8 group hover:bg-zinc-900 transition-all duration-500">
+                              <Sparkles className="w-8 h-8 text-brand-gold mb-4 group-hover:scale-110 transition-transform" />
+                              <div className="text-3xl lg:text-4xl font-black text-brand-gold italic tracking-tighter uppercase leading-none truncate">
+                                {selectedLocation.daily_rate ? `PKR ${selectedLocation.daily_rate.toLocaleString()}` : "RES"}
+                                <span className="text-[10px] font-black not-italic text-gray-700 block mt-2 uppercase tracking-widest">Daily Rate</span>
+                              </div>
+                            </div>
+                          </div>
 
-              {/* Sticky Terminal Actions */}
-              <div className="p-12 sm:p-16 bg-black/60 backdrop-blur-3xl border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-10">
-                <div className="flex items-center gap-8">
-                  <div className="w-16 h-16 rounded-[2rem] bg-zinc-900 border border-white/10 flex items-center justify-center text-white shadow-3xl">
-                    <Calendar className="w-7 h-7 text-brand-gold" />
-                  </div>
-                  <div className="flex flex-col">
-                    <p className="text-[10px] font-black text-gray-700 uppercase tracking-[0.3em] mb-1 italic">Availability Lab</p>
-                    <p className="text-3xl font-black tracking-tighter text-white uppercase italic">Interface Operational</p>
-                  </div>
-                </div>
-                <div className="flex gap-6 w-full sm:w-auto">
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setSelectedLocation(null)}
-                    className="hidden sm:block px-12 py-6 bg-zinc-950 border border-white/10 rounded-2xl text-gray-500 font-black uppercase tracking-[0.3em] text-[10px] hover:text-white transition-all shadow-3xl"
-                  >
-                    Dismiss
-                  </motion.button>
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => handleBooking(selectedLocation.id)}
-                    className="flex-1 sm:flex-none px-16 py-6 bg-white text-black rounded-[2rem] font-black uppercase tracking-[0.3em] text-[10px] hover:bg-brand-gold transition-all shadow-[0_20px_40px_-10px_rgba(255,255,255,0.1)] active:scale-95 flex items-center justify-center gap-4 italic"
-                  >
-                    Schedule Intelligence
-                    <ChevronRight className="w-5 h-5" />
-                  </motion.button>
+                          <div className="space-y-6">
+                            <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-[0.4em] italic">Amenities</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {selectedLocation.amenities.map((amenity, idx) => (
+                                <span key={idx} className="px-4 py-2 bg-white/5 text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em] rounded-xl border border-white/5 hover:border-brand-gold/30 hover:text-white transition-all duration-500">
+                                  {amenity}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          {packages[selectedLocation.id] && packages[selectedLocation.id].length > 0 && (
+                            <div className="space-y-6">
+                              <h4 className="text-[10px] font-bold text-gray-600 uppercase tracking-[0.4em] italic">Rental Packages</h4>
+                              <div className="space-y-4">
+                                {packages[selectedLocation.id].map((pkg) => (
+                                  <div key={pkg.id} className="bg-black/40 border border-white/5 rounded-3xl p-6 hover:border-brand-gold/30 transition-all duration-500 group relative">
+                                    <div className="flex justify-between items-start mb-4">
+                                      <div>
+                                        <h5 className="font-black text-lg text-white tracking-tighter uppercase group-hover:text-brand-gold transition-colors">{pkg.name}</h5>
+                                        <p className="text-[10px] font-bold text-gray-600 uppercase tracking-widest flex items-center gap-2 mt-1 italic">
+                                          <Clock className="w-3 h-3" />
+                                          {pkg.duration_hours}H Access
+                                        </p>
+                                      </div>
+                                      <p className="text-xl font-black text-brand-gold italic tracking-tighter">PKR {pkg.price.toLocaleString()}</p>
+                                    </div>
+                                    <button
+                                      onClick={() => handleBookingClick(pkg.id)}
+                                      className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-xl hover:bg-brand-gold transition-all shadow-3xl"
+                                    >
+                                      Select Package
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Sticky Bottom Actions */}
+                        <div className="p-8 lg:p-10 border-t border-white/5 bg-zinc-950/80 backdrop-blur-xl absolute bottom-0 inset-x-0 z-10 w-full flex items-center justify-between gap-6">
+                          <div className="flex items-center gap-4 hidden sm:flex">
+                            <div className="w-12 h-12 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center text-white shadow-3xl">
+                              <Calendar className="w-5 h-5 text-brand-gold" />
+                            </div>
+                            <div className="flex flex-col">
+                              <p className="text-[9px] font-bold text-gray-700 uppercase tracking-[0.3em] mb-0.5 italic">Status</p>
+                              <p className="text-lg font-black tracking-tighter text-white uppercase italic">Available</p>
+                            </div>
+                          </div>
+                          <div className="flex gap-4 w-full sm:w-auto">
+                            <button
+                              onClick={() => setSelectedLocation(null)}
+                              className="hidden sm:block px-8 py-4 bg-zinc-900 border border-white/10 rounded-xl text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] hover:text-white transition-all shadow-3xl"
+                            >
+                              Close
+                            </button>
+                            <button
+                              onClick={() => handleBookingClick()}
+                              className="flex-1 sm:flex-none px-10 py-4 bg-white text-black rounded-xl font-black uppercase tracking-[0.2em] text-[10px] hover:bg-brand-gold transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3 italic"
+                            >
+                              Book Location
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                        {/* Spacer for sticky bar */}
+                        <div className="h-24 flex-shrink-0" />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="booking-form"
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="flex flex-col h-full bg-zinc-950 p-8 lg:p-12 relative"
+                      >
+                        <button
+                          onClick={() => setIsBooking(false)}
+                          className="absolute top-8 left-8 p-2 -ml-2 rounded-full hover:bg-white/10 text-gray-400 hover:text-white transition-colors flex items-center gap-2 group"
+                        >
+                          <ChevronRight className="w-6 h-6 rotate-180" />
+                          <span className="text-[10px] font-bold uppercase tracking-widest group-hover:underline">Back to Details</span>
+                        </button>
+
+                        <div className="mt-12 flex-1 flex flex-col">
+                          <h3 className="text-3xl font-black text-white uppercase tracking-tight mb-8">
+                            Booking <span className="text-brand-gold">Request</span>
+                          </h3>
+                          {selectedPackageId && packages[selectedLocation.id] && (
+                            <div className="mb-6 p-4 bg-zinc-900 border border-white/10 rounded-xl flex items-center justify-between">
+                              <div>
+                                <span className="text-[9px] text-gray-500 uppercase tracking-widest block mb-1">Selected Package</span>
+                                <span className="text-white font-bold text-sm uppercase">{packages[selectedLocation.id].find(p => p.id === selectedPackageId)?.name}</span>
+                              </div>
+                              <button onClick={() => setSelectedPackageId(null)} className="text-[9px] text-brand-gold hover:underline uppercase tracking-widest">Change</button>
+                            </div>
+                          )}
+
+                          <form onSubmit={submitBooking} className="space-y-6 flex-1 flex flex-col">
+                            <div className="grid grid-cols-2 gap-6">
+                              <div className="space-y-2">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Start Date</label>
+                                <input
+                                  type="date"
+                                  name="startDate"
+                                  required
+                                  className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all"
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">End Date</label>
+                                <input
+                                  type="date"
+                                  name="endDate"
+                                  required
+                                  className="w-full bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="space-y-2 flex-1">
+                              <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Event / Production Details</label>
+                              <textarea
+                                name="message"
+                                required
+                                placeholder="Describe your event or production requirements..."
+                                className="w-full h-full min-h-[150px] bg-zinc-900/50 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-brand-gold/50 focus:ring-1 focus:ring-brand-gold/50 transition-all resize-none"
+                              ></textarea>
+                            </div>
+
+                            <div className="pt-4">
+                              <button
+                                type="submit"
+                                className="w-full py-5 rounded-2xl bg-brand-gold text-black font-black uppercase tracking-widest text-sm hover:bg-white transition-all shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] duration-300"
+                              >
+                                <Sparkles className="w-4 h-4" />
+                                Submit Request
+                              </button>
+                              <p className="text-center text-[10px] text-gray-600 mt-4 uppercase tracking-widest">
+                                Bookings are subject to approval
+                              </p>
+                            </div>
+                          </form>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
             </motion.div>

@@ -178,7 +178,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
             className="inline-flex items-center gap-2 px-3 py-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full mb-8 shadow-2xl"
           >
             <Sparkles className="w-3 h-3 text-brand-gold animate-pulse" />
-            <span className="text-gray-400 font-black uppercase tracking-[0.2em] text-[10px] italic">Active Board</span>
+            <span className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[10px] italic">Open Roles</span>
           </motion.div>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12">
@@ -197,10 +197,10 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.1 }}
-                className="text-xl md:text-2xl text-gray-500 max-w-2xl font-medium leading-relaxed uppercase tracking-tight"
+                className="text-xl md:text-2xl text-gray-400 max-w-2xl font-medium leading-relaxed uppercase tracking-tight"
               >
-                Verified casting calls and industry career openings.
-                <span className="text-white italic"> Connect with major local and global productions.</span>
+                Connecting talent with leading productions.
+                <span className="text-gray-300"> Verified casting calls and industry career openings.</span>
               </motion.p>
             </div>
 
@@ -213,7 +213,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                 <TrendingUp className="w-6 h-6 text-brand-gold" />
               </div>
               <div>
-                <div className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-700 mb-1">Live Feed</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-700 mb-1">Status</div>
                 <div className="text-3xl font-black text-white uppercase italic tracking-tighter">{filteredOpportunities.length} Active Listings</div>
               </div>
             </motion.div>
@@ -234,7 +234,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="SEARCH BY ROLE, LOCATION, OR KEYWORD..."
-              className="w-full pl-20 pr-10 py-8 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 rounded-[2.5rem] focus:border-brand-gold/50 focus:outline-none transition-all text-sm font-black tracking-widest uppercase placeholder:text-gray-700 shadow-2xl"
+              className="w-full pl-20 pr-10 py-8 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 rounded-[2.5rem] focus:border-brand-gold/50 focus:outline-none transition-all text-sm font-bold tracking-widest uppercase placeholder:text-gray-700 shadow-2xl"
             />
           </motion.div>
 
@@ -251,7 +251,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                   whileHover={{ y: -5 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`flex items-center gap-4 px-10 py-4 rounded-[2rem] font-black text-[10px] uppercase tracking-[0.3em] transition-all duration-500 border italic ${isActive
+                  className={`flex items-center gap-4 px-10 py-4 rounded-[2rem] font-bold text-[10px] uppercase tracking-[0.3em] transition-all duration-500 border italic ${isActive
                     ? 'bg-brand-gold text-black border-brand-gold shadow-2xl shadow-brand-gold/20'
                     : 'bg-zinc-950/40 text-gray-500 border-white/5 hover:border-brand-gold/30 hover:text-white'
                     }`}
@@ -310,20 +310,20 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                         {opportunity.category === 'location' && <MapPin className="w-4 h-4 text-brand-gold" />}
                         {opportunity.category === 'production' && <Film className="w-4 h-4 text-brand-gold" />}
                       </div>
-                      <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] italic">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] italic">
                         {opportunity.category} Division
                       </span>
                       {opportunity.is_featured && (
                         <div className="flex items-center gap-1.5 px-3 py-1 bg-brand-gold/10 border border-brand-gold/20 rounded-full">
                           <Star className="w-2.5 h-2.5 fill-brand-gold text-brand-gold" />
-                          <span className="text-[8px] font-black text-brand-gold uppercase tracking-widest italic">Featured</span>
+                          <span className="text-[8px] font-bold text-brand-gold uppercase tracking-widest italic">Featured</span>
                         </div>
                       )}
                     </div>
                     <h3 className="text-3xl font-black text-white mb-2 tracking-tighter uppercase leading-tight group-hover:text-brand-gold transition-colors duration-500">
                       {opportunity.title}
                     </h3>
-                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-600 italic">
+                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-600 italic">
                       <Building2 className="w-3 h-3" />
                       <span>{opportunity.posted_by}</span>
                     </div>
@@ -336,28 +336,28 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
 
                 <div className="grid grid-cols-2 gap-6 mb-10 relative z-10">
                   <div className="space-y-1">
-                    <div className="text-[9px] font-black text-gray-700 uppercase tracking-widest italic">Location</div>
+                    <div className="text-[9px] font-bold text-gray-700 uppercase tracking-widest italic">Location</div>
                     <div className="flex items-center gap-2 text-white font-black uppercase tracking-tighter">
                       <MapPin className="w-3.5 h-3.5 text-brand-gold" />
                       <span className="truncate text-sm">{opportunity.location}</span>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[9px] font-black text-gray-700 uppercase tracking-widest italic">Budget / Pay</div>
+                    <div className="text-[9px] font-bold text-gray-700 uppercase tracking-widest italic">Budget / Pay</div>
                     <div className="flex items-center gap-2 text-white font-black uppercase tracking-tighter">
                       <Target className="w-3.5 h-3.5 text-brand-gold" />
                       <span className="truncate text-sm">{formatBudget(opportunity.budget_min, opportunity.budget_max)}</span>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[9px] font-black text-gray-700 uppercase tracking-widest italic">Closing Date</div>
+                    <div className="text-[9px] font-bold text-gray-700 uppercase tracking-widest italic">Deadline</div>
                     <div className="flex items-center gap-2 text-white font-black uppercase tracking-tighter">
                       <Clock className="w-3.5 h-3.5 text-brand-gold" />
                       <span className="text-sm">{new Date(opportunity.deadline).toLocaleDateString()}</span>
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <div className="text-[9px] font-black text-gray-700 uppercase tracking-widest italic">Applicants</div>
+                    <div className="text-[9px] font-bold text-gray-700 uppercase tracking-widest italic">Applicants</div>
                     <div className="flex items-center gap-2 text-white font-black uppercase tracking-tighter">
                       <Users className="w-3.5 h-3.5 text-brand-gold" />
                       <span className="text-sm">{opportunity.applications_count} Entries</span>
@@ -368,12 +368,12 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                 <div className="flex items-center justify-between pt-8 border-t border-white/5 relative z-10">
                   <div className="flex gap-2">
                     {opportunity.requirements.slice(0, 2).map((req, idx) => (
-                      <span key={idx} className="px-4 py-1.5 bg-white/5 border border-white/5 text-gray-500 rounded-full text-[9px] font-black uppercase tracking-widest italic">
+                      <span key={idx} className="px-4 py-1.5 bg-white/5 border border-white/5 text-gray-500 rounded-full text-[9px] font-bold uppercase tracking-widest italic">
                         {req}
                       </span>
                     ))}
                     {opportunity.requirements.length > 2 && (
-                      <span className="px-4 py-1.5 bg-brand-gold/5 border border-brand-gold/20 text-brand-gold rounded-full text-[9px] font-black uppercase tracking-widest italic">
+                      <span className="px-4 py-1.5 bg-brand-gold/5 border border-brand-gold/20 text-brand-gold rounded-full text-[9px] font-bold uppercase tracking-widest italic">
                         +{opportunity.requirements.length - 2} More
                       </span>
                     )}
@@ -432,7 +432,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                 <div className="absolute bottom-8 left-10">
                   <div className="inline-flex items-center gap-2 px-3 py-1 bg-brand-gold text-black rounded-full mb-3 shadow-2xl">
                     <Send className="w-3 h-3" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] italic">Submission Deck</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] italic">Application</span>
                   </div>
                   <h2 className="text-4xl font-black text-white uppercase tracking-tighter italic">Apply Now</h2>
                 </div>
@@ -440,9 +440,9 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
 
               <div className="p-10 lg:p-12">
                 <div className="mb-10 p-8 bg-white/5 border border-white/5 rounded-3xl">
-                  <div className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] mb-3 italic">Position Title</div>
+                  <div className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-3 italic">Position Title</div>
                   <h3 className="text-xl font-black text-brand-gold uppercase tracking-tight">{selectedOpportunity.title}</h3>
-                  <div className="flex items-center gap-4 mt-4 text-[10px] font-black uppercase tracking-widest text-gray-600 italic">
+                  <div className="flex items-center gap-4 mt-4 text-[10px] font-bold uppercase tracking-widest text-gray-600 italic">
                     <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> {selectedOpportunity.location}</span>
                     <span className="w-1 h-1 bg-gray-800 rounded-full" />
                     <span className="flex items-center gap-1.5"><Building2 className="w-3.5 h-3.5" /> {selectedOpportunity.posted_by}</span>
@@ -451,11 +451,11 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
 
                 <div className="space-y-10">
                   <div>
-                    <label className="block text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] mb-4 italic">Introduction / Cover Note</label>
+                    <label className="block text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-4 italic">Introduction / Cover Note</label>
                     <textarea
                       value={applicationMessage}
                       onChange={(e) => setApplicationMessage(e.target.value)}
-                      placeholder="TELL US WHY YOU'RE THE PERFECT FIT..."
+                      placeholder="Tell us why you're the perfect fit..."
                       className="w-full h-48 bg-white/5 border border-white/5 rounded-3xl p-8 text-white font-medium focus:outline-none focus:border-brand-gold/30 transition-all resize-none uppercase tracking-tight text-sm placeholder:text-gray-800"
                     />
                   </div>
@@ -476,7 +476,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setShowApplicationModal(false)}
-                      className="px-10 py-6 bg-white/5 border border-white/5 text-gray-500 font-black rounded-2xl hover:bg-white/10 transition-all uppercase tracking-[0.3em] text-[11px] italic"
+                      className="px-10 py-6 bg-white/5 border border-white/5 text-gray-500 font-bold rounded-2xl hover:bg-white/10 transition-all uppercase tracking-[0.3em] text-[11px] italic"
                     >
                       Cancel
                     </motion.button>
@@ -487,7 +487,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
               {/* Technical Indicator */}
               <div className="absolute bottom-6 right-10 flex items-center gap-3 opacity-20">
                 <div className="w-1.5 h-1.5 rounded-full bg-brand-gold animate-ping" />
-                <span className="text-[8px] font-black uppercase tracking-widest text-gray-500">Verified</span>
+                <span className="text-[8px] font-bold uppercase tracking-widest text-gray-500">Verified</span>
               </div>
             </motion.div>
           </div>

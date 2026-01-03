@@ -442,7 +442,7 @@ export const Dashboard = memo(function Dashboard({ userType, userName, onViewCha
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id as typeof activeTab)}
                                     className={`flex items-center gap-3 px-6 py-3 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] transition-all duration-700 whitespace-nowrap border italic ${isActive
-                                        ? 'bg-brand-gold text-black border-brand-gold shadow-[0_0_40px_rgba(212,175,55,0.25)] scale-[1.05] z-10'
+                                        ? 'bg-brand-gold text-black border-brand-gold shadow-[0_0_40px_rgba(57,255,20,0.25)] scale-[1.05] z-10'
                                         : 'bg-zinc-900/40 text-gray-500 border-white/5 hover:border-white/20 hover:text-white hover:bg-zinc-900/60'
                                         }`}
                                 >

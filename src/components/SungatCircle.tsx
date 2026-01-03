@@ -227,7 +227,7 @@ export function SungatCircle() {
                                 </span>
                             )}
                             {post.type === 'workshop' && (
-                                <span className="inline-block px-2 py-1 bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-purple-500/10">
+                                <span className="inline-block px-2 py-1 bg-talent-purple/20 text-talent-purple border border-talent-purple/30 text-[10px] font-black rounded mb-3 uppercase tracking-widest shadow-lg shadow-talent-purple/10">
                                     Workshop
                                 </span>
                             )}

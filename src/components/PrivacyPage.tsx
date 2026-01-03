@@ -62,7 +62,7 @@ export function PrivacyPage() {
                                         { label: "Usage Data", text: "Interaction logs, preference matrices, and platform navigation patterns." }
                                     ].map((item, i) => (
                                         <li key={i} className="flex gap-6 p-8 bg-zinc-950/50 rounded-3xl border border-white/5 group hover:border-brand-gold/20 transition-all">
-                                            <div className="w-1.5 h-1.5 bg-brand-gold rounded-full mt-2.5 shadow-[0_0_10px_rgba(212,175,55,0.8)]" />
+                                            <div className="w-1.5 h-1.5 bg-brand-gold rounded-full mt-2.5 shadow-[0_0_10px_rgba(57,255,20,0.8)]" />
                                             <div>
                                                 <span className="block font-bold text-white text-sm uppercase tracking-widest mb-1">{item.label}</span>
                                                 <span className="text-gray-500 text-sm font-medium">{item.text}</span>

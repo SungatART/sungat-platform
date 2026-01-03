@@ -162,11 +162,11 @@ export function IdentityVerification({ isOpen, onClose, onComplete }: IdentityVe
             <h3 className="text-2xl font-bold text-white tracking-tight">Biometric Scan</h3>
             <p className="text-gray-500 font-medium text-sm leading-relaxed">Position your face within the frame. Ensure good lighting for a precise biometric capture.</p>
             <div className="aspect-square rounded-[3rem] border-8 border-white/5 bg-zinc-900 relative overflow-hidden flex items-center justify-center shadow-2xl">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.05),transparent)]"></div>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(57,255,20,0.05),transparent)]"></div>
                 <Camera className="w-20 h-20 text-brand-gold/40 animate-pulse" />
                 <div className="absolute inset-0 border-[40px] border-zinc-950/90 rounded-[3rem]"></div>
                 {/* Scan line */}
-                <div className="absolute inset-x-0 h-0.5 bg-brand-gold/50 shadow-[0_0_15px_rgba(212,175,55,0.8)] animate-scan-y top-0"></div>
+                <div className="absolute inset-x-0 h-0.5 bg-brand-gold/50 shadow-[0_0_15px_rgba(57,255,20,0.8)] animate-scan-y top-0"></div>
             </div>
             <button
                 onClick={handleNext}
@@ -206,14 +206,14 @@ export function IdentityVerification({ isOpen, onClose, onComplete }: IdentityVe
             </div>
 
             <div className="w-full max-w-sm bg-zinc-900/50 h-1.5 rounded-full overflow-hidden border border-white/5">
-                <div className="h-full bg-brand-gold animate-progress-fast shadow-[0_0_15px_rgba(212,175,55,0.6)]"></div>
+                <div className="h-full bg-brand-gold animate-progress-fast shadow-[0_0_15px_rgba(57,255,20,0.6)]"></div>
             </div>
         </div>
     );
 
     const renderSuccess = () => (
         <div className="flex flex-col items-center justify-center py-10 space-y-10 animate-in fade-in slide-in-from-bottom-12 duration-1000">
-            <div className="w-28 h-28 bg-brand-gold text-white rounded-[2.5rem] flex items-center justify-center shadow-[0_0_50px_rgba(212,175,55,0.3)] relative group overflow-hidden">
+            <div className="w-28 h-28 bg-brand-gold text-white rounded-[2.5rem] flex items-center justify-center shadow-[0_0_50px_rgba(57,255,20,0.3)] relative group overflow-hidden">
                 <div className="absolute inset-0 bg-white/20 scale-150 -translate-y-full group-hover:translate-y-full transition-transform duration-1000"></div>
                 <CheckCircle className="w-16 h-16" />
             </div>
