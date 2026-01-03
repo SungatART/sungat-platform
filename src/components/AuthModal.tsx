@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, Lock, User, Shield, ArrowRight, Zap, Activity } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,10 +7,18 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  initialLoginState?: boolean;
 }
 
-export const AuthModal = memo(function AuthModal({ isOpen, onClose, onSuccess }: AuthModalProps) {
-  const [isLogin, setIsLogin] = useState(true);
+export const AuthModal = memo(function AuthModal({ isOpen, onClose, onSuccess, initialLoginState = true }: AuthModalProps) {
+  const [isLogin, setIsLogin] = useState(initialLoginState);
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsLogin(initialLoginState);
+    }
+  }, [isOpen, initialLoginState]);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');

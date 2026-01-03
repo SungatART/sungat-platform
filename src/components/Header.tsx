@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface HeaderProps {
   currentView: string;
   onViewChange: (view: string) => void;
-  onAuthClick: () => void;
+  onAuthClick: (isLogin: boolean) => void;
 }
 
 export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) {
@@ -181,14 +181,22 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 </div>
               </>
             ) : (
-              <motion.button
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={onAuthClick}
-                className="px-8 py-3.5 bg-brand-gold text-black rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-2xl shadow-brand-gold/20 hover:shadow-brand-gold/40 transition-all italic"
-              >
-                Sign Up
-              </motion.button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => onAuthClick(true)}
+                  className="px-6 py-2 text-white font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition-colors"
+                >
+                  Sign In
+                </button>
+                <motion.button
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => onAuthClick(false)}
+                  className="px-8 py-3.5 bg-brand-gold text-black rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-2xl shadow-brand-gold/20 hover:shadow-brand-gold/40 transition-all italic"
+                >
+                  Sign Up
+                </motion.button>
+              </div>
             )}
 
             {/* Mobile Menu Button */}
@@ -230,12 +238,20 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 </button>
               ))}
               {!user && (
-                <button
-                  onClick={onAuthClick}
-                  className="w-full px-8 py-6 bg-white/5 border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:text-black transition-all duration-500 mt-10"
-                >
-                  Establish Link
-                </button>
+                <div className="space-y-4 mt-10">
+                  <button
+                    onClick={() => onAuthClick(true)}
+                    className="w-full px-8 py-6 bg-transparent border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-white/5 transition-all duration-500"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => onAuthClick(false)}
+                    className="w-full px-8 py-6 bg-white text-black border border-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:border-brand-gold transition-all duration-500 shadow-2xl"
+                  >
+                    Sign Up
+                  </button>
+                </div>
               )}
             </nav>
           </motion.div>

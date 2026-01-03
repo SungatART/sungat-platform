@@ -18,6 +18,8 @@ import { KeyboardShortcutsHelp } from './contexts/KeyboardShortcutsContext';
 import { initGA, trackPageView } from './lib/analytics';
 import { SpeedInsightsComponent } from './components/SpeedInsights';
 import { HelmetProvider, Helmet } from 'react-helmet-async';
+import { ReactLenis } from 'lenis/react';
+import { CinematicCursor } from './components/CinematicCursor';
 
 // Lazy load page components
 const HomePage = lazy(() => import('./components/HomePage').then(m => ({ default: m.HomePage })));
@@ -48,6 +50,7 @@ function AppContent() {
   const { user, profile } = useAuth();
   const [currentView, setCurrentView] = useState('home');
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalLoginState, setAuthModalLoginState] = useState(true);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   // Initialize Routing and SEO
@@ -197,67 +200,74 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
-      <Helmet>
-        <title>{getPageTitle(currentView)}</title>
-        <meta name="description" content="Sungat connects Pakistan's best talent, production houses, and locations. Join the revolution in media production today." />
-      </Helmet>
+    <ReactLenis root>
+      <div className="min-h-screen bg-void flex flex-col relative overflow-x-hidden font-body">
+        <Helmet>
+          <title>{getPageTitle(currentView)}</title>
+          <meta name="description" content="Sungat connects Pakistan's best talent, production houses, and locations. Join the revolution in media production today." />
+        </Helmet>
 
-      <AstraBackground />
+        <AstraBackground />
+        <CinematicCursor />
 
-      {/* Verification Banner shows above header if user needs verification */}
-      <VerificationBanner />
+        {/* Verification Banner shows above header if user needs verification */}
+        <VerificationBanner />
 
-      <Header
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        onAuthClick={() => setShowAuthModal(true)}
-      />
-      <AnimatePresence mode="wait">
-        <motion.main
-          key={currentView}
-          initial={{ opacity: 0, scale: 0.98, y: 10, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, scale: 1.02, y: -10, filter: 'blur(8px)' }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1 flex flex-col relative w-full overflow-x-hidden"
-        >
-          <Suspense fallback={
-            <div className="p-12 max-w-7xl mx-auto w-full space-y-10 animate-pulse">
-              <div className="h-16 w-1/3 bg-white/5 rounded-3xl" />
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
-                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
-                <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+        <Header
+          currentView={currentView}
+          onViewChange={setCurrentView}
+          onAuthClick={(isLogin) => {
+            setAuthModalLoginState(isLogin);
+            setShowAuthModal(true);
+          }}
+        />
+        <AnimatePresence mode="wait">
+          <motion.main
+            key={currentView}
+            initial={{ opacity: 0, scale: 0.98, y: 10, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, scale: 1.02, y: -10, filter: 'blur(8px)' }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 flex flex-col relative w-full overflow-x-hidden"
+          >
+            <Suspense fallback={
+              <div className="p-12 max-w-7xl mx-auto w-full space-y-10 animate-pulse">
+                <div className="h-16 w-1/3 bg-white/5 rounded-3xl" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                  <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+                  <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+                  <div className="h-80 bg-white/5 rounded-[2.5rem]" />
+                </div>
               </div>
-            </div>
-          }>
-            {renderView()}
-          </Suspense>
-        </motion.main>
-      </AnimatePresence>
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => {
-          setShowAuthModal(false);
-          // Don't auto-redirect, let user choose
-        }}
-      />
-      <Footer onViewChange={setCurrentView} />
+            }>
+              {renderView()}
+            </Suspense>
+          </motion.main>
+        </AnimatePresence>
+        <AuthModal
+          isOpen={showAuthModal}
+          initialLoginState={authModalLoginState}
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={() => {
+            setShowAuthModal(false);
+            // Don't auto-redirect, let user choose
+          }}
+        />
+        <Footer onViewChange={setCurrentView} />
 
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigate={(view) => setCurrentView(view)}
-      />
+        <CommandPalette
+          isOpen={isCommandPaletteOpen}
+          onClose={() => setIsCommandPaletteOpen(false)}
+          onNavigate={(view) => setCurrentView(view)}
+        />
 
-      {/* Keyboard Shortcuts Help Button */}
-      <KeyboardShortcutsHelp />
+        {/* Keyboard Shortcuts Help Button */}
+        <KeyboardShortcutsHelp />
 
-      {/* Vercel Speed Insights - Tracks performance metrics */}
-      <SpeedInsightsComponent />
-    </div>
+        {/* Vercel Speed Insights - Tracks performance metrics */}
+        <SpeedInsightsComponent />
+      </div>
+    </ReactLenis>
   );
 }
 
