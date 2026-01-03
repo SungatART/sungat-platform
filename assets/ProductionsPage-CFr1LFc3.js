@@ -1,4 +1,4 @@
-import{j as e,m as s,J as c,a5 as u,Q as h,n as g,p as d,A as b,X as F,G as V}from"./ui-D4NOL8Fn.js";import{r as i}from"./vendor-BGhqdYZY.js";import{u as A,b as I,s as q,l as f,e as x,a as D}from"./index-DVeQCoRO.js";import"./supabase-DDRcjJno.js";const W=i.memo(function(){const[p,n]=i.useState([]),[j,y]=i.useState(!0),[a,o]=i.useState(null),[m,l]=i.useState(!1),{user:w}=A(),{showSuccess:v,showError:N,showWarning:k}=I();i.useEffect(()=>{P()},[]);const P=async()=>{try{const{data:t,error:r}=await q.from("production_houses").select(`
+import{j as e,m as s,J as c,a5 as u,Q as h,n as g,p as d,A as b,X as F,G as V}from"./ui-D4NOL8Fn.js";import{r as i}from"./vendor-BGhqdYZY.js";import{u as A,b as I,s as q,l as f,e as x,a as D}from"./index-YTzKTb7N.js";import"./supabase-DDRcjJno.js";const W=i.memo(function(){const[p,n]=i.useState([]),[j,y]=i.useState(!0),[a,o]=i.useState(null),[m,l]=i.useState(!1),{user:w}=A(),{showSuccess:v,showError:N,showWarning:k}=I();i.useEffect(()=>{P()},[]);const P=async()=>{try{const{data:t,error:r}=await q.from("production_houses").select(`
   *,
   profiles(
     city,
