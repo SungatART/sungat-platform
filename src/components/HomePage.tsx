@@ -1,11 +1,9 @@
-import { memo, useRef, useState, useEffect } from 'react';
-import { Search, Users, MapPin, Building2, Star, ArrowRight, Play, TrendingUp, Award, Sparkles, Heart, Eye, Share2 } from 'lucide-react';
+import { memo, useRef } from 'react';
+import { Search, Users, MapPin, Building2, Star, ArrowRight, Play, TrendingUp, Award, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useScrollReveal, useStaggerCards, useWordReveal, useMagneticButton, useScaleOnScroll, useHeroReveal, useParallax, useParallaxImages } from '../hooks/useGSAP';
 import { SpotlightGrid } from './Spotlight';
 import { BorderBeam } from './BorderBeam';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
 
 interface HomePageProps {
   onViewChange: (view: string) => void;
@@ -124,7 +122,7 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
 
             <div className="h-px w-20 md:w-40 bg-gradient-to-r from-transparent via-brand-gold to-transparent mx-auto my-8 md:my-12 opacity-50" />
 
-            <h2 ref={mainHeadingRef} className="text-4xl md:text-8xl lg:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40 leading-[0.9] tracking-tighter uppercase stagger-3 px-2 drop-shadow-2xl">
+            <h2 ref={mainHeadingRef} className="text-fluid-hero font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40 leading-[0.9] tracking-tighter uppercase stagger-3 px-2 drop-shadow-2xl">
               <span className="hero-line block hover:text-brand-gold transition-colors duration-700">Where Legends</span>
               <span className="hero-line italic block md:inline mt-2 md:mt-4 text-stroke-neon text-transparent bg-clip-text bg-gradient-to-b from-brand-gold via-brand-gold/80 to-brand-gold/20">Are Made</span>
             </h2>
@@ -135,7 +133,7 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
             <p ref={taglineRef} className="text-brand-gold/80 text-lg md:text-2xl font-bold leading-relaxed italic tracking-widest">
               TO MAKE YOU REACH YOUR GOAL IS OUR GOAL.
             </p>
-            <p className="text-gray-500 text-sm md:text-lg font-normal leading-relaxed mt-4 md:mt-6 max-w-2xl mx-auto">
+            <p className="text-gray-500 text-fluid-p font-normal leading-relaxed mt-4 md:mt-6 max-w-2xl mx-auto">
               Connect with Pakistan's most prestigious pool of verified professional talent, premium locations, and world-class production facilities.
             </p>
           </div>
@@ -196,7 +194,7 @@ export const HomePage = memo(function HomePage({ onViewChange, onSearchClick }: 
                 <Star className="w-4 h-4 md:w-5 md:h-5 fill-brand-gold" />
                 <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em]">The Production Ecosystem</span>
               </div>
-              <h2 className="text-4xl md:text-5xl lg:text-7xl font-black text-white tracking-tighter leading-tight uppercase">
+              <h2 className="text-fluid-h2 font-black text-white tracking-tighter leading-tight uppercase">
                 From Script<br />
                 <span className="italic text-brand-gold">To Screen</span>
               </h2>
