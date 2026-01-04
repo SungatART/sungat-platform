@@ -56,8 +56,8 @@ export function ProfileDashboard() {
   if (!user) {
     return (
       <div className="flex-1 flex items-center justify-center p-8 bg-black font-body">
-        <div className="text-center max-w-md bg-white p-12 border-4 border-black shadow-brutal-white">
-          <div className="w-24 h-24 bg-black rounded-none flex items-center justify-center mx-auto mb-8 shadow-brutal border-2 border-brand-gold">
+        <div className="text-center max-w-md bg-white p-12 border-4 border-black shadow-2xl">
+          <div className="w-24 h-24 bg-black rounded-none flex items-center justify-center mx-auto mb-8 shadow-2xl border-2 border-brand-gold">
             <User className="w-12 h-12 text-brand-gold" />
           </div>
           <h2 className="text-4xl font-black text-black mb-4 uppercase italic tracking-tighter">SIGNAL REQUIRED</h2>
@@ -73,7 +73,7 @@ export function ProfileDashboard() {
 
   return (
     <div className="flex-1 bg-black font-body text-white relative overflow-hidden min-h-screen">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
         <div />
       </Spotlight>
 

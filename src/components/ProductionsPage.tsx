@@ -114,7 +114,7 @@ export const ProductionsPage = memo(function ProductionsPage() {
 
   return (
     <div className="min-h-screen bg-transparent pt-32 pb-24 font-body text-white relative overflow-hidden">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
         <div />
       </Spotlight>
 
@@ -183,7 +183,7 @@ export const ProductionsPage = memo(function ProductionsPage() {
                 key={production.id}
                 variants={itemVariants}
                 whileHover={{ y: -10 }}
-                className="group bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/30 transition-all duration-700 overflow-hidden cursor-pointer shadow-3xl relative"
+                className="group bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/30 transition-all duration-700 overflow-hidden cursor-pointer shadow-2xl relative"
                 onClick={() => setSelectedProduction(production)}
               >
                 <div className="aspect-[16/10] bg-black relative flex items-center justify-center overflow-hidden">

@@ -423,7 +423,7 @@ export function CastingCallDetail({ castingCall, onClose, onApply, isProducer, o
                                 }
                             }}
                             disabled={selectedRole === null}
-                            className="flex-[2] py-4 bg-brand-gold text-white font-black uppercase tracking-widest text-sm rounded-xl hover:bg-yellow-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg shadow-brand-gold/20"
+                            className="flex-[2] py-4 bg-brand-gold text-white font-black uppercase tracking-widest text-sm rounded-xl hover:bg-brand-gold/80 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 shadow-lg shadow-brand-gold/20"
                         >
                             <Send className={`w-5 h-5 ${selectedRole !== null ? 'animate-bounce' : ''}`} />
                             {selectedRole !== null

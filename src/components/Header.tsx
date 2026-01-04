@@ -240,13 +240,13 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
               {!user && (
                 <div className="space-y-4 mt-10">
                   <button
-                    onClick={() => onAuthClick(true)}
+                    onClick={() => { onAuthClick(true); setIsMobileMenuOpen(false); }}
                     className="w-full px-8 py-6 bg-transparent border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-white/5 transition-all duration-500"
                   >
                     Sign In
                   </button>
                   <button
-                    onClick={() => onAuthClick(false)}
+                    onClick={() => { onAuthClick(false); setIsMobileMenuOpen(false); }}
                     className="w-full px-8 py-6 bg-white text-black border border-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:border-brand-gold transition-all duration-500 shadow-2xl"
                   >
                     Sign Up

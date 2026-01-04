@@ -13,7 +13,7 @@ export function Spotlight({
     children,
     className = "",
     size = 600,
-    color = "rgba(212, 175, 55, 0.12)",
+    color = "rgba(57, 255, 20, 0.12)",
     interactive = true
 }: SpotlightProps) {
     const divRef = useRef<HTMLDivElement>(null);
@@ -100,7 +100,7 @@ export function SpotlightGrid({ children, className = "", interactive = true }: 
         <Spotlight
             className={className}
             size={800}
-            color="rgba(212, 175, 55, 0.08)"
+            color="rgba(57, 255, 20, 0.08)"
             interactive={interactive}
         >
             {children}

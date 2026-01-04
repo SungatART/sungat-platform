@@ -219,7 +219,7 @@ export const PortfolioShowcase = memo(function PortfolioShowcase({
                             {Array.from(new Set(images.flatMap(img => img.tags || []))).map((tag, i) => (
                                 <motion.span
                                     key={i}
-                                    whileHover={{ scale: 1.05, borderColor: 'rgba(212, 175, 55, 0.4)' }}
+                                    whileHover={{ scale: 1.05, borderColor: 'rgba(57, 255, 20, 0.4)' }}
                                     className="px-8 py-4 bg-zinc-950/40 border border-white/5 rounded-2xl text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] hover:text-white transition-all cursor-pointer italic"
                                 >
                                     {tag}
@@ -263,7 +263,7 @@ export function PortfolioPreviewCard({
         <motion.div
             whileHover={{ y: -10 }}
             onClick={onClick}
-            className="group relative overflow-hidden rounded-[2.5rem] border border-white/5 bg-zinc-950/40 backdrop-blur-3xl transition-all duration-700 cursor-pointer shadow-3xl hover:border-brand-gold/40"
+            className="group relative overflow-hidden rounded-[2.5rem] border border-white/5 bg-zinc-950/40 backdrop-blur-3xl transition-all duration-700 cursor-pointer shadow-2xl hover:border-brand-gold/40"
         >
             {/* Cover/Featured Image */}
             <div className="relative aspect-[16/10] overflow-hidden">

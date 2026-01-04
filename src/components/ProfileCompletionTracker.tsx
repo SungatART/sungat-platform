@@ -204,7 +204,7 @@ export function ProfileCompletionTracker({
                         initial={{ width: 0 }}
                         animate={{ width: `${completionPercentage}%` }}
                         transition={{ duration: 2, ease: "circOut" }}
-                        className="h-full bg-gradient-to-r from-brand-gold via-yellow-400 to-yellow-600 rounded-full shadow-[0_0_20px_rgba(57,255,20,0.4)]"
+                        className="h-full bg-gradient-to-r from-brand-gold via-white to-brand-gold rounded-full shadow-[0_0_20px_rgba(57,255,20,0.4)]"
                     />
                 </div>
 

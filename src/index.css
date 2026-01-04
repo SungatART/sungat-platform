@@ -125,7 +125,7 @@
   }
 
   .text-gradient-gold {
-    @apply bg-clip-text text-transparent bg-gradient-to-br from-brand-gold via-yellow-400 to-yellow-600;
+    @apply bg-clip-text text-transparent bg-gradient-to-br from-brand-gold via-white to-brand-gold;
   }
 
   .animate-page-enter {

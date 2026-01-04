@@ -413,7 +413,7 @@ export const Dashboard = memo(function Dashboard({ userType, userName, onViewCha
 
     return (
         <div className="min-h-screen bg-void text-white relative overflow-hidden font-body">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={1000} color="rgba(212, 175, 55, 0.05)">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={1000} color="rgba(57, 255, 20, 0.05)">
                 <div />
             </Spotlight>
 
@@ -599,7 +599,7 @@ export const Dashboard = memo(function Dashboard({ userType, userName, onViewCha
                                                     <h3 className="text-2xl font-bold text-white tracking-tight">Action Center</h3>
                                                     <button
                                                         onClick={() => setIsAddTaskModalOpen(true)}
-                                                        className="w-10 h-10 flex items-center justify-center bg-brand-gold text-white rounded-xl hover:bg-yellow-600 transition-all shadow-lg hover:scale-110 active:scale-95"
+                                                        className="w-10 h-10 flex items-center justify-center bg-brand-gold text-white rounded-xl hover:bg-brand-gold/80 transition-all shadow-lg hover:scale-110 active:scale-95"
                                                         aria-label="Add Task"
                                                     >
                                                         <Plus className="w-6 h-6" />

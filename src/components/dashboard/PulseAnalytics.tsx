@@ -147,7 +147,7 @@ export function PulseAnalytics() {
 
             {/* Visualizer Simulation */}
             <div className="bg-zinc-900/40 backdrop-blur-xl border border-white/5 rounded-[2.5rem] p-10 relative overflow-hidden group">
-                <Spotlight className="absolute inset-0 pointer-events-none opacity-50" size={600} color="rgba(212, 175, 55, 0.05)">
+                <Spotlight className="absolute inset-0 pointer-events-none opacity-50" size={600} color="rgba(57, 255, 20, 0.05)">
                     <div />
                 </Spotlight>
                 <div className="relative z-10">

@@ -74,7 +74,7 @@ export function ContactPage() {
 
   return (
     <div className="min-h-screen bg-transparent pt-32 pb-24 font-body text-white relative overflow-hidden">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
         <div />
       </Spotlight>
 
