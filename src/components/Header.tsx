@@ -222,14 +222,14 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
             initial={{ opacity: 0, scaleY: 0 }}
             animate={{ opacity: 1, scaleY: 1 }}
             exit={{ opacity: 0, scaleY: 0 }}
-            className="lg:hidden bg-zinc-950/98 backdrop-blur-3xl border-b border-white/5 shadow-[0_50px_100px_rgba(0,0,0,0.9)] origin-top overflow-hidden"
+            className="lg:hidden absolute top-full left-0 w-full bg-zinc-950/98 backdrop-blur-3xl border-b border-white/5 shadow-[0_50px_100px_rgba(0,0,0,0.9)] origin-top overflow-hidden z-40"
           >
-            <nav className="px-8 py-12 space-y-4">
+            <nav className="px-6 py-8 space-y-3 max-h-[80vh] overflow-y-auto">
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => onViewChange(item.id)}
-                  className={`w-full text-left px-8 py-5 rounded-[2rem] text-[11px] font-black uppercase tracking-[0.25em] transition-all duration-500 italic ${currentView === item.id
+                  className={`w-full text-left px-6 py-4 rounded-xl text-[11px] font-black uppercase tracking-[0.25em] transition-all duration-500 italic ${currentView === item.id
                     ? 'bg-brand-gold text-black shadow-2xl shadow-brand-gold/20'
                     : 'text-gray-500 hover:text-white hover:bg-white/5'
                     }`}
@@ -238,16 +238,16 @@ export function Header({ currentView, onViewChange, onAuthClick }: HeaderProps) 
                 </button>
               ))}
               {!user && (
-                <div className="space-y-4 mt-10">
+                <div className="space-y-3 mt-8 pt-4 border-t border-white/5">
                   <button
                     onClick={() => onAuthClick(true)}
-                    className="w-full px-8 py-6 bg-transparent border border-white/10 text-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-white/5 transition-all duration-500"
+                    className="w-full px-6 py-4 bg-transparent border border-white/10 text-white rounded-xl font-black uppercase tracking-[0.25em] italic hover:bg-white/5 transition-all duration-500"
                   >
                     Sign In
                   </button>
                   <button
                     onClick={() => onAuthClick(false)}
-                    className="w-full px-8 py-6 bg-white text-black border border-white rounded-[2rem] font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:border-brand-gold transition-all duration-500 shadow-2xl"
+                    className="w-full px-6 py-4 bg-white text-black border border-white rounded-xl font-black uppercase tracking-[0.25em] italic hover:bg-brand-gold hover:border-brand-gold transition-all duration-500 shadow-2xl"
                   >
                     Sign Up
                   </button>
