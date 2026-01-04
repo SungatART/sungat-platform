@@ -3,6 +3,8 @@
  * Provides structured logging with different levels and automatic production filtering
  */
 
+import { supabase } from "./supabase";
+
 type LogLevel = "debug" | "info" | "warn" | "error";
 
 interface LogEntry {
@@ -58,13 +60,17 @@ class Logger {
     if (!this.enableRemoteLogging) return;
 
     try {
-      // TODO: Implement remote logging service integration
-      // For now, this is a placeholder
-      await fetch("/api/logs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(entry),
+      const { error } = await supabase.from("application_logs").insert({
+        level: entry.level,
+        message: entry.message,
+        timestamp: entry.timestamp,
+        data: entry.data as any, // Cast to any to match Json type
+        context: entry.context,
       });
+
+      if (error) {
+        console.error("Failed to send log to Supabase:", error);
+      }
     } catch (error) {
       // Silently fail - don't want logging to break the app
       console.error("Failed to send log to remote service:", error);

@@ -303,6 +303,21 @@ export type Database = {
           "id" | "created_at" | "updated_at"
         >;
       };
+      application_logs: {
+        Row: {
+          id: string;
+          level: "debug" | "info" | "warn" | "error";
+          message: string;
+          timestamp: string;
+          data: Json | null;
+          context: string | null;
+          created_at: string;
+        };
+        Insert: Omit<
+          Database["public"]["Tables"]["application_logs"]["Row"],
+          "id" | "created_at"
+        >;
+      };
     };
   };
 };
