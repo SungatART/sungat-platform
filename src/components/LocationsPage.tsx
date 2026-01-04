@@ -192,7 +192,7 @@ export const LocationsPage = memo(function LocationsPage() {
           <motion.div
             animate={{
               rotate: 360,
-              borderTopColor: ["#D4AF37", "#FFFFFF", "#D4AF37"]
+              borderTopColor: ["#39FF14", "#FFFFFF", "#39FF14"]
             }}
             transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
             className="w-16 h-16 border-4 border-white/5 border-t-brand-gold rounded-full mx-auto mb-6"
@@ -205,7 +205,7 @@ export const LocationsPage = memo(function LocationsPage() {
 
   return (
     <div className="flex-1 bg-transparent font-body text-white min-h-screen relative overflow-hidden pt-32 pb-24">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
         <div />
       </Spotlight>
 
@@ -253,7 +253,7 @@ export const LocationsPage = memo(function LocationsPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[3rem] shadow-3xl"
+              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[3rem] shadow-2xl"
             >
               <div className="w-16 h-16 bg-brand-gold rounded-[1.5rem] flex items-center justify-center shadow-2xl shadow-brand-gold/20">
                 <Globe className="w-8 h-8 text-black" />
@@ -295,7 +295,7 @@ export const LocationsPage = memo(function LocationsPage() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="text-center py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-3xl flex flex-col items-center"
+              className="text-center py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-2xl flex flex-col items-center"
             >
               <div className="w-24 h-24 bg-brand-gold/5 rounded-[2.5rem] flex items-center justify-center mb-10 border border-brand-gold/10">
                 <MapPin className="w-10 h-10 text-brand-gold/20" />
@@ -316,7 +316,7 @@ export const LocationsPage = memo(function LocationsPage() {
                   key={location.id}
                   variants={itemVariants}
                   whileHover={{ y: -10 }}
-                  className="group bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 overflow-hidden cursor-pointer shadow-3xl relative"
+                  className="group bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 overflow-hidden cursor-pointer shadow-2xl relative"
                   onClick={() => setSelectedLocation(location)}
                 >
                   <div className="aspect-[16/10] bg-black relative overflow-hidden">
@@ -396,7 +396,7 @@ export const LocationsPage = memo(function LocationsPage() {
               {/* Close Button */}
               <button
                 onClick={() => { setSelectedLocation(null); setIsBooking(false); }}
-                className="absolute top-8 right-8 z-30 p-3 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-white hover:text-black transition-all border border-white/10 shadow-3xl group"
+                className="absolute top-8 right-8 z-30 p-3 bg-black/50 backdrop-blur-xl rounded-full text-white hover:bg-white hover:text-black transition-all border border-white/10 shadow-2xl group"
                 aria-label="Close detail view"
               >
                 <X className="w-5 h-5 group-hover:rotate-90 transition-transform duration-500" />
@@ -508,7 +508,7 @@ export const LocationsPage = memo(function LocationsPage() {
                                     </div>
                                     <button
                                       onClick={() => handleBookingClick(pkg.id)}
-                                      className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-xl hover:bg-brand-gold transition-all shadow-3xl"
+                                      className="w-full py-4 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-xl hover:bg-brand-gold transition-all shadow-2xl"
                                     >
                                       Select Package
                                     </button>
@@ -522,7 +522,7 @@ export const LocationsPage = memo(function LocationsPage() {
                         {/* Sticky Bottom Actions */}
                         <div className="p-8 lg:p-10 border-t border-white/5 bg-zinc-950/80 backdrop-blur-xl absolute bottom-0 inset-x-0 z-10 w-full flex items-center justify-between gap-6">
                           <div className="flex items-center gap-4 hidden sm:flex">
-                            <div className="w-12 h-12 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center text-white shadow-3xl">
+                            <div className="w-12 h-12 rounded-2xl bg-zinc-900 border border-white/10 flex items-center justify-center text-white shadow-2xl">
                               <Calendar className="w-5 h-5 text-brand-gold" />
                             </div>
                             <div className="flex flex-col">
@@ -533,7 +533,7 @@ export const LocationsPage = memo(function LocationsPage() {
                           <div className="flex gap-4 w-full sm:w-auto">
                             <button
                               onClick={() => setSelectedLocation(null)}
-                              className="hidden sm:block px-8 py-4 bg-zinc-900 border border-white/10 rounded-xl text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] hover:text-white transition-all shadow-3xl"
+                              className="hidden sm:block px-8 py-4 bg-zinc-900 border border-white/10 rounded-xl text-gray-500 font-black uppercase tracking-[0.2em] text-[10px] hover:text-white transition-all shadow-2xl"
                             >
                               Close
                             </button>

@@ -272,7 +272,7 @@ export const TalentPage = memo(function TalentPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[2.5rem] shadow-3xl"
+              className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-6 rounded-[2.5rem] shadow-2xl"
             >
               <div className="w-16 h-16 bg-brand-gold rounded-2xl flex items-center justify-center shadow-2xl shadow-brand-gold/20">
                 <User className="w-8 h-8 text-black" />

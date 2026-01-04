@@ -66,14 +66,14 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-6">
-                    <div className="px-10 py-5 bg-zinc-950/60 backdrop-blur-3xl border border-white/5 rounded-2xl flex items-center gap-4 shadow-3xl">
+                    <div className="px-10 py-5 bg-zinc-950/60 backdrop-blur-3xl border border-white/5 rounded-2xl flex items-center gap-4 shadow-2xl">
                         <Lock className="w-5 h-5 text-brand-gold" />
                         <div className="flex flex-col">
                             <span className="text-[10px] font-black text-gray-700 uppercase tracking-widest leading-none mb-1">Status</span>
                             <span className="text-sm font-black text-white uppercase italic tracking-tighter">Vault Sealed</span>
                         </div>
                     </div>
-                    <div className="px-10 py-5 bg-brand-gold/5 border border-brand-gold/20 rounded-2xl flex items-center gap-4 shadow-3xl">
+                    <div className="px-10 py-5 bg-brand-gold/5 border border-brand-gold/20 rounded-2xl flex items-center gap-4 shadow-2xl">
                         <FileText className="w-5 h-5 text-brand-gold" />
                         <div className="flex flex-col">
                             <span className="text-[10px] font-black text-gray-700 uppercase tracking-widest leading-none mb-1">Archive</span>
@@ -93,7 +93,7 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
                             transition={{ delay: index * 0.1 }}
                             key={contract.id}
                             whileHover={{ y: -10 }}
-                            className="bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 p-12 group cursor-pointer shadow-3xl relative overflow-hidden"
+                            className="bg-zinc-950/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 hover:border-brand-gold/40 transition-all duration-700 p-12 group cursor-pointer shadow-2xl relative overflow-hidden"
                             onClick={() => setSelectedContract(contract)}
                         >
                             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-gold/30 to-transparent"></div>
@@ -139,14 +139,14 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
                                 )}
                             </div>
 
-                            <button className="w-full py-5 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-brand-gold transition-all shadow-3xl flex items-center justify-center gap-3 italic">
+                            <button className="w-full py-5 bg-white text-black text-[10px] font-black uppercase tracking-[0.3em] rounded-2xl hover:bg-brand-gold transition-all shadow-2xl flex items-center justify-center gap-3 italic">
                                 Access Protocol
                                 <ChevronRight className="w-4 h-4" />
                             </button>
                         </motion.div>
                     ))
                 ) : (
-                    <div className="col-span-full py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-3xl flex flex-col items-center justify-center text-center px-12 relative overflow-hidden group">
+                    <div className="col-span-full py-40 bg-zinc-950/40 backdrop-blur-3xl rounded-[4rem] border border-white/5 shadow-2xl flex flex-col items-center justify-center text-center px-12 relative overflow-hidden group">
                         <div className="w-32 h-32 bg-brand-gold/5 rounded-[3rem] flex items-center justify-center mb-10 border border-brand-gold/10 relative z-10 shadow-2xl">
                             <Shield className="w-14 h-14 text-brand-gold/20" />
                         </div>
@@ -185,7 +185,7 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
                                 </div>
                                 <button
                                     onClick={() => setSelectedContract(null)}
-                                    className="absolute md:relative top-10 right-10 p-5 bg-white/5 text-gray-400 hover:bg-brand-gold hover:text-black transition-all rounded-full border border-white/10 shadow-3xl"
+                                    className="absolute md:relative top-10 right-10 p-5 bg-white/5 text-gray-400 hover:bg-brand-gold hover:text-black transition-all rounded-full border border-white/10 shadow-2xl"
                                     aria-label="Close protocol"
                                 >
                                     <X className="w-8 h-8" />
@@ -250,7 +250,7 @@ export function ContractVault({ contracts, userType, onRefresh }: ContractVaultP
                             <div className="p-10 md:p-16 bg-black/60 backdrop-blur-3xl border-t border-white/5 flex flex-col md:flex-row gap-6 relative z-20">
                                 <button
                                     onClick={() => setSelectedContract(null)}
-                                    className="flex-1 py-5 bg-zinc-950 border border-white/10 text-gray-500 font-black uppercase tracking-[0.3em] text-[10px] rounded-2xl hover:text-white transition-all shadow-3xl italic"
+                                    className="flex-1 py-5 bg-zinc-950 border border-white/10 text-gray-500 font-black uppercase tracking-[0.3em] text-[10px] rounded-2xl hover:text-white transition-all shadow-2xl italic"
                                 >
                                     Dismiss protocol
                                 </button>

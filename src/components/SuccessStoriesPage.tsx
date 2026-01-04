@@ -60,7 +60,7 @@ export const SuccessStoriesPage = memo(function SuccessStoriesPage() {
 
     return (
         <div className="min-h-screen bg-transparent pt-32 pb-24 font-body text-white relative overflow-hidden">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
                 <div />
             </Spotlight>
 
@@ -108,7 +108,7 @@ export const SuccessStoriesPage = memo(function SuccessStoriesPage() {
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-8 rounded-[3rem] shadow-3xl"
+                            className="hidden lg:flex items-center gap-6 bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-8 rounded-[3rem] shadow-2xl"
                         >
                             <div className="w-16 h-16 bg-brand-gold rounded-[1.5rem] flex items-center justify-center shadow-2xl shadow-brand-gold/20">
                                 <Target className="w-8 h-8 text-black" />
@@ -134,7 +134,7 @@ export const SuccessStoriesPage = memo(function SuccessStoriesPage() {
                             key={index}
                             variants={itemVariants}
                             whileHover={{ y: -10 }}
-                            className="group bg-zinc-950/40 backdrop-blur-3xl border border-white/5 rounded-[4rem] overflow-hidden transition-all duration-700 hover:border-brand-gold/40 shadow-3xl relative flex flex-col"
+                            className="group bg-zinc-950/40 backdrop-blur-3xl border border-white/5 rounded-[4rem] overflow-hidden transition-all duration-700 hover:border-brand-gold/40 shadow-2xl relative flex flex-col"
                         >
                             {/* Visual Asset Container */}
                             <div className="aspect-[4/5] overflow-hidden relative grayscale group-hover:grayscale-0 transition-all duration-1000">
@@ -197,7 +197,7 @@ export const SuccessStoriesPage = memo(function SuccessStoriesPage() {
                     viewport={{ once: true }}
                     className="mt-48 relative overflow-hidden rounded-[5rem] group"
                 >
-                    <div className="absolute inset-0 bg-zinc-950/60 backdrop-blur-3xl border border-white/10 transition-colors duration-1000 group-hover:border-brand-gold/20 shadow-3xl"></div>
+                    <div className="absolute inset-0 bg-zinc-950/60 backdrop-blur-3xl border border-white/10 transition-colors duration-1000 group-hover:border-brand-gold/20 shadow-2xl"></div>
 
                     {/* Background Ornaments for CTA */}
                     <div className="absolute -left-20 -top-20 w-96 h-96 bg-brand-gold/5 blur-[120px] rounded-full animate-pulse opacity-50" />
@@ -218,7 +218,7 @@ export const SuccessStoriesPage = memo(function SuccessStoriesPage() {
                             <motion.button
                                 whileHover={{ scale: 1.05, x: 5 }}
                                 whileTap={{ scale: 0.95 }}
-                                className="w-full sm:w-auto px-16 py-8 bg-brand-gold text-black font-black rounded-3xl shadow-3xl shadow-brand-gold/30 flex items-center justify-center gap-6 uppercase tracking-[0.3em] text-[11px] group transition-all italic"
+                                className="w-full sm:w-auto px-16 py-8 bg-brand-gold text-black font-black rounded-3xl shadow-2xl shadow-brand-gold/30 flex items-center justify-center gap-6 uppercase tracking-[0.3em] text-[11px] group transition-all italic"
                             >
                                 <Shield className="w-5 h-5" />
                                 Join the Network

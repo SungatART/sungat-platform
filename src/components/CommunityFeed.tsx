@@ -61,7 +61,7 @@ export function CommunityFeed() {
 
     return (
         <div className="min-h-screen bg-black py-8 px-4 sm:px-6 lg:px-8 font-body relative overflow-hidden">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={1000} color="rgba(212, 175, 55, 0.05)">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={1000} color="rgba(57, 255, 20, 0.05)">
                 <div />
             </Spotlight>
 

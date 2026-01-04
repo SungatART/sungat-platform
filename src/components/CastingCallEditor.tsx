@@ -83,7 +83,7 @@ export function CastingCallEditor({ onSave, onCancel, initialData }: CastingCall
                 <motion.div
                     initial={{ opacity: 0, scale: 0.95, y: 30 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    className="bg-zinc-900 border border-white/5 rounded-[2.5rem] w-full max-w-6xl shadow-3xl relative overflow-hidden my-12"
+                    className="bg-zinc-900 border border-white/5 rounded-[2.5rem] w-full max-w-6xl shadow-2xl relative overflow-hidden my-12"
                 >
                     <Spotlight className="-top-40 left-0" fill="gray" />
 
@@ -101,7 +101,7 @@ export function CastingCallEditor({ onSave, onCancel, initialData }: CastingCall
                         </div>
                         <button
                             onClick={onCancel}
-                            className="p-4 bg-white/5 text-gray-400 hover:bg-brand-gold hover:text-black transition-all rounded-full border border-white/10 shadow-3xl group"
+                            className="p-4 bg-white/5 text-gray-400 hover:bg-brand-gold hover:text-black transition-all rounded-full border border-white/10 shadow-2xl group"
                             aria-label="Abort broadcast"
                         >
                             <X className="w-8 h-8 group-hover:rotate-90 transition-transform duration-500" />
@@ -267,7 +267,7 @@ export function CastingCallEditor({ onSave, onCancel, initialData }: CastingCall
                                 </span>
                             </div>
 
-                            <div className="bg-white/5 backdrop-blur-3xl p-10 lg:p-12 rounded-[3.5rem] border border-white/5 space-y-8 mb-12 shadow-3xl">
+                            <div className="bg-white/5 backdrop-blur-3xl p-10 lg:p-12 rounded-[3.5rem] border border-white/5 space-y-8 mb-12 shadow-2xl">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                     <div className="space-y-3">
                                         <label htmlFor="new-role-name" className="text-[10px] font-black text-gray-600 uppercase tracking-widest ml-1 italic">Designation *</label>

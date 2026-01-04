@@ -4,7 +4,7 @@ import { Scale, Sparkles, CheckCircle } from 'lucide-react';
 export function TermsPage() {
     return (
         <div className="flex-1 bg-zinc-950 font-body text-white min-h-screen relative overflow-hidden">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={1200} color="rgba(212, 175, 55, 0.05)">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={1200} color="rgba(57, 255, 20, 0.05)">
                 <div />
             </Spotlight>
 

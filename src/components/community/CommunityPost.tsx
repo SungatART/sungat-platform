@@ -50,7 +50,7 @@ export function CommunityPost({ post }: CommunityPostProps) {
                             className="w-14 h-14 rounded-2xl object-cover border border-white/10 grayscale group-hover:grayscale-0 transition-all duration-500 shadow-lg"
                         />
                     ) : (
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-gold to-yellow-600 flex items-center justify-center font-bold text-white text-xl shadow-lg">
+                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-gold to-brand-gold/80 flex items-center justify-center font-bold text-white text-xl shadow-lg">
                             {post.profiles.full_name.charAt(0)}
                         </div>
                     )}

@@ -186,7 +186,7 @@ export function MessagingSystem({
 
     return (
         <div className="flex h-[700px] min-h-[500px] max-h-[calc(100vh-160px)] bg-zinc-950 rounded-[2.5rem] shadow-2xl border border-white/10 overflow-hidden font-body relative">
-            <Spotlight className="absolute inset-0 pointer-events-none" size={800} color="rgba(212, 175, 55, 0.05)">
+            <Spotlight className="absolute inset-0 pointer-events-none" size={800} color="rgba(57, 255, 20, 0.05)">
                 <div />
             </Spotlight>
 
@@ -230,7 +230,7 @@ export function MessagingSystem({
                                                 className="w-12 h-12 rounded-2xl object-cover border border-white/10 grayscale hover:grayscale-0 transition-all duration-500"
                                             />
                                         ) : (
-                                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-gold to-yellow-600 flex items-center justify-center font-bold text-white shadow-lg">
+                                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-gold to-brand-gold/80 flex items-center justify-center font-bold text-white shadow-lg">
                                                 {conversation.participantName.charAt(0)}
                                             </div>
                                         )}
@@ -293,7 +293,7 @@ export function MessagingSystem({
                                             className="w-12 h-12 rounded-2xl object-cover border border-white/10"
                                         />
                                     ) : (
-                                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-gold to-yellow-600 flex items-center justify-center font-bold text-white shadow-lg">
+                                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-gold to-brand-gold/80 flex items-center justify-center font-bold text-white shadow-lg">
                                             {selectedConversation.participantName.charAt(0)}
                                         </div>
                                     )}
@@ -460,7 +460,7 @@ export function MessagingSystem({
                                             smartReplies.map((reply, idx) => (
                                                 <motion.button
                                                     key={idx}
-                                                    whileHover={{ scale: 1.02, backgroundColor: 'rgba(212, 175, 55, 0.2)' }}
+                                                    whileHover={{ scale: 1.02, backgroundColor: 'rgba(57, 255, 20, 0.2)' }}
                                                     whileTap={{ scale: 0.98 }}
                                                     onClick={() => handleSendMessage(reply)}
                                                     className="px-4 py-2.5 bg-brand-gold/10 text-brand-gold border border-brand-gold/20 rounded-xl text-xs font-bold transition-all backdrop-blur-sm"

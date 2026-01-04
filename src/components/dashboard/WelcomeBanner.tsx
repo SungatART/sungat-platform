@@ -78,7 +78,7 @@ export const WelcomeBanner: React.FC<WelcomeBannerProps> = memo(function Welcome
                     <div className="space-y-4">
                         <h1 className="text-5xl sm:text-7xl font-light text-white leading-[1.1] tracking-tighter">
                             {greeting}, <br />
-                            <span className="font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-br from-brand-gold via-yellow-400 to-yellow-600">
+                            <span className="font-black italic uppercase text-transparent bg-clip-text bg-gradient-to-br from-brand-gold via-white to-brand-gold">
                                 {userName || 'Agent'}
                             </span>
                         </h1>

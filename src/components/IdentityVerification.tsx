@@ -257,7 +257,7 @@ export function IdentityVerification({ isOpen, onClose, onComplete }: IdentityVe
     return (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-xl flex items-center justify-center p-6 z-[200]">
             <div className="max-w-xl w-full bg-zinc-950 relative overflow-hidden p-10 sm:p-16 rounded-[4rem] border border-white/10 shadow-2xl transition-all duration-500">
-                <Spotlight className="absolute inset-0 pointer-events-none" size={800} color="rgba(212, 175, 55, 0.05)">
+                <Spotlight className="absolute inset-0 pointer-events-none" size={800} color="rgba(57, 255, 20, 0.05)">
                     <div />
                 </Spotlight>
 

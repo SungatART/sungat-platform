@@ -159,7 +159,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
 
   return (
     <div className="min-h-screen bg-transparent pt-32 pb-24 font-body text-white relative overflow-hidden">
-      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(212, 175, 55, 0.03)">
+      <Spotlight className="absolute inset-0 pointer-events-none" size={1400} color="rgba(57, 255, 20, 0.03)">
         <div />
       </Spotlight>
 
@@ -207,7 +207,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-8 rounded-[3rem] shadow-3xl flex items-center gap-6"
+              className="bg-zinc-950/40 backdrop-blur-3xl border border-white/5 p-8 rounded-[3rem] shadow-2xl flex items-center gap-6"
             >
               <div className="w-14 h-14 bg-brand-gold/10 rounded-2xl flex items-center justify-center border border-brand-gold/20 shadow-2xl shadow-brand-gold/10">
                 <TrendingUp className="w-6 h-6 text-brand-gold" />
@@ -297,7 +297,7 @@ export const OpportunitiesPage = memo(function OpportunitiesPage() {
                   setSelectedOpportunity(opportunity);
                   setShowApplicationModal(true);
                 }}
-                className="group bg-zinc-950/40 backdrop-blur-3xl border border-white/5 hover:border-brand-gold/40 transition-all duration-700 cursor-pointer p-10 rounded-[4rem] shadow-3xl relative overflow-hidden flex flex-col"
+                className="group bg-zinc-950/40 backdrop-blur-3xl border border-white/5 hover:border-brand-gold/40 transition-all duration-700 cursor-pointer p-10 rounded-[4rem] shadow-2xl relative overflow-hidden flex flex-col"
               >
                 {/* Background Ornament for Card */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-brand-gold/5 blur-[60px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />

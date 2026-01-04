@@ -105,7 +105,7 @@ export function PortfolioCustomizer({
 
     return (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white rounded-2xl w-full max-w-6xl my-8 animate-scale-in border-2 border-black shadow-brutal">
+            <div className="bg-white rounded-2xl w-full max-w-6xl my-8 animate-scale-in border-2 border-black shadow-2xl">
                 <div className="p-6 max-h-[90vh] overflow-y-auto">
                     {/* Header */}
                     <div className="flex items-center justify-between mb-6 pb-6 border-b-2 border-gray-200">
@@ -174,7 +174,7 @@ export function PortfolioCustomizer({
                                                 key={layoutOption.id}
                                                 onClick={() => setLayout(layoutOption.id)}
                                                 className={`p-6 rounded-xl text-left transition-all border-2 ${layout === layoutOption.id
-                                                    ? 'bg-black text-white border-black shadow-brutal'
+                                                    ? 'bg-black text-white border-black shadow-2xl'
                                                     : 'bg-white text-black border-gray-200 hover:border-black'
                                                     }`}
                                             >
@@ -338,7 +338,7 @@ export function PortfolioCustomizer({
                                         <button
                                             onClick={() => setTheme({ ...theme, style: 'light' })}
                                             className={`p-6 rounded-xl border-2 transition-all ${theme.style === 'light'
-                                                ? 'bg-white border-black shadow-brutal'
+                                                ? 'bg-white border-black shadow-2xl'
                                                 : 'bg-gray-50 border-gray-200 hover:border-black'
                                                 }`}
                                         >
@@ -350,7 +350,7 @@ export function PortfolioCustomizer({
                                         <button
                                             onClick={() => setTheme({ ...theme, style: 'dark' })}
                                             className={`p-6 rounded-xl border-2 transition-all ${theme.style === 'dark'
-                                                ? 'bg-gray-900 text-white border-black shadow-brutal'
+                                                ? 'bg-gray-900 text-white border-black shadow-2xl'
                                                 : 'bg-gray-50 border-gray-200 hover:border-black'
                                                 }`}
                                         >
@@ -364,7 +364,7 @@ export function PortfolioCustomizer({
                                         <button
                                             onClick={() => setTheme({ ...theme, style: 'custom' })}
                                             className={`p-6 rounded-xl border-2 transition-all ${theme.style === 'custom'
-                                                ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white border-black shadow-brutal'
+                                                ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white border-black shadow-2xl'
                                                 : 'bg-gray-50 border-gray-200 hover:border-black'
                                                 }`}
                                         >

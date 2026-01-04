@@ -234,7 +234,7 @@ export function ApplicationTracker({ applications, onViewDetails, isProducer, on
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 mb-2">No Applications Yet</h3>
                     <p className="text-gray-500 mb-6 text-sm">Start applying to opportunities to track your progress here</p>
-                    <button className="px-6 py-3 bg-brand-gold text-white font-semibold rounded-xl hover:bg-yellow-600 transition-all shadow-lg shadow-brand-gold/20">
+                    <button className="px-6 py-3 bg-brand-gold text-white font-semibold rounded-xl hover:bg-brand-gold/80 transition-all shadow-lg shadow-brand-gold/20">
                         Browse Opportunities
                     </button>
                 </div>

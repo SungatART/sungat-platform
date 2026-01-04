@@ -92,7 +92,7 @@ export const CinematicCursor = () => {
                 animate={{
                     scale: isHovering ? 2.5 : 1,
                     opacity: 1,
-                    backgroundColor: isHovering ? 'rgba(212, 175, 55, 0.1)' : 'transparent',
+                    backgroundColor: isHovering ? 'rgba(57, 255, 20, 0.1)' : 'transparent',
                     borderWidth: isHovering ? '1px' : '1.5px',
                 }}
                 transition={{
