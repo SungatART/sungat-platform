@@ -3,8 +3,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  base: process.env.GITHUB_ACTIONS === "true" ? "/sungat-platform/" : "/",
+export default defineConfig(({ mode }) => ({
+  base: mode === "production" ? "/sungat-platform/" : "/",
   plugins: [react()],
   optimizeDeps: {
     exclude: ["lucide-react"],
@@ -31,4 +31,4 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
   },
-});
+}));
